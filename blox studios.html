@@ -727,47 +727,13 @@ footer {
         27/11/2026
       </div>
 
-      <p>friday, november 11, 2026</p>
+      <p>friday, november 27, 2026</p>
 
       <div class="countdown" id="officialCountdown">
         Loading...
       </div>
     </div>
   </div>
-</section>
-
-<!-- FILE CHECKER -->
-
-<section class="fileChecker">
-  <h2>🛠️ Project File Checker</h2>
-
-  <p>
-    If a project gives ERR_FILE_NOT_FOUND,
-    the file may be missing, renamed, or
-    stored in another folder.
-  </p>
-
-  <p>
-    Select the folder containing your Blox Studios
-    homepage and project HTML files to check
-    their filenames.
-  </p>
-
-  <button class="button primary" id="checkButton"
-    onclick="document.getElementById('folderPicker').click()">
-    📁 Check My Project Folder
-  </button>
-
-  <input
-    id="folderPicker"
-    type="file"
-    webkitdirectory
-    multiple
-    hidden
-    onchange="checkFolder(this.files)">
-
-  <div class="fileResults" id="fileResults"
-    aria-live="polite"></div>
 </section>
 
 </main>
@@ -1080,64 +1046,6 @@ function updateCountdowns() {
     formatCountdown(officialRelease);
 }
 
-/* PROJECT FOLDER CHECKER */
-
-function checkFolder(files) {
-  const output = $("fileResults");
-
-  if (!files || files.length === 0) {
-    output.textContent = "No folder selected.";
-    return;
-  }
-
-  const names = Array.from(files)
-    .map(file => {
-      const path =
-        file.webkitRelativePath || file.name;
-
-      const parts = path.split("/");
-
-      return parts.length === 2
-        ? parts[1].toLowerCase()
-        : "";
-    });
-
-  const expected = [
-    "blox studios.html",
-    ...projects.map(project => project.file)
-  ];
-
-  let found = 0;
-  let report = "";
-
-  expected.forEach(filename => {
-    const exists =
-      names.includes(filename.toLowerCase());
-
-    if (exists) found++;
-
-    report +=
-      (exists ? "✅ " : "❌ ") +
-      filename + "\n";
-  });
-
-  report =
-    "Found " + found +
-    " of " + expected.length +
-    " expected HTML files.\n\n" +
-    report;
-
-  if (found === expected.length) {
-    report +=
-      "\n🎉 All expected filenames found!";
-  } else {
-    report +=
-      "\nMissing files must be created, renamed, " +
-      "or moved into the same folder.";
-  }
-
-  output.textContent = report;
-}
 
 /* INITIALIZATION */
 
