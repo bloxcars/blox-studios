@@ -1,0 +1,1316 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blox Market | Blox Studios</title>
+<style>
+:root {
+  --bg:#0d1220;
+  --panel:#192236;
+  --panel2:#26334b;
+  --blue:#529cff;
+  --green:#35d7a3;
+  --text:#f6f8ff;
+  --muted:#aab8d1;
+  --border:#394962;
+  --red:#ff6478;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+button,input,select,textarea { font:inherit; }
+button {
+  border:0;
+  border-radius:9px;
+  padding:11px 15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover { filter:brightness(1.12); }
+.primary { background:var(--blue);color:#07172e; }
+.green { background:var(--green);color:#05271e; }
+.secondary { background:var(--panel2);color:white; }
+.danger { background:#9e3047;color:white; }
+.hidden { display:none!important; }
+header {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  padding:15px 22px;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+}
+.logo { font-size:24px;font-weight:900; }
+.logo span { color:var(--green); }
+nav { display:flex;flex:1;gap:5px;flex-wrap:wrap; }
+nav button { background:transparent;color:white; }
+nav button:hover { background:var(--panel2); }
+main { max-width:1200px;margin:auto;padding:24px 18px; }
+h1 { font-size:29px; }
+p { line-height:1.5; }
+.muted { color:var(--muted); }
+.hero {
+  padding:32px;
+  background:linear-gradient(120deg,#174e83,#245746);
+  border-radius:18px;
+  margin-bottom:25px;
+}
+.hero h1 { margin-top:0; }
+.panel {
+  background:var(--panel);
+  padding:22px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  margin:16px 0;
+}
+input,select,textarea {
+  width:100%;
+  padding:12px;
+  color:white;
+  background:#10192b;
+  border:1px solid #4b5b76;
+  border-radius:9px;
+}
+label { display:block;margin:14px 0 7px;font-weight:bold; }
+textarea { min-height:105px;resize:vertical; }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+  gap:17px;
+}
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  overflow:hidden;
+}
+.card img {
+  display:block;
+  width:100%;
+  height:170px;
+  object-fit:cover;
+  background:#273650;
+}
+.card-body { padding:16px; }
+.card h3 { margin:9px 0; }
+.price { font-size:23px;font-weight:900;color:var(--green); }
+.tag {
+  display:inline-block;
+  background:#354764;
+  border-radius:20px;
+  padding:5px 10px;
+  font-size:12px;
+}
+.actions { display:flex;gap:8px;flex-wrap:wrap;margin-top:13px; }
+.actions button { flex:1; }
+.filters {
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:10px;
+  margin:18px 0;
+}
+.auth {
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:20px;
+}
+.auth-box {
+  width:min(440px,100%);
+  background:var(--panel);
+  padding:30px;
+  border-radius:18px;
+}
+.auth-box button { width:100%;margin-top:17px; }
+.link {
+  text-align:center;
+  color:var(--blue);
+  cursor:pointer;
+  margin-top:18px;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px;
+}
+.stat {
+  padding:20px;
+  border-radius:12px;
+  background:var(--panel2);
+}
+.stat strong {
+  display:block;
+  color:var(--green);
+  font-size:28px;
+  margin-top:8px;
+}
+.order {
+  background:var(--panel);
+  padding:20px;
+  border-radius:14px;
+  border:1px solid var(--border);
+  margin:15px 0;
+}
+.order h3 { margin-top:0; }
+.notice {
+  background:#223c46;
+  border-left:4px solid var(--green);
+  padding:17px;
+  border-radius:9px;
+  margin:12px 0;
+}
+.toolbar { display:flex;gap:10px;flex-wrap:wrap;margin:15px 0; }
+#toast {
+  position:fixed;
+  bottom:18px;
+  right:18px;
+  background:#245c48;
+  padding:15px 20px;
+  border-radius:10px;
+  z-index:20;
+}
+.empty { padding:30px;color:var(--muted);text-align:center; }
+.detail-image {
+  width:100%;
+  max-height:350px;
+  object-fit:contain;
+  border-radius:12px;
+  background:#26334b;
+}
+@media(max-width:650px) {
+  .filters { grid-template-columns:1fr; }
+  header { padding:12px; }
+  nav { order:3;width:100%; }
+  nav button { padding:9px;font-size:12px; }
+  .hero { padding:22px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ACCOUNT SCREEN -->
+<section id="authScreen" class="auth">
+  <div class="auth-box">
+    <h1>🛒 BLOX MARKET</h1>
+    <p class="muted">Buy and sell with Blox Studios!</p>
+
+    <form id="authForm">
+      <h2 id="authTitle">Create Account</h2>
+
+      <div id="nameFields">
+        <label for="username">Username</label>
+        <input id="username" maxlength="30"
+               placeholder="Your username" required>
+      </div>
+
+      <label for="email">Email</label>
+      <input id="email" type="email"
+             placeholder="test@example.com" required>
+
+      <label for="password">Password</label>
+      <input id="password" type="password"
+             minlength="8" required>
+
+      <button class="primary" id="authButton">
+        Create Account
+      </button>
+    </form>
+
+    <div class="link" id="authSwitch" onclick="toggleAuth()">
+      Already have an account? Sign in
+    </div>
+
+    <p class="muted" style="font-size:12px">
+      Demo only. Use fictional information and a test password
+      you do not use anywhere else.
+    </p>
+  </div>
+</section>
+
+<!-- MARKETPLACE -->
+<section id="app" class="hidden">
+
+<header>
+  <div class="logo">🛒 BLOX <span>MARKET</span></div>
+
+  <nav>
+    <button onclick="showPage('home')">🏠 Market</button>
+    <button onclick="showPage('sell')">➕ Sell</button>
+    <button onclick="showPage('my')">📦 My Listings</button>
+    <button onclick="showPage('sales')">💰 My Sales</button>
+    <button onclick="showPage('purchases')">🛍️ Purchases</button>
+    <button onclick="showPage('notifications')">
+      🔔 Notifications <span id="bellCount"></span>
+    </button>
+    <button onclick="showPage('favorites')">❤️ Favorites</button>
+    <button onclick="showPage('profile')">👤 Profile</button>
+  </nav>
+
+  <span id="headerUser"></span>
+</header>
+
+<main>
+
+<!-- DASHBOARD -->
+<section id="homePage">
+  <div class="hero">
+    <h1>Welcome to Blox Market!</h1>
+    <p>
+      Discover physical and digital items from sellers,
+      or create your own listings.
+    </p>
+    <button class="green" onclick="showPage('sell')">
+      ➕ Start Selling
+    </button>
+  </div>
+
+  <h2>🔎 Explore Marketplace</h2>
+
+  <div class="filters">
+    <input id="search" placeholder="Search products..."
+           oninput="renderHome()">
+
+    <select id="typeFilter" onchange="renderHome()">
+      <option value="all">All Items</option>
+      <option value="physical">📦 Physical</option>
+      <option value="digital">💻 Digital</option>
+    </select>
+  </div>
+
+  <div id="marketGrid" class="grid"></div>
+</section>
+
+<!-- SELL -->
+<section id="sellPage" class="hidden">
+  <h1>➕ Sell an Item</h1>
+
+  <div class="panel">
+    <form id="sellForm">
+      <label>Item Name</label>
+      <input id="itemName" maxlength="80" required>
+
+      <label>Item Type</label>
+      <select id="itemType">
+        <option value="physical">📦 Physical Item</option>
+        <option value="digital">💻 Digital Item</option>
+      </select>
+
+      <label>Category</label>
+      <select id="itemCategory">
+        <option>Electronics</option>
+        <option>Books</option>
+        <option>Toys</option>
+        <option>Clothing</option>
+        <option>Games</option>
+        <option>Art</option>
+        <option>Templates</option>
+        <option>Other</option>
+      </select>
+
+      <label>Price (SAR)</label>
+      <input id="itemPrice" type="number"
+             min="0" max="1000000"
+             step="0.01" required>
+
+      <label>Description</label>
+      <textarea id="itemDescription"
+                maxlength="1500" required></textarea>
+
+      <label>Product Picture</label>
+      <input id="itemImage" type="file"
+             accept="image/png,image/jpeg,image/webp">
+
+      <p class="muted">Maximum image size: 1 MB.</p>
+
+      <button class="green" type="submit">
+        🚀 Publish Listing
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- MY LISTINGS -->
+<section id="myPage" class="hidden">
+  <h1>📦 My Listings</h1>
+  <div id="myGrid" class="grid"></div>
+</section>
+
+<!-- MY SALES -->
+<section id="salesPage" class="hidden">
+  <h1>💰 My Sales</h1>
+  <p class="muted">
+    Orders placed for items you listed.
+  </p>
+  <div id="salesList"></div>
+</section>
+
+<!-- MY PURCHASES -->
+<section id="purchasesPage" class="hidden">
+  <h1>🛍️ My Purchases</h1>
+  <div id="purchasesList"></div>
+</section>
+
+<!-- NOTIFICATIONS -->
+<section id="notificationsPage" class="hidden">
+  <h1>🔔 Notifications</h1>
+  <div class="toolbar">
+    <button class="secondary" onclick="markAllRead()">
+      Mark All as Read
+    </button>
+  </div>
+  <div id="notificationsList"></div>
+</section>
+
+<!-- FAVORITES -->
+<section id="favoritesPage" class="hidden">
+  <h1>❤️ Favorites</h1>
+  <div id="favoritesGrid" class="grid"></div>
+</section>
+
+<!-- PROFILE -->
+<section id="profilePage" class="hidden">
+  <h1>👤 My Profile</h1>
+
+  <div class="panel">
+    <h2 id="profileName"></h2>
+    <p id="profileEmail"></p>
+  </div>
+
+  <div class="stats">
+    <div class="stat">Listings<strong id="statListings">0</strong></div>
+    <div class="stat">Sales<strong id="statSales">0</strong></div>
+    <div class="stat">Purchases<strong id="statPurchases">0</strong></div>
+  </div>
+
+  <div class="panel">
+    <button class="danger" onclick="logout()">Sign Out</button>
+  </div>
+</section>
+
+<!-- ITEM DETAILS -->
+<section id="detailPage" class="hidden">
+  <button class="secondary" onclick="showPage('home')">
+    ← Back to Market
+  </button>
+  <div class="panel" id="detailBox"></div>
+</section>
+
+<!-- CHECKOUT -->
+<section id="checkoutPage" class="hidden">
+  <button class="secondary" onclick="showPage('detail')">
+    ← Back to Item
+  </button>
+
+  <h1>🛒 Checkout</h1>
+
+  <div class="panel">
+    <h2 id="checkoutItem"></h2>
+    <p id="checkoutPrice" class="price"></p>
+
+    <form id="checkoutForm">
+      <div id="shippingFields">
+        <h3>📦 Delivery Information</h3>
+
+        <p class="muted">
+          Use fictional test details in this demo.
+          Never enter your actual address or phone number.
+        </p>
+
+        <label>Recipient Name</label>
+        <input id="recipient" maxlength="80">
+
+        <label>Phone Number</label>
+        <input id="phone" type="tel" maxlength="25"
+               placeholder="Example: 0500000000">
+
+        <label>Country</label>
+        <input id="country" maxlength="60"
+               placeholder="Example: Saudi Arabia">
+
+        <label>City</label>
+        <input id="city" maxlength="80"
+               placeholder="Example: Test City">
+
+        <label>Delivery Address</label>
+        <textarea id="address" maxlength="250"
+                  placeholder="Fictional test address only"></textarea>
+
+        <label>Postal Code</label>
+        <input id="postal" maxlength="20">
+
+        <label>Delivery Instructions (Optional)</label>
+        <textarea id="instructions" maxlength="250"></textarea>
+      </div>
+
+      <div id="digitalMessage" class="hidden">
+        <p class="muted">
+          💻 Digital products do not need a shipping
+          address or phone number.
+        </p>
+      </div>
+
+      <div class="panel">
+        <strong>Demo Order</strong>
+        <p class="muted">
+          No real money will be charged.
+          No actual delivery will be arranged.
+        </p>
+      </div>
+
+      <button class="green" type="submit">
+        ✅ Place Demo Order
+      </button>
+    </form>
+  </div>
+</section>
+
+</main>
+</section>
+
+<div id="toast" class="hidden" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const K = {
+  users:"blox_market_users_2",
+  items:"blox_market_items_2",
+  orders:"blox_market_orders_2",
+  notifications:"blox_market_notifications_2",
+  session:"blox_market_session_2"
+};
+
+function load(key,fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+let users=load(K.users,[]);
+let items=load(K.items,[]);
+let orders=load(K.orders,[]);
+let notifications=load(K.notifications,[]);
+let session=localStorage.getItem(K.session)||"";
+
+let registering=true;
+let editingId=null;
+let selectedItemId=null;
+let toastTimer;
+
+function uid() {
+  if(window.crypto && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return Date.now()+"-"+Math.random().toString(36).slice(2);
+}
+
+function save() {
+  try {
+    localStorage.setItem(K.users,JSON.stringify(users));
+    localStorage.setItem(K.items,JSON.stringify(items));
+    localStorage.setItem(K.orders,JSON.stringify(orders));
+    localStorage.setItem(K.notifications,JSON.stringify(notifications));
+    return true;
+  } catch {
+    alert("Storage is full. Try smaller images.");
+    return false;
+  }
+}
+
+function currentUser() {
+  return users.find(u=>u.id===session);
+}
+
+function money(value) {
+  return Number(value).toLocaleString("en-SA",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  })+" SAR";
+}
+
+function userName(id) {
+  return users.find(u=>u.id===id)?.name||"Unknown User";
+}
+
+function el(tag,text,className) {
+  const node=document.createElement(tag);
+  if(text!==undefined) node.textContent=text;
+  if(className) node.className=className;
+  return node;
+}
+
+function btn(text,style,action) {
+  const button=el("button",text,style);
+  button.type="button";
+  button.onclick=action;
+  return button;
+}
+
+function message(text) {
+  clearTimeout(toastTimer);
+  $("toast").textContent=text;
+  $("toast").classList.remove("hidden");
+
+  toastTimer=setTimeout(()=>{
+    $("toast").classList.add("hidden");
+  },3500);
+}
+
+function placeholder(type) {
+  const symbol=type==="digital"?"💻":"📦";
+  const svg=
+    '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="350">'+
+    '<rect width="600" height="350" fill="#273956"/>'+
+    '<text x="300" y="190" font-size="95" text-anchor="middle">'+
+    symbol+'</text></svg>';
+
+  return "data:image/svg+xml;charset=utf-8,"+
+    encodeURIComponent(svg);
+}
+
+/* ACCOUNTS */
+
+function toggleAuth() {
+  registering=!registering;
+
+  $("authTitle").textContent=
+    registering?"Create Account":"Sign In";
+
+  $("authButton").textContent=
+    registering?"Create Account":"Sign In";
+
+  $("nameFields").classList.toggle("hidden",!registering);
+  $("username").required=registering;
+
+  $("authSwitch").textContent=registering
+    ?"Already have an account? Sign in"
+    :"New here? Create an account";
+}
+
+$("authForm").addEventListener("submit",event=>{
+  event.preventDefault();
+
+  const email=$("email").value.trim().toLowerCase();
+  const password=$("password").value;
+  let user;
+
+  if(registering) {
+    const name=$("username").value.trim();
+
+    if(!name) return alert("Enter a username.");
+
+    if(users.some(u=>u.email===email)) {
+      return alert("Email already registered.");
+    }
+
+    user={
+      id:uid(),
+      name,
+      email,
+      password,
+      favorites:[]
+    };
+
+    users.push(user);
+    save();
+  } else {
+    user=users.find(u=>
+      u.email===email && u.password===password
+    );
+
+    if(!user) {
+      return alert("Incorrect email or password.");
+    }
+  }
+
+  session=user.id;
+  localStorage.setItem(K.session,session);
+  $("authForm").reset();
+  openApp();
+});
+
+function openApp() {
+  const user=currentUser();
+
+  if(!user) {
+    $("app").classList.add("hidden");
+    $("authScreen").classList.remove("hidden");
+    return;
+  }
+
+  $("authScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  $("headerUser").textContent="👤 "+user.name;
+
+  showPage("home");
+}
+
+function logout() {
+  session="";
+  localStorage.removeItem(K.session);
+  openApp();
+}
+
+/* NAVIGATION */
+
+const pages=[
+  "home","sell","my","sales","purchases",
+  "notifications","favorites","profile",
+  "detail","checkout"
+];
+
+function showPage(name) {
+  pages.forEach(page=>{
+    $(page+"Page").classList.toggle(
+      "hidden",page!==name
+    );
+  });
+
+  if(name==="home") renderHome();
+  if(name==="my") renderMy();
+  if(name==="sales") renderSales();
+  if(name==="purchases") renderPurchases();
+  if(name==="notifications") renderNotifications();
+  if(name==="favorites") renderFavorites();
+  if(name==="profile") renderProfile();
+  if(name==="detail") renderDetail();
+
+  if(name==="sell" && !editingId) {
+    $("sellForm").reset();
+  }
+
+  updateBell();
+  window.scrollTo(0,0);
+}
+
+/* PRODUCTS */
+
+function makeCard(item) {
+  const card=el("article",undefined,"card");
+
+  const image=document.createElement("img");
+  image.src=item.image||placeholder(item.type);
+  image.alt=item.name;
+  image.onerror=()=>{
+    image.onerror=null;
+    image.src=placeholder(item.type);
+  };
+
+  const body=el("div",undefined,"card-body");
+
+  body.append(
+    el("span",item.type==="digital"?"💻 Digital":"📦 Physical","tag"),
+    el("h3",item.name),
+    el("div",money(item.price),"price"),
+    el("p","Seller: "+userName(item.sellerId)),
+    el("p",item.category,"muted")
+  );
+
+  if(item.sold) {
+    body.append(el("p","SOLD","tag"));
+  }
+
+  const actions=el("div",undefined,"actions");
+
+  actions.append(
+    btn("View Item","primary",()=>{
+      selectedItemId=item.id;
+      showPage("detail");
+    }),
+    btn(isFavorite(item.id)?"❤️":"🤍","secondary",()=>{
+      toggleFavorite(item.id);
+    })
+  );
+
+  body.append(actions);
+  card.append(image,body);
+
+  return card;
+}
+
+function fillGrid(id,list) {
+  const grid=$(id);
+  grid.replaceChildren();
+
+  if(!list.length) {
+    grid.append(el("p","No items found.","empty"));
+    return;
+  }
+
+  list.forEach(item=>grid.append(makeCard(item)));
+}
+
+function renderHome() {
+  const search=$("search").value.toLowerCase();
+  const type=$("typeFilter").value;
+
+  const results=items.filter(item=>
+    !item.sold &&
+    (type==="all"||item.type===type) &&
+    (
+      item.name.toLowerCase().includes(search) ||
+      item.description.toLowerCase().includes(search)
+    )
+  ).sort((a,b)=>b.created-a.created);
+
+  fillGrid("marketGrid",results);
+}
+
+function renderMy() {
+  const grid=$("myGrid");
+  grid.replaceChildren();
+
+  const mine=items.filter(item=>item.sellerId===session);
+
+  if(!mine.length) {
+    grid.append(el("p","You have no listings yet.","empty"));
+    return;
+  }
+
+  mine.forEach(item=>{
+    const card=makeCard(item);
+    const actions=el("div",undefined,"actions");
+    actions.style.padding="0 16px 16px";
+
+    if(!item.sold) {
+      actions.append(
+        btn("✏️ Edit","secondary",()=>editItem(item.id))
+      );
+    }
+
+    actions.append(
+      btn("🗑️ Delete","danger",()=>deleteItem(item.id))
+    );
+
+    card.append(actions);
+    grid.append(card);
+  });
+}
+
+function isFavorite(id) {
+  return currentUser()?.favorites?.includes(id)||false;
+}
+
+function toggleFavorite(id) {
+  const user=currentUser();
+  if(!user)return;
+
+  if(!Array.isArray(user.favorites)) {
+    user.favorites=[];
+  }
+
+  if(user.favorites.includes(id)) {
+    user.favorites=user.favorites.filter(x=>x!==id);
+    message("Removed from favorites");
+  } else {
+    user.favorites.push(id);
+    message("Added to favorites");
+  }
+
+  save();
+
+  const active=pages.find(page=>
+    !$(page+"Page").classList.contains("hidden")
+  );
+
+  if(active==="detail") renderDetail();
+  else if(active) showPage(active);
+}
+
+function renderFavorites() {
+  fillGrid(
+    "favoritesGrid",
+    items.filter(item=>isFavorite(item.id))
+  );
+}
+
+function renderDetail() {
+  const item=items.find(i=>i.id===selectedItemId);
+  const box=$("detailBox");
+  box.replaceChildren();
+
+  if(!item) {
+    box.append(el("p","Item not found."));
+    return;
+  }
+
+  const image=document.createElement("img");
+  image.className="detail-image";
+  image.src=item.image||placeholder(item.type);
+  image.alt=item.name;
+
+  image.onerror=()=>{
+    image.onerror=null;
+    image.src=placeholder(item.type);
+  };
+
+  box.append(
+    image,
+    el("h1",item.name),
+    el("div",money(item.price),"price"),
+    el("p",item.type==="physical"
+      ?"📦 Physical Item":"💻 Digital Item"),
+    el("p","Category: "+item.category),
+    el("h3","Description"),
+    el("p",item.description),
+    el("h3","Seller"),
+    el("p",userName(item.sellerId))
+  );
+
+  if(item.sold) {
+    box.append(el("h2","❌ SOLD"));
+  } else if(item.sellerId===session) {
+    box.append(el("p","This is your listing.","muted"));
+  } else {
+    box.append(
+      btn("🛒 Buy Now (Demo)","green",startCheckout)
+    );
+  }
+
+  box.append(
+    el("p","Demo checkout only. No real payment.","muted")
+  );
+}
+
+function readImage(file) {
+  return new Promise((resolve,reject)=>{
+    if(!file)return resolve(null);
+
+    if(!["image/png","image/jpeg","image/webp"].includes(file.type)) {
+      return reject(Error("Use PNG, JPG, or WebP."));
+    }
+
+    if(file.size>1024*1024) {
+      return reject(Error("Image must be under 1 MB."));
+    }
+
+    const reader=new FileReader();
+
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(Error("Image upload failed."));
+    reader.readAsDataURL(file);
+  });
+}
+
+$("sellForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  const name=$("itemName").value.trim();
+  const description=$("itemDescription").value.trim();
+  const price=Number($("itemPrice").value);
+
+  if(!name||!description||!Number.isFinite(price)||price<0) {
+    return alert("Enter valid product information.");
+  }
+
+  const old=items.find(item=>
+    item.id===editingId &&
+    item.sellerId===session &&
+    !item.sold
+  );
+
+  let image=old?.image||"";
+
+  try {
+    const uploaded=await readImage($("itemImage").files[0]);
+    if(uploaded)image=uploaded;
+  } catch(error) {
+    return alert(error.message);
+  }
+
+  const item={
+    id:old?.id||uid(),
+    sellerId:session,
+    name,
+    type:$("itemType").value,
+    category:$("itemCategory").value,
+    price,
+    description,
+    image,
+    sold:false,
+    created:old?.created||Date.now()
+  };
+
+  if(old) {
+    items=items.map(i=>i.id===old.id?item:i);
+  } else {
+    items.push(item);
+  }
+
+  if(!save())return;
+
+  editingId=null;
+  $("sellForm").reset();
+
+  message(old?"Listing updated!":"Item published!");
+  showPage("my");
+});
+
+function editItem(id) {
+  const item=items.find(i=>
+    i.id===id && i.sellerId===session && !i.sold
+  );
+
+  if(!item)return;
+
+  editingId=id;
+
+  $("itemName").value=item.name;
+  $("itemType").value=item.type;
+  $("itemCategory").value=item.category;
+  $("itemPrice").value=item.price;
+  $("itemDescription").value=item.description;
+  $("itemImage").value="";
+
+  showPage("sell");
+}
+
+function deleteItem(id) {
+  const item=items.find(i=>
+    i.id===id && i.sellerId===session
+  );
+
+  if(!item)return;
+
+  if(!confirm("Delete this listing?"))return;
+
+  items=items.filter(i=>i.id!==id);
+  save();
+  renderMy();
+  message("Listing deleted.");
+}
+
+/* CHECKOUT */
+
+function startCheckout() {
+  const item=items.find(i=>i.id===selectedItemId);
+
+  if(!item||item.sold)return;
+
+  if(item.sellerId===session) {
+    return alert("You cannot buy your own item.");
+  }
+
+  $("checkoutItem").textContent=item.name;
+  $("checkoutPrice").textContent=money(item.price);
+  $("checkoutForm").reset();
+
+  const physical=item.type==="physical";
+
+  $("shippingFields").classList.toggle("hidden",!physical);
+  $("digitalMessage").classList.toggle("hidden",physical);
+
+  ["recipient","phone","country","city","address","postal"]
+    .forEach(id=>{
+      $(id).required=physical;
+    });
+
+  showPage("checkout");
+}
+
+$("checkoutForm").addEventListener("submit",event=>{
+  event.preventDefault();
+
+  const item=items.find(i=>i.id===selectedItemId);
+
+  if(!item||item.sold) {
+    return alert("This item is no longer available.");
+  }
+
+  if(item.sellerId===session) {
+    return alert("You cannot buy your own item.");
+  }
+
+  const physical=item.type==="physical";
+
+  const shipping=physical?{
+    recipient:$("recipient").value.trim(),
+    phone:$("phone").value.trim(),
+    country:$("country").value.trim(),
+    city:$("city").value.trim(),
+    address:$("address").value.trim(),
+    postal:$("postal").value.trim(),
+    instructions:$("instructions").value.trim()
+  }:null;
+
+  if(physical && Object.entries(shipping).some(
+    ([key,value])=>key!=="instructions"&&!value
+  )) {
+    return alert("Complete the test delivery details.");
+  }
+
+  if(!confirm(
+    "Place this DEMO order for "+money(item.price)+"?\n"+
+    "No real payment will be made."
+  ))return;
+
+  const order={
+    id:uid(),
+    itemId:item.id,
+    itemName:item.name,
+    itemType:item.type,
+    price:item.price,
+    buyerId:session,
+    sellerId:item.sellerId,
+    shipping,
+    status:"Order Placed",
+    created:Date.now()
+  };
+
+  orders.push(order);
+  item.sold=true;
+
+  addNotification(
+    item.sellerId,
+    "🎉 Someone ordered your item!",
+    userName(session)+" placed an order for "+
+    item.name+" ("+money(item.price)+").",
+    order.id
+  );
+
+  addNotification(
+    session,
+    "🛍️ Order Confirmed (Demo)",
+    "Your demo order for "+item.name+" was placed.",
+    order.id
+  );
+
+  if(!save()) {
+    orders=orders.filter(o=>o.id!==order.id);
+    item.sold=false;
+    notifications=notifications.filter(n=>n.orderId!==order.id);
+    return;
+  }
+
+  message("🎉 Demo order placed!");
+  showPage("purchases");
+});
+
+/* NOTIFICATIONS */
+
+function addNotification(userId,title,body,orderId) {
+  notifications.push({
+    id:uid(),
+    userId,
+    title,
+    body,
+    orderId,
+    read:false,
+    created:Date.now()
+  });
+}
+
+function updateBell() {
+  const unread=notifications.filter(n=>
+    n.userId===session&&!n.read
+  ).length;
+
+  $("bellCount").textContent=unread?"("+unread+")":"";
+}
+
+function renderNotifications() {
+  const box=$("notificationsList");
+  box.replaceChildren();
+
+  const mine=notifications
+    .filter(n=>n.userId===session)
+    .sort((a,b)=>b.created-a.created);
+
+  if(!mine.length) {
+    box.append(el("p","No notifications yet.","empty"));
+    return;
+  }
+
+  mine.forEach(n=>{
+    const card=el("div",undefined,"notice");
+
+    card.append(
+      el("h3",n.title),
+      el("p",n.body),
+      el("p",new Date(n.created).toLocaleString(),"muted")
+    );
+
+    if(!n.read) {
+      card.append(
+        btn("Mark as Read","secondary",()=>{
+          n.read=true;
+          save();
+          renderNotifications();
+          updateBell();
+        })
+      );
+    } else {
+      card.append(el("span","✓ Read","muted"));
+    }
+
+    box.append(card);
+  });
+}
+
+function markAllRead() {
+  notifications.forEach(n=>{
+    if(n.userId===session)n.read=true;
+  });
+
+  save();
+  renderNotifications();
+  updateBell();
+}
+
+/* ORDERS */
+
+function orderCard(order,isSeller) {
+  const card=el("article",undefined,"order");
+
+  card.append(
+    el("h3","📦 "+order.itemName),
+    el("p","Order ID: "+order.id.slice(0,8)),
+    el("p","Price: "+money(order.price)),
+    el("p","Status: "+order.status),
+    el("p",new Date(order.created).toLocaleString(),"muted")
+  );
+
+  if(isSeller) {
+    card.append(
+      el("p","Buyer: "+userName(order.buyerId))
+    );
+
+    if(order.shipping) {
+      const details=el("div",undefined,"panel");
+
+      details.append(
+        el("h3","🚚 Demo Delivery Details"),
+        el("p","Recipient: "+order.shipping.recipient),
+        el("p","Phone: "+order.shipping.phone),
+        el("p","Country: "+order.shipping.country),
+        el("p","City: "+order.shipping.city),
+        el("p","Address: "+order.shipping.address),
+        el("p","Postal Code: "+order.shipping.postal),
+        el("p","Instructions: "+
+          (order.shipping.instructions||"None"))
+      );
+
+      card.append(details);
+    } else {
+      card.append(
+        el("p","💻 Digital item — no shipping required.")
+      );
+    }
+
+    const statusSelect=document.createElement("select");
+
+    [
+      "Order Placed",
+      "Processing",
+      "Shipped",
+      "Delivered",
+      "Completed",
+      "Cancelled"
+    ].forEach(status=>{
+      const option=document.createElement("option");
+      option.value=status;
+      option.textContent=status;
+      statusSelect.append(option);
+    });
+
+    statusSelect.value=order.status;
+
+    statusSelect.onchange=()=>{
+      order.status=statusSelect.value;
+
+      addNotification(
+        order.buyerId,
+        "📦 Order Status Updated",
+        order.itemName+" is now: "+order.status,
+        order.id
+      );
+
+      save();
+      renderSales();
+      updateBell();
+      message("Order status updated.");
+    };
+
+    card.append(
+      el("h4","Update Order Status"),
+      statusSelect
+    );
+  } else {
+    card.append(
+      el("p","Seller: "+userName(order.sellerId))
+    );
+
+    if(order.shipping) {
+      card.append(
+        el("p","Delivery city: "+order.shipping.city)
+      );
+    }
+  }
+
+  return card;
+}
+
+function renderSales() {
+  const box=$("salesList");
+  box.replaceChildren();
+
+  const mine=orders.filter(o=>o.sellerId===session)
+    .sort((a,b)=>b.created-a.created);
+
+  if(!mine.length) {
+    box.append(el("p","You have no sales yet.","empty"));
+    return;
+  }
+
+  mine.forEach(order=>box.append(orderCard(order,true)));
+}
+
+function renderPurchases() {
+  const box=$("purchasesList");
+  box.replaceChildren();
+
+  const mine=orders.filter(o=>o.buyerId===session)
+    .sort((a,b)=>b.created-a.created);
+
+  if(!mine.length) {
+    box.append(el("p","You have no purchases yet.","empty"));
+    return;
+  }
+
+  mine.forEach(order=>box.append(orderCard(order,false)));
+}
+
+/* PROFILE */
+
+function renderProfile() {
+  const user=currentUser();
+  if(!user)return;
+
+  $("profileName").textContent="👤 "+user.name;
+  $("profileEmail").textContent=user.email;
+
+  $("statListings").textContent=
+    items.filter(i=>i.sellerId===session).length;
+
+  $("statSales").textContent=
+    orders.filter(o=>o.sellerId===session).length;
+
+  $("statPurchases").textContent=
+    orders.filter(o=>o.buyerId===session).length;
+}
+
+/* START */
+openApp();
+</script>
+</body>
+</html>

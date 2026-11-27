@@ -1,0 +1,874 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blox Tuisen | Blox Studios</title>
+<style>
+:root{
+ --bg:#081321;
+ --panel:#12243a;
+ --panel2:#1b3350;
+ --line:#304d6d;
+ --text:#f2f8ff;
+ --muted:#aac2dc;
+ --blue:#38a7ff;
+ --green:#31c993;
+ --gold:#ffca62;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{
+ cursor:pointer;border:1px solid var(--line);
+ background:var(--panel2);color:var(--text);
+ border-radius:10px;padding:11px 15px;
+}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--blue);border:0;color:#061525;font-weight:bold}
+.danger{background:#7c2839}
+header{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:15px;flex-wrap:wrap;
+ background:#0e2036;border-bottom:1px solid var(--line);
+ padding:16px 5%;
+}
+.logo{font-size:25px;font-weight:900;color:var(--blue)}
+.small{font-size:12px;color:var(--muted)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+main{max-width:1250px;margin:auto;padding:25px 18px}
+.hero{
+ padding:45px 25px;text-align:center;
+ background:linear-gradient(135deg,#163e68,#10223b);
+ border:1px solid var(--line);border-radius:20px;
+}
+.hero h1{font-size:clamp(30px,5vw,50px);margin:0 0 12px}
+.hero p{color:var(--muted);line-height:1.6}
+.hero strong{color:var(--blue)}
+.stats{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:12px;margin:22px 0;
+}
+.stat{
+ background:var(--panel);padding:20px;
+ border:1px solid var(--line);border-radius:13px;text-align:center;
+}
+.stat b{font-size:25px;color:var(--blue)}
+.stat div{color:var(--muted);font-size:12px;margin-top:6px}
+h2{margin-top:30px}
+.filters{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));
+ gap:12px;background:var(--panel);padding:18px;
+ border:1px solid var(--line);border-radius:14px;
+}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{
+ width:100%;padding:12px;border-radius:9px;
+ background:#09192b;color:var(--text);
+ border:1px solid var(--line);outline:0;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{min-height:90px;resize:vertical}
+#listings{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+ gap:17px;margin-top:20px;
+}
+.teacher{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:16px;padding:19px;
+ display:flex;flex-direction:column;gap:12px;
+}
+.teacherTop{display:flex;gap:12px;align-items:center}
+.avatar{
+ width:53px;height:53px;border-radius:14px;
+ background:linear-gradient(135deg,#1687e5,#39c3bc);
+ display:grid;place-items:center;font-size:26px;flex-shrink:0;
+}
+.teacher h3{margin:0 0 5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{
+ background:#233e5c;color:#d9ecff;
+ border-radius:30px;padding:6px 9px;font-size:12px;
+}
+.description{color:var(--muted);font-size:14px;line-height:1.6}
+.priceBox{
+ background:#09192b;padding:13px;border-radius:10px;
+ margin-top:auto;
+}
+.price{font-size:26px;font-weight:bold;color:var(--green)}
+.old{color:var(--muted);text-decoration:line-through}
+.discount{color:var(--gold);font-size:12px}
+.cardActions{display:flex;gap:8px}
+.cardActions button{flex:1}
+.page{display:none}
+.page.active{display:block}
+.panel{
+ background:var(--panel);border:1px solid var(--line);
+ padding:22px;border-radius:15px;max-width:800px;margin:20px auto;
+}
+.formGrid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:15px;
+}
+.full{grid-column:1/-1}
+.help{color:var(--muted);font-size:12px;line-height:1.6}
+.offer{
+ border:1px solid var(--line);border-radius:12px;
+ padding:14px;margin:12px 0;background:#0c1b2f;
+}
+.offer h3{margin:0 0 8px}
+.offer p{color:var(--muted);font-size:13px}
+.modal{
+ position:fixed;inset:0;z-index:20;background:#000a;
+ display:none;align-items:center;justify-content:center;padding:15px;
+}
+.modal.open{display:flex}
+.modalContent{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:16px;padding:22px;width:min(500px,100%);
+ max-height:90vh;overflow:auto;
+}
+.modalHead{display:flex;justify-content:space-between;align-items:center}
+.empty{text-align:center;color:var(--muted);padding:35px}
+footer{
+ text-align:center;padding:25px;color:var(--muted);
+ border-top:1px solid var(--line);font-size:12px;
+}
+#toast{
+ position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+ background:#185b84;padding:13px 20px;border-radius:10px;
+ display:none;z-index:30;max-width:90%;text-align:center;
+}
+@media(max-width:650px){
+ .stats{grid-template-columns:1fr 1fr}
+ .formGrid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ header{padding:13px}
+ main{padding:15px}
+ .hero{padding:30px 15px}
+ .logo{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <div class="logo">🎓 BLOX TUISEN</div>
+  <div class="small">A Blox Studios Project</div>
+ </div>
+ <nav>
+  <button onclick="showPage('home')">🏠 Find Teachers</button>
+  <button onclick="showPage('teacher')">👨‍🏫 Teacher Dashboard</button>
+  <button onclick="showPage('requests')">📨 Enquiries</button>
+ </nav>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+ <div class="hero">
+  <h1>Find the <strong>Right Tutor</strong></h1>
+  <p>
+   Compare monthly prices, discover tuition deals,
+   and find online or in-person teachers.
+  </p>
+  <button class="primary" onclick="showPage('teacher')">
+   + Post a Tuition Offer
+  </button>
+ </div>
+
+ <div class="stats">
+  <div class="stat">
+   <b id="teacherCount">0</b>
+   <div>Available Offers</div>
+  </div>
+  <div class="stat">
+   <b id="subjectCount">0</b>
+   <div>Subjects</div>
+  </div>
+  <div class="stat">
+   <b id="lowestPrice">—</b>
+   <div>Lowest Monthly Fee (SAR)</div>
+  </div>
+ </div>
+
+ <h2>🔎 Find a Tutor</h2>
+
+ <div class="filters">
+  <div>
+   <label for="search">Search</label>
+   <input id="search" placeholder="Teacher or subject..."
+          oninput="renderListings()">
+  </div>
+
+  <div>
+   <label for="filterSubject">Subject</label>
+   <select id="filterSubject" onchange="renderListings()">
+    <option value="">All Subjects</option>
+    <option>Mathematics</option>
+    <option>Science</option>
+    <option>English</option>
+    <option>Arabic</option>
+    <option>Islamic Studies</option>
+    <option>Social Studies</option>
+    <option>Computer Studies</option>
+    <option>French</option>
+    <option>Other</option>
+   </select>
+  </div>
+
+  <div>
+   <label for="filterGrade">Grade</label>
+   <select id="filterGrade" onchange="renderListings()">
+    <option value="">All Grades</option>
+   </select>
+  </div>
+
+  <div>
+   <label for="filterMode">Tuition Type</label>
+   <select id="filterMode" onchange="renderListings()">
+    <option value="">Online & In Person</option>
+    <option value="Online">Online</option>
+    <option value="In Person">In Person</option>
+   </select>
+  </div>
+
+  <div>
+   <label for="maxPrice">Maximum Monthly Fee (SAR)</label>
+   <input id="maxPrice" type="number" min="0"
+          placeholder="Any price" oninput="renderListings()">
+  </div>
+
+  <div>
+   <label for="sort">Sort By</label>
+   <select id="sort" onchange="renderListings()">
+    <option value="new">Newest</option>
+    <option value="low">Lowest Price</option>
+    <option value="high">Highest Price</option>
+    <option value="name">Teacher Name</option>
+   </select>
+  </div>
+ </div>
+
+ <h2>📚 Tuition Offers</h2>
+ <div id="listings"></div>
+</section>
+
+<section id="teacher" class="page">
+ <div class="panel">
+  <h1>👨‍🏫 Teacher Dashboard</h1>
+  <p class="description">
+   Create a tuition offer that parents can compare.
+  </p>
+
+  <form id="offerForm" onsubmit="addOffer(event)">
+   <div class="formGrid">
+
+    <div>
+     <label for="teacherName">Teacher Display Name *</label>
+     <input id="teacherName" required maxlength="60"
+            placeholder="Example: Teacher Ahmed">
+    </div>
+
+    <div>
+     <label for="subject">Subject *</label>
+     <select id="subject" required>
+      <option value="">Select Subject</option>
+      <option>Mathematics</option>
+      <option>Science</option>
+      <option>English</option>
+      <option>Arabic</option>
+      <option>Islamic Studies</option>
+      <option>Social Studies</option>
+      <option>Computer Studies</option>
+      <option>French</option>
+      <option>Other</option>
+     </select>
+    </div>
+
+    <div>
+     <label for="minGrade">From Grade *</label>
+     <select id="minGrade" required></select>
+    </div>
+
+    <div>
+     <label for="maxGrade">To Grade *</label>
+     <select id="maxGrade" required></select>
+    </div>
+
+    <div>
+     <label for="mode">Tuition Type *</label>
+     <select id="mode" required>
+      <option value="Online">Online</option>
+      <option value="In Person">In Person</option>
+      <option value="Both">Both</option>
+     </select>
+    </div>
+
+    <div>
+     <label for="city">City / Area</label>
+     <input id="city" maxlength="60"
+            placeholder="Example: Jazan">
+    </div>
+
+    <div>
+     <label for="price">Monthly Fee (SAR) *</label>
+     <input id="price" type="number" min="1" max="100000"
+            required placeholder="Example: 300">
+    </div>
+
+    <div>
+     <label for="discount">Discount (%)</label>
+     <input id="discount" type="number" min="0" max="90"
+            value="0">
+    </div>
+
+    <div>
+     <label for="experience">Years of Experience</label>
+     <input id="experience" type="number" min="0" max="70"
+            value="0">
+    </div>
+
+    <div>
+     <label for="schedule">Available Times</label>
+     <input id="schedule" maxlength="100"
+            placeholder="Example: Sun–Thu, 5–7 PM">
+    </div>
+
+    <div class="full">
+     <label for="details">Offer Description *</label>
+     <textarea id="details" required maxlength="1000"
+       placeholder="Describe your teaching experience, lesson schedule, and what is included in the monthly fee."></textarea>
+    </div>
+
+    <div class="full">
+     <p class="help">
+      Use a professional display name. Do not publish personal
+      phone numbers, home addresses, or student information.
+      This prototype does not verify teacher identities.
+     </p>
+     <button class="primary" type="submit">
+      🚀 Publish Tuition Offer
+     </button>
+    </div>
+   </div>
+  </form>
+ </div>
+
+ <div class="panel">
+  <h2>📋 Published Offers</h2>
+  <p class="help">
+   This demo shows all offers stored in this browser.
+   It does not provide separate teacher accounts.
+  </p>
+  <div id="myOffers"></div>
+ </div>
+</section>
+
+<section id="requests" class="page">
+ <div class="panel">
+  <h1>📨 Parent Enquiries</h1>
+  <p class="description">
+   View tuition enquiries created in this browser.
+   They are not sent to teachers online.
+  </p>
+  <div id="requestList"></div>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ 🎓 Blox Tuisen Version 1.0 • Blox Studios<br>
+ Browser prototype • No payments or online bookings
+</footer>
+
+<div id="enquiryModal" class="modal">
+ <div class="modalContent">
+  <div class="modalHead">
+   <h2>📨 Request Tuition</h2>
+   <button onclick="closeModal()">✕</button>
+  </div>
+
+  <p id="selectedTutor" class="description"></p>
+
+  <form onsubmit="submitEnquiry(event)">
+   <label for="parentName">Parent / Guardian Name *</label>
+   <input id="parentName" required maxlength="80">
+
+   <br><br>
+   <label for="studentGrade">Student Grade *</label>
+   <select id="studentGrade" required></select>
+
+   <br><br>
+   <label for="preferredMode">Preferred Tuition Type *</label>
+   <select id="preferredMode" required>
+    <option>Online</option>
+    <option>In Person</option>
+   </select>
+
+   <br><br>
+   <label for="enquiryMessage">Message to Teacher</label>
+   <textarea id="enquiryMessage" maxlength="500"
+    placeholder="Ask about the timetable or teaching approach."></textarea>
+
+   <p class="help">
+    This is a local demonstration. Do not enter private
+    contact details or information identifying a child.
+    A parent or guardian should manage real tuition enquiries.
+   </p>
+
+   <button class="primary" type="submit">
+    Send Demo Enquiry
+   </button>
+  </form>
+ </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+const OFFERS_KEY="blox_tuisen_offers_v1";
+const ENQUIRIES_KEY="blox_tuisen_enquiries_v1";
+
+function load(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key));
+  return Array.isArray(data)?data:[];
+ }catch(e){
+  return [];
+ }
+}
+
+let offers=load(OFFERS_KEY);
+let enquiries=load(ENQUIRIES_KEY);
+let selectedOfferId=null;
+
+function save(){
+ try{
+  localStorage.setItem(OFFERS_KEY,JSON.stringify(offers));
+  localStorage.setItem(ENQUIRIES_KEY,JSON.stringify(enquiries));
+ }catch(e){
+  toast("Storage unavailable. Changes may not be saved.");
+ }
+}
+
+function id(){
+ return Date.now().toString(36)+
+  Math.random().toString(36).slice(2,9);
+}
+
+function toast(message){
+ const element=$("toast");
+ element.textContent=message;
+ element.style.display="block";
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>{
+  element.style.display="none";
+ },3500);
+}
+
+function showPage(name){
+ document.querySelectorAll(".page").forEach(page=>{
+  page.classList.toggle("active",page.id===name);
+ });
+
+ if(name==="home")renderListings();
+ if(name==="teacher")renderMyOffers();
+ if(name==="requests")renderEnquiries();
+
+ window.scrollTo(0,0);
+}
+
+function initializeGrades(){
+ const selectors=[
+  $("filterGrade"),$("minGrade"),
+  $("maxGrade"),$("studentGrade")
+ ];
+
+ for(let grade=1;grade<=12;grade++){
+  selectors.forEach(select=>{
+   const option=document.createElement("option");
+   option.value=grade;
+   option.textContent="Grade "+grade;
+   select.append(option);
+  });
+ }
+
+ $("minGrade").value="1";
+ $("maxGrade").value="6";
+}
+
+function discountedPrice(offer){
+ return Math.round(
+  Number(offer.price)*
+  (1-Number(offer.discount)/100)
+ );
+}
+
+function money(value){
+ return Number(value).toLocaleString("en-SA")+" SAR";
+}
+
+function addOffer(event){
+ event.preventDefault();
+
+ const minGrade=Number($("minGrade").value);
+ const maxGrade=Number($("maxGrade").value);
+ const price=Number($("price").value);
+ const discount=Number($("discount").value);
+
+ if(minGrade>maxGrade){
+  toast("The starting grade cannot exceed the ending grade.");
+  return;
+ }
+
+ if(!Number.isFinite(price)||price<1||price>100000){
+  toast("Enter a valid monthly fee.");
+  return;
+ }
+
+ if(!Number.isFinite(discount)||discount<0||discount>90){
+  toast("Discount must be between 0% and 90%.");
+  return;
+ }
+
+ const offer={
+  id:id(),
+  name:$("teacherName").value.trim(),
+  subject:$("subject").value,
+  minGrade,
+  maxGrade,
+  mode:$("mode").value,
+  city:$("city").value.trim(),
+  price,
+  discount,
+  experience:Number($("experience").value)||0,
+  schedule:$("schedule").value.trim(),
+  description:$("details").value.trim(),
+  created:Date.now()
+ };
+
+ if(!offer.name||!offer.description){
+  toast("Complete all required fields.");
+  return;
+ }
+
+ offers.unshift(offer);
+ save();
+ $("offerForm").reset();
+
+ $("minGrade").value="1";
+ $("maxGrade").value="6";
+ $("discount").value="0";
+
+ toast("Tuition offer published in this browser!");
+ showPage("home");
+}
+
+function renderStats(){
+ $("teacherCount").textContent=offers.length;
+
+ $("subjectCount").textContent=
+  new Set(offers.map(o=>o.subject)).size;
+
+ $("lowestPrice").textContent=offers.length
+  ?Math.min(...offers.map(discountedPrice)).toLocaleString("en-SA")
+  :"—";
+}
+
+function renderListings(){
+ renderStats();
+
+ const search=$("search").value.trim().toLowerCase();
+ const subject=$("filterSubject").value;
+ const grade=$("filterGrade").value;
+ const mode=$("filterMode").value;
+ const maxPrice=$("maxPrice").value;
+ const sort=$("sort").value;
+
+ let filtered=offers.filter(o=>{
+  const matchesSearch=
+   o.name.toLowerCase().includes(search)||
+   o.subject.toLowerCase().includes(search)||
+   o.city.toLowerCase().includes(search);
+
+  const matchesSubject=!subject||o.subject===subject;
+
+  const matchesGrade=!grade||
+   (Number(grade)>=o.minGrade&&Number(grade)<=o.maxGrade);
+
+  const matchesMode=!mode||o.mode===mode||o.mode==="Both";
+
+  const matchesPrice=maxPrice===""||
+   discountedPrice(o)<=Number(maxPrice);
+
+  return matchesSearch&&matchesSubject&&
+   matchesGrade&&matchesMode&&matchesPrice;
+ });
+
+ filtered.sort((a,b)=>{
+  if(sort==="low")return discountedPrice(a)-discountedPrice(b);
+  if(sort==="high")return discountedPrice(b)-discountedPrice(a);
+  if(sort==="name")return a.name.localeCompare(b.name);
+  return b.created-a.created;
+ });
+
+ const root=$("listings");
+ root.replaceChildren();
+
+ if(filtered.length===0){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent=offers.length===0
+   ?"No teachers have posted yet. Create the first tuition offer!"
+   :"No offers match your search.";
+  root.append(empty);
+  return;
+ }
+
+ filtered.forEach(offer=>{
+  root.append(createTeacherCard(offer));
+ });
+}
+
+function element(tag,className,text){
+ const el=document.createElement(tag);
+ if(className)el.className=className;
+ if(text!==undefined)el.textContent=text;
+ return el;
+}
+
+function createTeacherCard(o){
+ const card=element("div","teacher");
+
+ const top=element("div","teacherTop");
+ const avatar=element("div","avatar","👨‍🏫");
+ const identity=element("div");
+ identity.append(
+  element("h3","",o.name),
+  element("div","small",o.subject)
+ );
+ top.append(avatar,identity);
+
+ const tags=element("div","tags");
+
+ [
+  "Grades "+o.minGrade+"–"+o.maxGrade,
+  o.mode,
+  o.city||"Location not specified",
+  o.experience+" years experience"
+ ].forEach(text=>{
+  tags.append(element("span","tag",text));
+ });
+
+ const description=element("div","description",o.description);
+
+ const schedule=element(
+  "div","small",
+  "🕒 "+(o.schedule||"Schedule: Ask teacher")
+ );
+
+ const priceBox=element("div","priceBox");
+ const price=element("div","price",money(discountedPrice(o))+"/month");
+ priceBox.append(price);
+
+ if(o.discount>0){
+  priceBox.append(
+   element("div","old",money(o.price)+"/month"),
+   element("div","discount",o.discount+"% OFF")
+  );
+ }
+
+ const actions=element("div","cardActions");
+
+ const enquire=element("button","primary","Request Tuition");
+ enquire.onclick=()=>openEnquiry(o.id);
+
+ actions.append(enquire);
+
+ card.append(
+  top,tags,description,schedule,priceBox,actions
+ );
+
+ return card;
+}
+
+function renderMyOffers(){
+ const root=$("myOffers");
+ root.replaceChildren();
+
+ if(offers.length===0){
+  root.append(element("div","empty","No offers published yet."));
+  return;
+ }
+
+ offers.forEach(o=>{
+  const card=element("div","offer");
+
+  card.append(
+   element("h3","",o.name+" — "+o.subject),
+   element("p","",
+    "Grades "+o.minGrade+"–"+o.maxGrade+
+    " • "+o.mode+" • "+money(discountedPrice(o))+"/month"
+   )
+  );
+
+  const remove=element("button","danger","Delete Offer");
+  remove.onclick=()=>{
+   if(!confirm("Delete this tuition offer?"))return;
+
+   offers=offers.filter(item=>item.id!==o.id);
+   save();
+   renderMyOffers();
+   toast("Offer deleted.");
+  };
+
+  card.append(remove);
+  root.append(card);
+ });
+}
+
+function openEnquiry(offerId){
+ const offer=offers.find(o=>o.id===offerId);
+ if(!offer)return;
+
+ selectedOfferId=offerId;
+
+ $("selectedTutor").textContent=
+  offer.name+" • "+offer.subject+" • "+
+  money(discountedPrice(offer))+"/month";
+
+ $("studentGrade").value=String(offer.minGrade);
+
+ $("preferredMode").value=
+  offer.mode==="In Person"?"In Person":"Online";
+
+ $("enquiryModal").classList.add("open");
+}
+
+function closeModal(){
+ $("enquiryModal").classList.remove("open");
+ selectedOfferId=null;
+}
+
+function submitEnquiry(event){
+ event.preventDefault();
+
+ const offer=offers.find(o=>o.id===selectedOfferId);
+
+ if(!offer){
+  toast("Teacher offer not found.");
+  return;
+ }
+
+ const grade=Number($("studentGrade").value);
+ const mode=$("preferredMode").value;
+
+ if(grade<offer.minGrade||grade>offer.maxGrade){
+  toast("This teacher does not teach the selected grade.");
+  return;
+ }
+
+ if(offer.mode!=="Both"&&offer.mode!==mode){
+  toast("This tuition type is not offered by the teacher.");
+  return;
+ }
+
+ const request={
+  id:id(),
+  offerId:offer.id,
+  teacher:offer.name,
+  subject:offer.subject,
+  parent:$("parentName").value.trim(),
+  grade,
+  mode,
+  message:$("enquiryMessage").value.trim(),
+  monthlyFee:discountedPrice(offer),
+  status:"Demo request — not delivered",
+  created:Date.now()
+ };
+
+ if(!request.parent){
+  toast("Enter a parent or guardian name.");
+  return;
+ }
+
+ enquiries.unshift(request);
+ save();
+
+ closeModal();
+ $("parentName").value="";
+ $("enquiryMessage").value="";
+
+ toast("Demo enquiry saved! It was not sent online.");
+ showPage("requests");
+}
+
+function renderEnquiries(){
+ const root=$("requestList");
+ root.replaceChildren();
+
+ if(enquiries.length===0){
+  root.append(
+   element("div","empty","No enquiries have been created.")
+  );
+  return;
+ }
+
+ enquiries.forEach(request=>{
+  const card=element("div","offer");
+
+  card.append(
+   element("h3","",request.teacher+" — "+request.subject),
+   element("p","",
+    "Parent: "+request.parent+
+    "\nGrade: "+request.grade+
+    "\nTuition: "+request.mode+
+    "\nMonthly Fee: "+money(request.monthlyFee)+
+    "\nStatus: "+request.status
+   ),
+   element("p","",request.message||"No message provided.")
+  );
+
+  const remove=element("button","danger","Delete Enquiry");
+
+  remove.onclick=()=>{
+   if(!confirm("Delete this enquiry?"))return;
+
+   enquiries=enquiries.filter(r=>r.id!==request.id);
+   save();
+   renderEnquiries();
+  };
+
+  card.append(remove);
+  root.append(card);
+ });
+}
+
+$("enquiryModal").addEventListener("click",event=>{
+ if(event.target===$("enquiryModal"))closeModal();
+});
+
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape")closeModal();
+});
+
+initializeGrades();
+renderListings();
+</script>
+
+</body>
+</html>

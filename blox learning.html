@@ -1,0 +1,445 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blox Learning | Official School Books</title>
+<style>
+:root{
+  --bg:#081426;
+  --panel:#12233c;
+  --panel2:#1d3555;
+  --text:#f4f8ff;
+  --muted:#adc4e0;
+  --accent:#4eb6ff;
+  --line:#344e70;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select{font:inherit}
+button{
+  cursor:pointer;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--panel2);
+  color:var(--text);
+  padding:10px 14px;
+}
+button:hover{background:#305780}
+button.active{background:#137dd0}
+button:disabled{opacity:.4;cursor:default}
+#app{height:100dvh;display:flex;flex-direction:column}
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;padding:12px 20px;
+  border-bottom:1px solid var(--line);background:#102039;
+}
+.logo{font-size:23px;font-weight:900;color:var(--accent)}
+.subtitle{font-size:12px;color:var(--muted)}
+#search{
+  width:min(320px,100%);padding:11px;border-radius:9px;
+  border:1px solid var(--line);background:var(--panel);color:white;
+}
+main{flex:1;min-height:0;overflow-y:auto;padding:22px}
+#grades{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 22px}
+#books{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(205px,1fr));
+  gap:15px;
+}
+.book{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:13px;display:flex;
+  flex-direction:column;gap:9px;
+}
+.cover{
+  min-height:180px;border-radius:9px;
+  display:flex;flex-direction:column;
+  justify-content:center;align-items:center;
+  text-align:center;padding:14px;
+  box-shadow:inset -12px 0 #0002;
+}
+.coverIcon{font-size:45px}
+.coverTitle{font-size:20px;font-weight:900;margin-top:13px}
+.coverGrade{font-size:13px;margin-top:8px}
+.bookInfo{font-size:12px;color:var(--muted);line-height:1.5}
+.book button{width:100%}
+#reader{
+  position:fixed;inset:0;z-index:10;
+  background:#07111e;display:none;flex-direction:column;
+}
+#reader.open{display:flex}
+.readerHeader,.readerFooter{
+  background:#12233c;border-bottom:1px solid var(--line);
+  padding:10px;display:flex;align-items:center;
+  justify-content:space-between;gap:8px;
+}
+.readerHeader h2{font-size:16px;margin:0;text-align:center}
+#viewer{flex:1;min-height:0;background:#566274}
+#pdfFrame{width:100%;height:100%;border:0;background:white}
+.readerFooter{
+  border-top:1px solid var(--line);border-bottom:0;
+  justify-content:center;
+}
+#pageInput{
+  width:70px;padding:8px;border-radius:7px;
+  border:1px solid var(--line);
+  background:var(--panel2);color:white;text-align:center;
+}
+#notice{
+  position:fixed;bottom:20px;left:50%;
+  transform:translateX(-50%);z-index:20;
+  background:#23517e;padding:12px 20px;
+  border-radius:9px;display:none;text-align:center;
+}
+.empty{padding:40px;color:var(--muted);text-align:center}
+@media(max-width:600px){
+  header{padding:10px}
+  .logo{font-size:19px}
+  main{padding:12px}
+  #books{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cover{min-height:155px}
+  .coverTitle{font-size:16px}
+  .readerHeader h2{font-size:12px}
+  .readerFooter button{padding:8px}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+<header>
+  <div>
+    <div class="logo">📚 BLOX LEARNING</div>
+    <div class="subtitle">School Textbook Library • Blox Studios</div>
+  </div>
+  <input id="search" placeholder="🔎 Search school books..."
+         oninput="renderBooks()">
+</header>
+
+<main>
+  <h1>School Books — Grades 1 to 6</h1>
+  <p class="subtitle">
+    Open official textbook PDFs from authorized sources.
+    Add a PDF for each subject to read its complete pages.
+  </p>
+  <div id="grades"></div>
+  <h2 id="gradeTitle"></h2>
+  <div id="books"></div>
+</main>
+</div>
+
+<div id="reader">
+  <div class="readerHeader">
+    <button onclick="closeBook()">← Library</button>
+    <h2 id="readerTitle"></h2>
+    <button onclick="openPDF()">Open PDF ↗</button>
+  </div>
+
+  <div id="viewer">
+    <iframe id="pdfFrame" title="School textbook PDF"></iframe>
+  </div>
+
+  <div class="readerFooter">
+    <button onclick="changePage(-1)">◀ Previous</button>
+    <span>Page</span>
+    <input id="pageInput" type="number" min="1" value="1"
+           onchange="jumpToPage()">
+    <span id="pageTotal">/ 150</span>
+    <button onclick="changePage(1)">Next ▶</button>
+  </div>
+</div>
+
+<div id="notice"></div>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+const SUBJECTS=[
+  {name:"Mathematics",icon:"🔢",color:"#237dc7"},
+  {name:"Science",icon:"🔬",color:"#269d72"},
+  {name:"English",icon:"📖",color:"#9056ca"},
+  {name:"Arabic",icon:"📜",color:"#c48b35"},
+  {name:"Islamic Studies",icon:"🕌",color:"#238f8b"},
+  {name:"Social Studies",icon:"🌍",color:"#b75b60"},
+  {name:"Computer Studies",icon:"💻",color:"#596bc0"},
+  {name:"Art",icon:"🎨",color:"#b85d96"}
+];
+
+const GRADES=[1,2,3,4,5,6];
+
+/*
+  OFFICIAL PDF SETUP
+
+  Download textbook PDFs only from sources authorized
+  to distribute them.
+
+  Put the PDF files in a folder called "books".
+
+  Example:
+    index.html
+    books/
+      grade1-mathematics.pdf
+      grade1-science.pdf
+      grade2-mathematics.pdf
+
+  File names follow:
+    grade{number}-{subject}.pdf
+
+  Replace PDF paths below if your actual filenames differ.
+
+  "pages:150" is a navigation setting, not a claim
+  that every official textbook has exactly 150 pages.
+  Change it to match each actual PDF.
+*/
+
+const BOOKS=[];
+
+function slug(text){
+  return text.toLowerCase().replace(/\s+/g,"-");
+}
+
+for(const grade of GRADES){
+  for(const subject of SUBJECTS){
+    BOOKS.push({
+      id:"grade"+grade+"-"+slug(subject.name),
+      grade,
+      subject:subject.name,
+      icon:subject.icon,
+      color:subject.color,
+      title:subject.name+" — Grade "+grade,
+      pdf:"books/grade"+grade+"-"+slug(subject.name)+".pdf",
+      pages:150,
+      available:true
+    });
+  }
+}
+
+/*
+  SET BOOK AVAILABILITY
+
+  Change available:false to true for PDFs you have
+  actually added to your books folder.
+
+  Example:
+  const math=BOOKS.find(b=>b.id==="grade1-mathematics");
+  math.available=true;
+*/
+
+// Example configuration:
+// BOOKS.find(b=>b.id==="grade1-mathematics").available=true;
+
+let selectedGrade=1;
+let activeBook=null;
+let currentPage=1;
+
+let progress={};
+
+try{
+  progress=JSON.parse(
+    localStorage.getItem("blox_learning_official_progress")
+  )||{};
+}catch(e){
+  progress={};
+}
+
+function saveProgress(){
+  if(!activeBook)return;
+
+  progress[activeBook.id]=currentPage;
+
+  try{
+    localStorage.setItem(
+      "blox_learning_official_progress",
+      JSON.stringify(progress)
+    );
+  }catch(e){}
+}
+
+function notify(text){
+  const box=$("notice");
+  box.textContent=text;
+  box.style.display="block";
+  clearTimeout(notify.timer);
+  notify.timer=setTimeout(()=>{
+    box.style.display="none";
+  },3000);
+}
+
+function renderGrades(){
+  const root=$("grades");
+  root.replaceChildren();
+
+  for(const grade of GRADES){
+    const button=document.createElement("button");
+    button.textContent="Grade "+grade;
+    button.className=selectedGrade===grade?"active":"";
+
+    button.onclick=()=>{
+      selectedGrade=grade;
+      renderGrades();
+      renderBooks();
+    };
+
+    root.append(button);
+  }
+}
+
+function renderBooks(){
+  const root=$("books");
+  root.replaceChildren();
+
+  $("gradeTitle").textContent=
+    "📚 Grade "+selectedGrade+" — School Books";
+
+  const query=$("search").value.trim().toLowerCase();
+
+  const books=BOOKS.filter(book=>
+    book.grade===selectedGrade&&
+    book.subject.toLowerCase().includes(query)
+  );
+
+  if(!books.length){
+    const empty=document.createElement("div");
+    empty.className="empty";
+    empty.textContent="No matching books found.";
+    root.append(empty);
+    return;
+  }
+
+  for(const book of books){
+    const card=document.createElement("div");
+    card.className="book";
+
+    const cover=document.createElement("div");
+    cover.className="cover";
+    cover.style.background=book.color;
+
+    const icon=document.createElement("div");
+    icon.className="coverIcon";
+    icon.textContent=book.icon;
+
+    const title=document.createElement("div");
+    title.className="coverTitle";
+    title.textContent=book.subject;
+
+    const grade=document.createElement("div");
+    grade.className="coverGrade";
+    grade.textContent="GRADE "+book.grade;
+
+    cover.append(icon,title,grade);
+
+    const info=document.createElement("div");
+    info.className="bookInfo";
+
+    info.textContent=book.available
+      ? book.pages+" pages • Last read: Page "+
+        (progress[book.id]||1)
+      : "PDF not added yet • 150-page placeholder";
+
+    const button=document.createElement("button");
+
+    button.textContent=book.available
+      ?"📖 Read Official Book"
+      :"📁 PDF Needed";
+
+    button.onclick=()=>openBook(book);
+
+    card.append(cover,info,button);
+    root.append(card);
+  }
+}
+
+function openBook(book){
+  if(!book.available){
+    notify(
+      "Add "+book.pdf+
+      " and set available:true in the code."
+    );
+    return;
+  }
+
+  activeBook=book;
+  currentPage=Math.max(
+    1,
+    Math.min(progress[book.id]||1,book.pages)
+  );
+
+  $("readerTitle").textContent=book.title;
+  $("reader").classList.add("open");
+
+  renderPDF();
+}
+
+function renderPDF(){
+  if(!activeBook)return;
+
+  currentPage=Math.max(
+    1,
+    Math.min(currentPage,activeBook.pages)
+  );
+
+  $("pageInput").value=currentPage;
+  $("pageInput").max=activeBook.pages;
+  $("pageTotal").textContent="/ "+activeBook.pages;
+
+  // The PDF browser viewer displays the actual file.
+  $("pdfFrame").src=
+    activeBook.pdf+"#page="+currentPage+"&zoom=page-fit";
+
+  saveProgress();
+}
+
+function changePage(amount){
+  if(!activeBook)return;
+  currentPage+=amount;
+  renderPDF();
+}
+
+function jumpToPage(){
+  if(!activeBook)return;
+
+  const requested=Number($("pageInput").value);
+
+  if(!Number.isFinite(requested))return;
+
+  currentPage=Math.floor(requested);
+  renderPDF();
+}
+
+function openPDF(){
+  if(!activeBook)return;
+
+  window.open(
+    activeBook.pdf,
+    "_blank",
+    "noopener,noreferrer"
+  );
+}
+
+function closeBook(){
+  $("reader").classList.remove("open");
+  $("pdfFrame").src="about:blank";
+  activeBook=null;
+  renderBooks();
+}
+
+document.addEventListener("keydown",event=>{
+  if(!$("reader").classList.contains("open"))return;
+  if(event.target.tagName==="INPUT")return;
+
+  if(event.key==="ArrowRight")changePage(1);
+  if(event.key==="ArrowLeft")changePage(-1);
+  if(event.key==="Escape")closeBook();
+});
+
+renderGrades();
+renderBooks();
+</script>
+
+</body>
+</html>

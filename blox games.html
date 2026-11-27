@@ -1,0 +1,1020 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blox Games | Blox Studios</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#10131d;
+  --panel:#1c2231;
+  --panel2:#252d40;
+  --blue:#4d9fff;
+  --text:#f4f6ff;
+  --muted:#aeb8ca;
+}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+button,input{font:inherit}
+button{
+  cursor:pointer;
+  border:0;
+  border-radius:9px;
+  padding:11px 15px;
+  font-weight:bold;
+}
+.primary{background:var(--blue);color:#071527}
+.secondary{background:var(--panel2);color:white}
+.danger{background:#a63245;color:white}
+.hidden{display:none!important}
+header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:15px 24px;
+  background:var(--panel);
+  border-bottom:1px solid #384156;
+  flex-wrap:wrap;
+}
+.logo{
+  font-size:24px;
+  font-weight:900;
+  white-space:nowrap;
+}
+.logo span{color:var(--blue)}
+header nav{
+  display:flex;
+  gap:8px;
+  flex:1;
+}
+header nav button{
+  background:transparent;
+  color:white;
+}
+header nav button:hover{background:var(--panel2)}
+#playerLabel{color:var(--muted);font-size:13px}
+main{
+  max-width:1150px;
+  margin:auto;
+  padding:25px 18px;
+}
+h1{font-size:30px}
+p{line-height:1.5}
+.muted{color:var(--muted)}
+.hero{
+  background:linear-gradient(120deg,#153c76,#272051);
+  padding:30px;
+  border-radius:18px;
+  margin-bottom:25px;
+}
+.hero h1{margin:0}
+.hero p{color:#d5e5ff}
+
+/* BLOX CREATE DASHBOARD CARD */
+.create-card{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  background:linear-gradient(120deg,#183c54,#204c46);
+  border:2px solid #35d4b0;
+  padding:25px;
+  border-radius:17px;
+  margin-bottom:28px;
+}
+.create-card h2{
+  margin:0;
+  font-size:26px;
+}
+.create-card p{
+  color:#c8e7e2;
+  max-width:600px;
+}
+.create-card button{
+  background:#35d4b0;
+  color:#05241c;
+  font-size:17px;
+  padding:16px 25px;
+  white-space:nowrap;
+}
+.search{
+  width:100%;
+  padding:14px;
+  border:1px solid #46536b;
+  border-radius:10px;
+  background:var(--panel);
+  color:white;
+  margin:12px 0 22px;
+}
+.games{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:18px;
+}
+.game-card{
+  background:var(--panel);
+  border-radius:15px;
+  overflow:hidden;
+  border:1px solid #333e55;
+}
+.thumbnail{
+  height:135px;
+  display:grid;
+  place-items:center;
+  font-size:65px;
+  background:linear-gradient(135deg,#344e8a,#171e37);
+}
+.game-info{padding:16px}
+.game-info h3{margin:0 0 8px}
+.game-info p{
+  font-size:13px;
+  color:var(--muted);
+}
+.game-info button{
+  width:100%;
+  margin-top:8px;
+}
+.toolbar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:15px 0;
+  align-items:center;
+}
+.panel{
+  background:var(--panel);
+  padding:20px;
+  border-radius:14px;
+  margin:15px 0;
+}
+input{
+  background:#111827;
+  color:white;
+  border:1px solid #4c5970;
+  border-radius:8px;
+  padding:11px;
+}
+canvas{
+  display:block;
+  max-width:100%;
+  height:auto;
+  background:#141d30;
+  border:3px solid #3e4d69;
+  border-radius:9px;
+  image-rendering:pixelated;
+}
+.game-area{
+  display:flex;
+  justify-content:center;
+  overflow:auto;
+}
+#gameCanvas,#editorCanvas{width:640px}
+#editorCanvas{cursor:crosshair}
+label{display:block;margin:12px 0 6px}
+#accountScreen{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:20px;
+}
+.account-box{
+  background:var(--panel);
+  padding:30px;
+  border-radius:18px;
+  width:min(420px,100%);
+}
+.account-box input{width:100%}
+.account-box button{
+  width:100%;
+  margin-top:20px;
+}
+.controls{
+  text-align:center;
+  color:var(--muted);
+  font-size:14px;
+}
+#status{
+  text-align:center;
+  color:#7ee3b2;
+  font-weight:bold;
+}
+#mobileControls{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin:15px;
+}
+#mobileControls button{
+  font-size:22px;
+  min-width:65px;
+}
+#editorTools{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.tool.active{outline:3px solid var(--blue)}
+@media(max-width:650px){
+  header{padding:12px}
+  .logo{font-size:19px}
+  header nav{order:3;width:100%}
+  header nav button{
+    padding:9px;
+    font-size:13px;
+  }
+  main{padding:16px}
+  h1{font-size:24px}
+  .create-card{
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .create-card button{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- PLAYER ACCOUNT -->
+<section id="accountScreen">
+  <form id="accountForm" class="account-box">
+    <h1>🎮 BLOX GAMES</h1>
+    <p class="muted">Create your player profile</p>
+
+    <label for="username">Username</label>
+    <input id="username"
+      maxlength="24"
+      placeholder="Your player name"
+      required>
+
+    <button class="primary">Start Playing</button>
+
+    <p class="muted" style="font-size:12px">
+      This is a local browser profile, not an online account.
+    </p>
+  </form>
+</section>
+
+<!-- MAIN PLATFORM -->
+<section id="platform" class="hidden">
+
+<header>
+  <div class="logo">🎮 BLOX <span>GAMES</span></div>
+
+  <nav>
+    <button onclick="showPage('home')">🏠 Games</button>
+    <button onclick="showPage('creating')">🛠️ Blox Create</button>
+    <button onclick="showPage('profile')">👤 Profile</button>
+  </nav>
+
+  <span id="playerLabel"></span>
+</header>
+
+<main>
+
+<!-- GAMES DASHBOARD -->
+<section id="homePage">
+
+  <div class="hero">
+    <h1>Welcome to Blox Games!</h1>
+    <p>Discover games, explore worlds, and become a creator!</p>
+    <button class="primary" onclick="showPage('creating')">
+      🛠️ Create Your First Game
+    </button>
+  </div>
+
+  <!-- BLOX CREATE ON DASHBOARD -->
+  <div class="create-card">
+    <div>
+      <h2>🛠️ BLOX CREATE</h2>
+      <p>
+        Build your own games! Design maps, add obstacles,
+        place coins, test your creations, and publish them
+        to Blox Games.
+      </p>
+    </div>
+
+    <button onclick="showPage('creating')">
+      🚀 Open Blox Create
+    </button>
+  </div>
+
+  <h2>🎮 Discover Games</h2>
+
+  <input class="search"
+    id="searchGames"
+    placeholder="Search for games..."
+    oninput="renderGames()">
+
+  <div id="gameGrid" class="games"></div>
+
+</section>
+
+<!-- PLAY GAME -->
+<section id="playPage" class="hidden">
+
+  <div class="toolbar">
+    <button class="secondary" onclick="showPage('home')">
+      ← Back to Games
+    </button>
+
+    <button class="primary" onclick="restartGame()">
+      ↻ Restart
+    </button>
+  </div>
+
+  <h1 id="playingTitle"></h1>
+  <p id="status"></p>
+
+  <div class="game-area">
+    <canvas id="gameCanvas"
+      width="640" height="400"></canvas>
+  </div>
+
+  <p class="controls">
+    Move using Arrow Keys or WASD.
+    Collect all coins and reach the green goal!
+  </p>
+
+  <div id="mobileControls">
+    <button class="secondary" id="leftButton">◀</button>
+    <button class="secondary" id="upButton">▲</button>
+    <button class="secondary" id="downButton">▼</button>
+    <button class="secondary" id="rightButton">▶</button>
+  </div>
+
+</section>
+
+<!-- BLOX CREATE -->
+<section id="creatingPage" class="hidden">
+
+  <h1>🛠️ Blox Create</h1>
+
+  <p class="muted">
+    Welcome to Blox Create!
+    Build your own 2D game and publish it to your library.
+  </p>
+
+  <div class="panel">
+
+    <label for="newGameName">Game Name</label>
+    <input id="newGameName"
+      value="My Blox Game"
+      maxlength="40"
+      style="width:100%">
+
+    <h3>Building Tools</h3>
+    <div id="editorTools"></div>
+
+    <p class="muted">
+      Select a building tool and click a tile to place it.
+    </p>
+
+    <div class="game-area">
+      <canvas id="editorCanvas"
+        width="640" height="400"></canvas>
+    </div>
+
+    <div class="toolbar">
+      <button class="primary" onclick="publishGame()">
+        🚀 Publish Game
+      </button>
+
+      <button class="secondary" onclick="testGame()">
+        ▶ Test Game
+      </button>
+
+      <button class="secondary" onclick="clearEditor()">
+        🧹 Clear Map
+      </button>
+    </div>
+
+    <p class="muted">
+      Games are saved locally in this browser.
+    </p>
+
+  </div>
+
+</section>
+
+<!-- PROFILE -->
+<section id="profilePage" class="hidden">
+  <h1>👤 Player Profile</h1>
+
+  <div class="panel">
+    <h2 id="profileName"></h2>
+    <p id="profileStats"></p>
+
+    <button class="danger" onclick="switchAccount()">
+      Switch Player
+    </button>
+  </div>
+</section>
+
+</main>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const COLS=16;
+const ROWS=10;
+const TILE=40;
+
+const EMPTY=0;
+const WALL=1;
+const COIN=2;
+const GOAL=3;
+const HAZARD=4;
+const START=5;
+
+function blankMap(){
+  const map=Array.from(
+    {length:ROWS},
+    ()=>Array(COLS).fill(EMPTY)
+  );
+
+  for(let y=0;y<ROWS;y++){
+    for(let x=0;x<COLS;x++){
+      if(
+        x===0||y===0||
+        x===COLS-1||y===ROWS-1
+      ){
+        map[y][x]=WALL;
+      }
+    }
+  }
+
+  map[1][1]=START;
+  map[8][14]=GOAL;
+
+  return map;
+}
+
+function makeStarter(type){
+  const map=blankMap();
+
+  if(type==="obby"){
+    for(let x=3;x<=12;x+=3){
+      const gap=((x/3)*2)%8+1;
+      for(let y=1;y<9;y++){
+        if(y!==gap)map[y][x]=HAZARD;
+      }
+    }
+    map[2][2]=COIN;
+    map[7][10]=COIN;
+  }
+
+  if(type==="maze"){
+    for(let x=3;x<=12;x+=3){
+      for(let y=1;y<9;y++){
+        map[y][x]=WALL;
+      }
+
+      const gap=(x/3)%2===0?2:7;
+      map[gap][x]=EMPTY;
+    }
+  }
+
+  if(type==="coins"){
+    [
+      [3,2],[5,7],[8,3],[11,6],[13,2]
+    ].forEach(([x,y])=>{
+      map[y][x]=COIN;
+    });
+
+    for(let x=4;x<12;x++){
+      map[5][x]=HAZARD;
+    }
+
+    map[5][7]=EMPTY;
+  }
+
+  return map;
+}
+
+const starterGames=[
+  {
+    id:"obby",
+    name:"Blox Obby",
+    icon:"🏃",
+    desc:"Avoid obstacles and reach the finish!",
+    map:makeStarter("obby")
+  },
+  {
+    id:"maze",
+    name:"Maze Escape",
+    icon:"🧩",
+    desc:"Find your way through the maze!",
+    map:makeStarter("maze")
+  },
+  {
+    id:"coins",
+    name:"Coin Collector",
+    icon:"🪙",
+    desc:"Collect coins and reach the goal!",
+    map:makeStarter("coins")
+  }
+];
+
+function readCustomGames(){
+  try{
+    const value=JSON.parse(
+      localStorage.getItem("bloxCustomGames")||"[]"
+    );
+    return Array.isArray(value)?value:[];
+  }catch{
+    return [];
+  }
+}
+
+let username=localStorage.getItem("bloxPlayer")||"";
+let customGames=readCustomGames();
+let editorMap=blankMap();
+let selectedTool=WALL;
+let currentGame=null;
+let player={x:1,y:1};
+let collected=new Set();
+let finished=false;
+let moves=0;
+let keys={};
+let lastMove=0;
+
+function saveGames(){
+  localStorage.setItem(
+    "bloxCustomGames",
+    JSON.stringify(customGames)
+  );
+}
+
+function enterPlatform(){
+  $("accountScreen").classList.add("hidden");
+  $("platform").classList.remove("hidden");
+
+  $("playerLabel").textContent="👤 "+username;
+
+  showPage("home");
+}
+
+$("accountForm").addEventListener("submit",event=>{
+  event.preventDefault();
+
+  username=$("username").value.trim();
+
+  if(!username)return;
+
+  localStorage.setItem("bloxPlayer",username);
+  enterPlatform();
+});
+
+if(username){
+  enterPlatform();
+}
+
+function showPage(page){
+  ["home","play","creating","profile"].forEach(name=>{
+    $(name+"Page").classList.toggle(
+      "hidden",name!==page
+    );
+  });
+
+  if(page==="home")renderGames();
+  if(page==="creating")drawEditor();
+  if(page==="profile")renderProfile();
+
+  if(page!=="play")keys={};
+}
+
+function renderGames(){
+  const grid=$("gameGrid");
+  grid.replaceChildren();
+
+  const search=$("searchGames").value.toLowerCase();
+  const games=[...starterGames,...customGames];
+
+  games
+    .filter(game=>game.name.toLowerCase().includes(search))
+    .forEach(game=>{
+      const card=document.createElement("article");
+      card.className="game-card";
+
+      const thumbnail=document.createElement("div");
+      thumbnail.className="thumbnail";
+      thumbnail.textContent=game.icon;
+
+      const info=document.createElement("div");
+      info.className="game-info";
+
+      const title=document.createElement("h3");
+      title.textContent=game.name;
+
+      const desc=document.createElement("p");
+      desc.textContent=game.desc;
+
+      const button=document.createElement("button");
+      button.className="primary";
+      button.textContent="▶ Play Now";
+      button.onclick=()=>playGame(game);
+
+      info.append(title,desc,button);
+      card.appendChild(thumbnail);
+      card.appendChild(info);
+
+      grid.appendChild(card);
+    });
+}
+
+function playGame(game){
+  currentGame={
+    ...game,
+    map:game.map.map(row=>[...row])
+  };
+
+  restartGame();
+  showPage("play");
+}
+
+function restartGame(){
+  if(!currentGame)return;
+
+  collected=new Set();
+  finished=false;
+  moves=0;
+
+  for(let y=0;y<ROWS;y++){
+    for(let x=0;x<COLS;x++){
+      if(currentGame.map[y][x]===START){
+        player={x,y};
+      }
+    }
+  }
+
+  $("playingTitle").textContent=currentGame.name;
+  $("status").textContent="Find the goal!";
+
+  drawGame();
+}
+
+function drawMap(canvas,map,showPlayer=false){
+  const ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,640,400);
+
+  const colors={
+    0:"#17243a",
+    1:"#526eaa",
+    2:"#17243a",
+    3:"#16a34a",
+    4:"#e44756",
+    5:"#276b8a"
+  };
+
+  for(let y=0;y<ROWS;y++){
+    for(let x=0;x<COLS;x++){
+      const tile=map[y][x];
+
+      ctx.fillStyle=colors[tile]||colors[0];
+      ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
+
+      ctx.strokeStyle="#ffffff18";
+      ctx.strokeRect(x*TILE,y*TILE,TILE,TILE);
+
+      if(tile===COIN){
+        ctx.fillStyle="#facc15";
+        ctx.beginPath();
+        ctx.arc(
+          x*TILE+20,
+          y*TILE+20,
+          11,
+          0,
+          Math.PI*2
+        );
+        ctx.fill();
+      }
+
+      if(tile===GOAL){
+        ctx.fillStyle="white";
+        ctx.font="25px Arial";
+        ctx.fillText(
+          "★",
+          x*TILE+9,
+          y*TILE+29
+        );
+      }
+
+      if(tile===HAZARD){
+        ctx.fillStyle="white";
+        ctx.font="22px Arial";
+        ctx.fillText(
+          "!",
+          x*TILE+16,
+          y*TILE+28
+        );
+      }
+    }
+  }
+
+  if(showPlayer){
+    ctx.fillStyle="#60e7ff";
+    ctx.fillRect(
+      player.x*TILE+7,
+      player.y*TILE+7,
+      26,26
+    );
+
+    ctx.strokeStyle="white";
+    ctx.lineWidth=2;
+
+    ctx.strokeRect(
+      player.x*TILE+7,
+      player.y*TILE+7,
+      26,26
+    );
+
+    ctx.lineWidth=1;
+  }
+}
+
+function drawGame(){
+  if(!currentGame)return;
+
+  const map=currentGame.map.map(row=>[...row]);
+
+  collected.forEach(key=>{
+    const [x,y]=key.split(",").map(Number);
+    map[y][x]=EMPTY;
+  });
+
+  drawMap($("gameCanvas"),map,true);
+}
+
+function movePlayer(dx,dy){
+  if(!currentGame||finished)return;
+
+  const x=player.x+dx;
+  const y=player.y+dy;
+
+  if(x<0||x>=COLS||y<0||y>=ROWS)return;
+
+  const tile=currentGame.map[y][x];
+
+  if(tile===WALL)return;
+
+  if(tile===HAZARD){
+    $("status").textContent="💥 Oops! Try again!";
+
+    for(let yy=0;yy<ROWS;yy++){
+      for(let xx=0;xx<COLS;xx++){
+        if(currentGame.map[yy][xx]===START){
+          player={x:xx,y:yy};
+        }
+      }
+    }
+
+    drawGame();
+    return;
+  }
+
+  player={x,y};
+  moves++;
+
+  if(tile===COIN){
+    collected.add(x+","+y);
+  }
+
+  if(tile===GOAL){
+    const total=currentGame.map.flat()
+      .filter(t=>t===COIN).length;
+
+    if(collected.size<total){
+      $("status").textContent=
+        "Collect all coins first! "+
+        collected.size+"/"+total;
+    }else{
+      finished=true;
+
+      $("status").textContent=
+        "🏆 YOU WIN! Completed in "+
+        moves+" moves!";
+
+      localStorage.setItem(
+        "bloxWins",
+        String(
+          Number(localStorage.getItem("bloxWins")||0)+1
+        )
+      );
+    }
+  }else{
+    $("status").textContent=
+      "🪙 Coins: "+collected.size+
+      " | Moves: "+moves;
+  }
+
+  drawGame();
+}
+
+const directions={
+  ArrowLeft:[-1,0],
+  a:[-1,0],
+  ArrowRight:[1,0],
+  d:[1,0],
+  ArrowUp:[0,-1],
+  w:[0,-1],
+  ArrowDown:[0,1],
+  s:[0,1]
+};
+
+document.addEventListener("keydown",event=>{
+  if(document.activeElement.tagName==="INPUT")return;
+
+  if(directions[event.key]){
+    event.preventDefault();
+    keys[event.key]=true;
+  }
+});
+
+document.addEventListener("keyup",event=>{
+  keys[event.key]=false;
+});
+
+function gameLoop(timestamp){
+  if(
+    !$("playPage").classList.contains("hidden") &&
+    timestamp-lastMove>125
+  ){
+    for(const key of Object.keys(keys)){
+      if(keys[key]&&directions[key]){
+        movePlayer(...directions[key]);
+        lastMove=timestamp;
+        break;
+      }
+    }
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+requestAnimationFrame(gameLoop);
+
+[
+  ["leftButton",-1,0],
+  ["rightButton",1,0],
+  ["upButton",0,-1],
+  ["downButton",0,1]
+].forEach(([id,dx,dy])=>{
+  $(id).onclick=()=>movePlayer(dx,dy);
+});
+
+/* BLOX CREATE EDITOR */
+
+const tools=[
+  [EMPTY,"⬜ Empty"],
+  [WALL,"🧱 Wall"],
+  [COIN,"🪙 Coin"],
+  [GOAL,"🏁 Goal"],
+  [HAZARD,"🔥 Hazard"],
+  [START,"👤 Spawn"]
+];
+
+function renderTools(){
+  const box=$("editorTools");
+  box.replaceChildren();
+
+  tools.forEach(([value,label])=>{
+    const button=document.createElement("button");
+
+    button.className="secondary tool";
+
+    if(selectedTool===value){
+      button.classList.add("active");
+    }
+
+    button.textContent=label;
+
+    button.onclick=()=>{
+      selectedTool=value;
+      renderTools();
+    };
+
+    box.appendChild(button);
+  });
+}
+
+function drawEditor(){
+  drawMap($("editorCanvas"),editorMap);
+}
+
+$("editorCanvas").addEventListener("click",event=>{
+  const rect=$("editorCanvas").getBoundingClientRect();
+
+  const x=Math.floor(
+    (event.clientX-rect.left)*640/rect.width/TILE
+  );
+
+  const y=Math.floor(
+    (event.clientY-rect.top)*400/rect.height/TILE
+  );
+
+  if(x<=0||y<=0||x>=COLS-1||y>=ROWS-1){
+    return;
+  }
+
+  if(selectedTool===START||selectedTool===GOAL){
+    for(let yy=0;yy<ROWS;yy++){
+      for(let xx=0;xx<COLS;xx++){
+        if(editorMap[yy][xx]===selectedTool){
+          editorMap[yy][xx]=EMPTY;
+        }
+      }
+    }
+  }
+
+  editorMap[y][x]=selectedTool;
+  drawEditor();
+});
+
+function validateMap(){
+  const flat=editorMap.flat();
+
+  if(!flat.includes(START)||!flat.includes(GOAL)){
+    alert("Your game needs one Spawn and one Goal!");
+    return false;
+  }
+
+  return true;
+}
+
+function publishGame(){
+  if(!validateMap())return;
+
+  const name=$("newGameName").value.trim();
+
+  if(!name){
+    alert("Enter a game name!");
+    return;
+  }
+
+  customGames.push({
+    id:"custom-"+Date.now(),
+    name:name.slice(0,40),
+    icon:"🎮",
+    desc:"Created by "+username,
+    map:editorMap.map(row=>[...row])
+  });
+
+  saveGames();
+
+  alert(
+    "🎉 Game published to your local Blox Games library!"
+  );
+
+  showPage("home");
+}
+
+function testGame(){
+  if(!validateMap())return;
+
+  playGame({
+    name:$("newGameName").value||"Test Game",
+    map:editorMap
+  });
+}
+
+function clearEditor(){
+  if(confirm("Clear your map?")){
+    editorMap=blankMap();
+    drawEditor();
+  }
+}
+
+function renderProfile(){
+  $("profileName").textContent="🎮 "+username;
+
+  $("profileStats").textContent=
+    "🏆 Wins: "+
+    (localStorage.getItem("bloxWins")||0)+
+    " | 🛠️ Games Created: "+
+    customGames.length;
+}
+
+function switchAccount(){
+  localStorage.removeItem("bloxPlayer");
+
+  username="";
+
+  $("platform").classList.add("hidden");
+  $("accountScreen").classList.remove("hidden");
+
+  $("accountForm").reset();
+}
+
+renderTools();
+drawEditor();
+</script>
+
+</body>
+</html>

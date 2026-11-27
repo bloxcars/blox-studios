@@ -1,0 +1,1175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080f20">
+<title>Blox Studios 1.0 | Official Homepage</title>
+
+<style>
+:root {
+  --bg: #080f20;
+  --panel: #121f35;
+  --panel2: #1a2b47;
+  --text: #f8fbff;
+  --muted: #9eb1cb;
+  --border: #2b405f;
+  --blue: #30b8ff;
+  --purple: #a78bfa;
+  --green: #3ed6a4;
+  --shadow: rgba(0,0,0,.3);
+}
+
+body.light {
+  --bg: #edf5ff;
+  --panel: #ffffff;
+  --panel2: #e4effc;
+  --text: #15253f;
+  --muted: #566d89;
+  --border: #cbdbee;
+  --blue: #0078d4;
+  --purple: #7750d4;
+  --shadow: rgba(30,60,100,.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  transition: background .25s, color .25s;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(
+      circle at 15% 10%,
+      rgba(0,150,255,.17),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 90% 70%,
+      rgba(135,70,255,.15),
+      transparent 45%
+    );
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+a {
+  color: inherit;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 5%;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 23px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.brandIcon {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+  background: linear-gradient(135deg,#008cff,#8756ff);
+  color: white;
+  font-size: 27px;
+}
+
+.brandName span {
+  color: var(--blue);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.clock {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 20px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--panel2);
+  color: var(--text);
+  font-weight: bold;
+  text-decoration: none;
+  transition: transform .2s, filter .2s;
+}
+
+.button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.button.primary {
+  border: none;
+  color: white;
+  background: linear-gradient(110deg,#008eff,#8355f5);
+}
+
+main {
+  max-width: 1300px;
+  margin: auto;
+  padding: 20px;
+}
+
+.hero {
+  padding: 75px 20px 50px;
+  text-align: center;
+}
+
+.version {
+  display: inline-block;
+  padding: 10px 20px;
+  background: var(--panel);
+  color: var(--blue);
+  border: 1px solid var(--border);
+  border-radius: 40px;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.hero h1 {
+  font-size: clamp(48px,9vw,100px);
+  line-height: 1.08;
+  margin: 26px 0;
+  letter-spacing: -2px;
+}
+
+.gradient {
+  background: linear-gradient(
+    90deg,
+    #25b9ff,
+    #8b83ff,
+    #d08aff
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.hero p {
+  max-width: 720px;
+  margin: auto;
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: 18px;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 13px;
+  margin-top: 30px;
+}
+
+.featured {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 25px;
+  align-items: center;
+  padding: 35px;
+  margin: 30px 0 50px;
+  border: 1px solid #3a65ac;
+  border-radius: 26px;
+  background:
+    linear-gradient(
+      115deg,
+      rgba(0,130,255,.19),
+      rgba(130,65,255,.13)
+    ),
+    var(--panel);
+}
+
+.featuredLabel {
+  display: inline-block;
+  color: var(--green);
+  font-weight: bold;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.featured h2 {
+  font-size: clamp(30px,5vw,52px);
+  margin: 15px 0;
+}
+
+.featured p {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.featuredVisual {
+  min-height: 260px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      circle,
+      rgba(255,255,255,.18),
+      transparent 65%
+    ),
+    linear-gradient(135deg,#0777da,#6e40d3);
+  position: relative;
+  overflow: hidden;
+}
+
+.tv {
+  width: 190px;
+  height: 125px;
+  border: 9px solid white;
+  border-radius: 25px;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 65px;
+  box-shadow: 0 20px 55px rgba(0,0,0,.3);
+  transform: rotate(-7deg);
+}
+
+.visualCaption {
+  position: absolute;
+  bottom: 17px;
+  color: white;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 16px;
+  margin: 35px 0 55px;
+}
+
+.stat {
+  padding: 25px 15px;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 38px;
+  color: var(--blue);
+}
+
+.stat span {
+  display: block;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.sectionHeading h2 {
+  font-size: 31px;
+  margin-bottom: 8px;
+}
+
+.sectionHeading p {
+  color: var(--muted);
+}
+
+.search {
+  width: min(350px,100%);
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 25px 0;
+}
+
+.filter {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+  padding: 11px 17px;
+  border-radius: 30px;
+}
+
+.filter.active {
+  color: #071626;
+  background: var(--blue);
+  border-color: var(--blue);
+  font-weight: bold;
+}
+
+.projectGrid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fill,minmax(260px,1fr));
+  gap: 20px;
+}
+
+.projectCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 25px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  transition: transform .2s, border-color .2s;
+}
+
+.projectCard:hover {
+  transform: translateY(-5px);
+  border-color: var(--blue);
+}
+
+.projectCard.featuredProject {
+  border-color: var(--purple);
+}
+
+.projectIcon {
+  width: 67px;
+  height: 67px;
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  border-radius: 19px;
+  background: linear-gradient(
+    130deg,
+    rgba(0,150,255,.24),
+    rgba(150,65,255,.25)
+  );
+}
+
+.projectCard h3 {
+  font-size: 22px;
+  margin: 20px 0 10px;
+}
+
+.projectCard p {
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 14px;
+  flex: 1;
+}
+
+.category {
+  font-size: 12px;
+  color: var(--blue);
+  margin-top: 12px;
+}
+
+.projectCard .button {
+  margin-top: 18px;
+  width: 100%;
+}
+
+.newTag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  color: white;
+  background: #7752dc;
+  font-size: 10px;
+  vertical-align: middle;
+}
+
+.empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 50px;
+  color: var(--muted);
+  background: var(--panel);
+  border-radius: 20px;
+}
+
+.releaseSection {
+  margin: 70px 0 40px;
+}
+
+.releaseGrid {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 20px;
+}
+
+.releaseCard {
+  padding: 28px;
+  text-align: center;
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: 23px;
+}
+
+.releaseCard.early {
+  border-color: var(--blue);
+}
+
+.releaseCard.official {
+  border-color: var(--purple);
+}
+
+.releaseCard h3 {
+  margin: 15px 0;
+  font-size: 22px;
+}
+
+.releaseDate {
+  font-size: clamp(25px,4vw,38px);
+  color: var(--blue);
+  font-weight: 900;
+}
+
+.official .releaseDate {
+  color: var(--purple);
+}
+
+.countdown {
+  padding: 15px;
+  margin-top: 20px;
+  border-radius: 13px;
+  background: var(--panel2);
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.fileChecker {
+  padding: 25px;
+  margin: 50px 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+.fileChecker p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.fileResults {
+  margin-top: 18px;
+  white-space: pre-wrap;
+  line-height: 1.9;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+footer {
+  padding: 35px 15px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  text-align: center;
+  line-height: 2;
+  font-size: 13px;
+}
+
+@media(max-width:750px) {
+  .featured {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .hero {
+    padding: 45px 10px 30px;
+  }
+
+  .releaseGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .clock {
+    display: none;
+  }
+
+  .brand {
+    font-size: 17px;
+  }
+
+  .headerActions .button {
+    padding: 10px;
+  }
+
+  .sectionHeading {
+    display: block;
+  }
+
+  .search {
+    width: 100%;
+  }
+}
+
+@media(max-width:450px) {
+  .stats {
+    gap: 8px;
+  }
+
+  .stat {
+    padding: 18px 6px;
+  }
+
+  .stat strong {
+    font-size: 25px;
+  }
+
+  .stat span {
+    font-size: 11px;
+  }
+
+  .projectGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="#home" class="brand">
+    <span class="brandIcon">◆</span>
+    <span class="brandName">
+      BLOX <span>STUDIOS</span>
+    </span>
+  </a>
+
+  <div class="headerActions">
+    <span class="clock" id="clock"></span>
+    <button class="button" id="themeButton"
+      onclick="toggleTheme()"
+      aria-label="Toggle light or dark mode">
+      ☀️
+    </button>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" id="home">
+  <div class="version">
+    🚀 BLOX STUDIOS • VERSION 1.0
+  </div>
+
+  <h1>
+    CREATE.<br>
+    <span class="gradient">LEARN. PLAY.</span>
+  </h1>
+
+  <p>
+    Welcome to Blox Studios, home of games,
+    programming, artificial intelligence,
+    education, videos, and communication.
+    Explore all our projects in one place.
+  </p>
+
+  <div class="heroActions">
+    <a class="button primary" href="#projects">
+      🚀 explore Projects
+    </a>
+
+    
+</section>
+
+
+
+
+<!-- STATS -->
+
+<section class="stats">
+  <div class="stat">
+    <strong id="projectCount">11</strong>
+    <span>Total Projects</span>
+  </div>
+
+  <div class="stat">
+    <strong id="categoryCount">7</strong>
+    <span>Categories</span>
+  </div>
+
+  <div class="stat">
+    <strong>1.0</strong>
+    <span>Current Version</span>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+
+<section id="projects">
+  <div class="sectionHeading">
+    <div>
+      <h2>🌐 Blox Studios Projects</h2>
+      <p>
+        Explore our complete collection of projects.
+      </p>
+    </div>
+
+    <input
+      class="search"
+      id="searchInput"
+      type="search"
+      placeholder="🔎 Search projects..."
+      oninput="renderProjects()"
+      aria-label="Search projects">
+  </div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="projectGrid" id="projectGrid"></div>
+</section>
+
+<!-- RELEASE DATES -->
+
+<section class="releaseSection">
+  <h2 style="text-align:center;font-size:30px">
+    📅 Blox Studios Release Dates
+  </h2>
+
+  <div class="releaseGrid">
+    <div class="releaseCard early">
+      <div>🚀 EARLY ACCESS</div>
+
+      <h3>Early Access Launch</h3>
+
+      <div class="releaseDate">
+        28/11/2026
+      </div>
+
+      <p>Saturday, November 28, 2026</p>
+
+      <div class="countdown" id="earlyCountdown">
+        Loading...
+      </div>
+    </div>
+
+    <div class="releaseCard official">
+      <div>🌍 OFFICIAL RELEASE</div>
+
+      <h3>Official Website Launch</h3>
+
+      <div class="releaseDate">
+        05/01/2027
+      </div>
+
+      <p>Tuesday, January 5, 2027</p>
+
+      <div class="countdown" id="officialCountdown">
+        Loading...
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FILE CHECKER -->
+
+<section class="fileChecker">
+  <h2>🛠️ Project File Checker</h2>
+
+  <p>
+    If a project gives ERR_FILE_NOT_FOUND,
+    the file may be missing, renamed, or
+    stored in another folder.
+  </p>
+
+  <p>
+    Select the folder containing your Blox Studios
+    homepage and project HTML files to check
+    their filenames.
+  </p>
+
+  <button class="button primary" id="checkButton"
+    onclick="document.getElementById('folderPicker').click()">
+    📁 Check My Project Folder
+  </button>
+
+  <input
+    id="folderPicker"
+    type="file"
+    webkitdirectory
+    multiple
+    hidden
+    onchange="checkFolder(this.files)">
+
+  <div class="fileResults" id="fileResults"
+    aria-live="polite"></div>
+</section>
+
+</main>
+
+<footer>
+  🚀 BLOX STUDIOS<br>
+  CREATE • LEARN • PLAY<br>
+  Version 1.0 • 11 Projects<br>
+  Early Access: November 28, 2026<br>
+  Official Release: January 5, 2027<br>
+  © <span id="year"></span> Blox Studios
+</footer>
+
+<script>
+"use strict";
+
+/* ====================================
+   BLOX STUDIOS VERSION 1.0
+   COMPLETE 11-PROJECT HOMEPAGE
+==================================== */
+
+const projects = [
+  {
+    name: "Blox Meeting",
+    icon: "🎥",
+    category: "Communication",
+    description:
+      "Start meetings and connect with your team.",
+    file: "blox meetings.html"
+  },
+  {
+    name: "Blox Chat",
+    icon: "💬",
+    category: "Communication",
+    description:
+      "Chat and communicate using Blox Studios.",
+    file: "blox chat.html"
+  },
+  {
+    name: "Blox Academy",
+    icon: "🎓",
+    category: "Education",
+    description:
+      "Explore lessons, courses, and new skills.",
+    file: "blox accademy.html"
+  },
+  {
+    name: "Blox News",
+    icon: "📰",
+    category: "Media",
+    description:
+      "Read news and announcements.",
+    file: "blox news.html"
+  },
+  {
+    name: "Blox Games",
+    icon: "🎮",
+    category: "Gaming",
+    description:
+      "Explore games created by Blox Studios.",
+    file: "blox games.html"
+  },
+  {
+    name: "Blox Market",
+    icon: "🛒",
+    category: "Marketplace",
+    description:
+      "Visit the Blox Studios marketplace.",
+    file: "blox market.html"
+  },
+  {
+    name: "Blox Cars",
+    icon: "🚗",
+    category: "Gaming",
+    description:
+      "Explore the world of Blox Cars.",
+    file: "blox cars.html"
+  },
+  {
+    name: "Blox AI",
+    icon: "🤖",
+    category: "Technology",
+    description:
+      "Discover Blox AI and programming tools.",
+    file: "blox ai.html"
+  },
+  {
+    name: "Blox Learning",
+    icon: "📚",
+    category: "Education",
+    description:
+      "Explore educational books and learning tools.",
+    file: "blox learning.html"
+  },
+  {
+    name: "Blox Tuition",
+    icon: "👨‍🏫",
+    category: "Education",
+    description:
+      "Explore tuition and tutoring resources.",
+    file: "blox tuition.html"
+  },
+  {
+    name: "Blox Tube",
+    icon: "📺",
+    category: "Media",
+    description:
+      "Create multiple channels, upload videos, watch Shorts, like, comment, and subscribe.",
+    file: "blox tube.html",
+    
+  }
+];
+
+let activeCategory = "All";
+
+const $ = id => document.getElementById(id);
+
+/* CATEGORY FILTERS */
+
+function renderFilters() {
+  const root = $("filters");
+  root.replaceChildren();
+
+  const categories = [
+    "All",
+    ...new Set(projects.map(p => p.category))
+  ];
+
+  categories.forEach(category => {
+    const button = document.createElement("button");
+
+    button.className =
+      "filter" +
+      (activeCategory === category ? " active" : "");
+
+    button.textContent = category;
+
+    button.onclick = () => {
+      activeCategory = category;
+      renderFilters();
+      renderProjects();
+    };
+
+    root.appendChild(button);
+  });
+
+  $("categoryCount").textContent =
+    categories.length - 1;
+}
+
+/* PROJECT CARDS */
+
+function renderProjects() {
+  const root = $("projectGrid");
+  root.replaceChildren();
+
+  const search = $("searchInput")
+    .value.trim().toLowerCase();
+
+  const filtered = projects.filter(project => {
+    const categoryMatch =
+      activeCategory === "All" ||
+      project.category === activeCategory;
+
+    const searchMatch =
+      project.name.toLowerCase().includes(search) ||
+      project.description.toLowerCase().includes(search) ||
+      project.category.toLowerCase().includes(search);
+
+    return categoryMatch && searchMatch;
+  });
+
+  if (filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No projects found.";
+    root.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(project => {
+    const card = document.createElement("article");
+
+    card.className =
+      "projectCard" +
+      (project.isNew ? " featuredProject" : "");
+
+    const icon = document.createElement("div");
+    icon.className = "projectIcon";
+    icon.textContent = project.icon;
+
+    const title = document.createElement("h3");
+    title.textContent = project.name;
+
+    if (project.isNew) {
+      const tag = document.createElement("span");
+      tag.className = "newTag";
+      tag.textContent = "NEW";
+      title.appendChild(tag);
+    }
+
+    const description = document.createElement("p");
+    description.textContent = project.description;
+
+    const category = document.createElement("div");
+    category.className = "category";
+    category.textContent = project.category;
+
+    const link = document.createElement("a");
+    link.className = "button primary";
+    link.textContent = "Open Project →";
+    link.href = project.file;
+
+    card.append(
+      icon,
+      title,
+      description,
+      category,
+      link
+    );
+
+    root.appendChild(card);
+  });
+}
+
+/* DARK / LIGHT MODE */
+
+function applyTheme() {
+  const light =
+    document.body.classList.contains("light");
+
+  $("themeButton").textContent =
+    light ? "🌙" : "☀️";
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+  applyTheme();
+
+  try {
+    localStorage.setItem(
+      "blox_studios_theme",
+      document.body.classList.contains("light")
+        ? "light"
+        : "dark"
+    );
+  } catch (error) {
+    console.warn("Theme could not be saved.");
+  }
+}
+
+/* LIVE SAUDI ARABIA CLOCK */
+
+function updateClock() {
+  $("clock").textContent =
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Riyadh",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true
+    }).format(new Date()) + " KSA";
+}
+
+/* RELEASE COUNTDOWNS */
+
+function formatCountdown(timestamp) {
+  const remaining = timestamp - Date.now();
+
+  if (remaining <= 0) {
+    return "🎉 LAUNCHED!";
+  }
+
+  const days = Math.floor(
+    remaining / 86400000
+  );
+
+  const hours = Math.floor(
+    (remaining / 3600000) % 24
+  );
+
+  const minutes = Math.floor(
+    (remaining / 60000) % 60
+  );
+
+  const seconds = Math.floor(
+    (remaining / 1000) % 60
+  );
+
+  return (
+    days + "d " +
+    hours + "h " +
+    minutes + "m " +
+    seconds + "s"
+  );
+}
+
+function updateCountdowns() {
+  const earlyAccess =
+    new Date("2026-11-28T00:00:00+03:00")
+      .getTime();
+
+  const officialRelease =
+    new Date("2027-01-05T00:00:00+03:00")
+      .getTime();
+
+  $("earlyCountdown").textContent =
+    formatCountdown(earlyAccess);
+
+  $("officialCountdown").textContent =
+    formatCountdown(officialRelease);
+}
+
+/* PROJECT FOLDER CHECKER */
+
+function checkFolder(files) {
+  const output = $("fileResults");
+
+  if (!files || files.length === 0) {
+    output.textContent = "No folder selected.";
+    return;
+  }
+
+  const names = Array.from(files)
+    .map(file => {
+      const path =
+        file.webkitRelativePath || file.name;
+
+      const parts = path.split("/");
+
+      return parts.length === 2
+        ? parts[1].toLowerCase()
+        : "";
+    });
+
+  const expected = [
+    "blox studios.html",
+    ...projects.map(project => project.file)
+  ];
+
+  let found = 0;
+  let report = "";
+
+  expected.forEach(filename => {
+    const exists =
+      names.includes(filename.toLowerCase());
+
+    if (exists) found++;
+
+    report +=
+      (exists ? "✅ " : "❌ ") +
+      filename + "\n";
+  });
+
+  report =
+    "Found " + found +
+    " of " + expected.length +
+    " expected HTML files.\n\n" +
+    report;
+
+  if (found === expected.length) {
+    report +=
+      "\n🎉 All expected filenames found!";
+  } else {
+    report +=
+      "\nMissing files must be created, renamed, " +
+      "or moved into the same folder.";
+  }
+
+  output.textContent = report;
+}
+
+/* INITIALIZATION */
+
+function initialize() {
+  try {
+    const savedTheme =
+      localStorage.getItem("blox_studios_theme");
+
+    if (savedTheme === "light") {
+      document.body.classList.add("light");
+    }
+  } catch (error) {}
+
+  applyTheme();
+
+  $("projectCount").textContent =
+    projects.length;
+
+  $("year").textContent =
+    new Date().getFullYear();
+
+  renderFilters();
+  renderProjects();
+  updateClock();
+  updateCountdowns();
+
+  setInterval(updateClock, 1000);
+  setInterval(updateCountdowns, 1000);
+}
+
+initialize();
+
+</script>
+</body>
+</html>
