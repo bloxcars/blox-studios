@@ -1,2596 +1,1043 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blox Tube 1.0 | Blox Studios</title>
-
-<style>
-:root {
-  --bg:#080e1b;
-  --panel:#131f32;
-  --panel2:#20314b;
-  --text:#f8fbff;
-  --muted:#a6b7ce;
-  --border:#30435f;
-  --blue:#20a6ff;
-  --purple:#8b5cf6;
-  --red:#ff476b;
-  --green:#35d9a3;
-}
-
-body.light {
-  --bg:#eef5ff;
-  --panel:#ffffff;
-  --panel2:#e4edfa;
-  --text:#14223a;
-  --muted:#61738b;
-  --border:#cedbea;
-  --blue:#087bd6;
-}
-
-* {
-  box-sizing:border-box;
-}
-
-html {
-  scroll-behavior:smooth;
-}
-
-body {
-  margin:0;
-  font-family:Arial,Helvetica,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
-
-button,input,textarea,select {
-  font:inherit;
-}
-
-button {
-  cursor:pointer;
-  border:0;
-  border-radius:12px;
-  padding:12px 17px;
-  background:var(--panel2);
-  color:var(--text);
-  font-weight:bold;
-}
-
-button:hover {
-  filter:brightness(1.12);
-}
-
-button:disabled {
-  opacity:.5;
-  cursor:not-allowed;
-}
-
-input,textarea,select {
-  width:100%;
-  background:var(--panel2);
-  border:1px solid var(--border);
-  color:var(--text);
-  padding:13px;
-  border-radius:12px;
-  outline:none;
-}
-
-input:focus,textarea:focus,select:focus {
-  border-color:var(--blue);
-}
-
-.primary {
-  color:white;
-  background:linear-gradient(
-    110deg,
-    var(--blue),
-    var(--purple)
-  );
-}
-
-.danger {
-  background:var(--red);
-  color:white;
-}
-
-.top {
-  min-height:73px;
-  position:sticky;
-  top:0;
-  z-index:20;
-  background:var(--panel);
-  border-bottom:1px solid var(--border);
-  padding:12px 20px;
-  display:flex;
-  align-items:center;
-  gap:14px;
-}
-
-.logo {
-  font-size:24px;
-  font-weight:900;
-  white-space:nowrap;
-  cursor:pointer;
-}
-
-.logo span {
-  color:var(--blue);
-}
-
-.logoIcon {
-  display:inline-block;
-  padding:8px 11px;
-  border-radius:11px;
-  background:linear-gradient(
-    120deg,
-    var(--blue),
-    var(--purple)
-  );
-  color:white;
-}
-
-.search {
-  display:flex;
-  gap:8px;
-  flex:1;
-  max-width:550px;
-  margin:auto;
-}
-
-.search input {
-  min-width:0;
-}
-
-.channelPicker {
-  width:170px;
-  max-width:170px;
-}
-
-.layout {
-  display:flex;
-  min-height:calc(100vh - 73px);
-}
-
-.sidebar {
-  width:220px;
-  flex-shrink:0;
-  padding:18px 10px;
-  background:var(--panel);
-  border-right:1px solid var(--border);
-}
-
-.nav {
-  display:block;
-  width:100%;
-  text-align:left;
-  margin-bottom:5px;
-  background:transparent;
-}
-
-.nav.active,
-.nav:hover {
-  background:var(--panel2);
-  color:var(--blue);
-}
-
-main {
-  flex:1;
-  min-width:0;
-  padding:25px;
-}
-
-.hero {
-  border-radius:24px;
-  background:linear-gradient(
-    120deg,
-    #087fdf,
-    #7242d6
-  );
-  padding:38px;
-  color:white;
-}
-
-.hero h1 {
-  font-size:clamp(30px,5vw,55px);
-  margin:0 0 15px;
-}
-
-.hero p {
-  line-height:1.7;
-}
-
-.row {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
-}
-
-.sectionTitle {
-  margin:30px 0 20px;
-}
-
-.grid {
-  display:grid;
-  grid-template-columns:
-    repeat(auto-fill,minmax(255px,1fr));
-  gap:22px;
-}
-
-.card {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:13px;
-  cursor:pointer;
-  transition:.2s;
-  min-width:0;
-}
-
-.card:hover {
-  transform:translateY(-4px);
-  border-color:var(--blue);
-}
-
-.thumb {
-  aspect-ratio:16/9;
-  border-radius:13px;
-  background:linear-gradient(
-    130deg,
-    #087ddd,
-    #8249e4
-  );
-  display:grid;
-  place-items:center;
-  font-size:65px;
-  position:relative;
-  overflow:hidden;
-}
-
-.thumb img {
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-}
-
-.duration {
-  position:absolute;
-  bottom:8px;
-  right:8px;
-  background:#000c;
-  color:white;
-  font-size:12px;
-  padding:5px 8px;
-  border-radius:6px;
-}
-
-.card h3 {
-  font-size:16px;
-  line-height:1.4;
-  margin:13px 0 7px;
-  overflow-wrap:anywhere;
-}
-
-.muted {
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.6;
-}
-
-.panel {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:20px;
-  padding:25px;
-  max-width:760px;
-}
-
-.field {
-  margin:20px 0;
-}
-
-.field label {
-  display:block;
-  margin-bottom:8px;
-  font-weight:bold;
-}
-
-.field small {
-  color:var(--muted);
-}
-
-.channelGrid {
-  display:grid;
-  grid-template-columns:
-    repeat(auto-fill,minmax(230px,1fr));
-  gap:17px;
-}
-
-.channelCard {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:19px;
-  padding:24px;
-}
-
-.avatar {
-  width:65px;
-  height:65px;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  background:linear-gradient(
-    120deg,
-    var(--blue),
-    var(--purple)
-  );
-  font-size:32px;
-  color:white;
-  flex-shrink:0;
-}
-
-.channelBanner {
-  padding:35px;
-  border-radius:20px;
-  background:linear-gradient(
-    110deg,
-    #087bda,
-    #7c4cdd
-  );
-  color:white;
-  margin-bottom:25px;
-}
-
-.channelBanner h1 {
-  margin:0 0 10px;
-}
-
-.watchLayout {
-  display:grid;
-  grid-template-columns:
-    minmax(0,2fr) minmax(240px,1fr);
-  gap:24px;
-}
-
-.player {
-  width:100%;
-  aspect-ratio:16/9;
-  background:#000;
-  border-radius:17px;
-}
-
-.comment {
-  padding:15px 0;
-  border-bottom:1px solid var(--border);
-}
-
-.description {
-  padding:18px;
-  border-radius:14px;
-  background:var(--panel);
-  margin:20px 0;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  line-height:1.7;
-}
-
-.chips {
-  display:flex;
-  gap:9px;
-  overflow-x:auto;
-  margin:25px 0;
-}
-
-.chip {
-  white-space:nowrap;
-}
-
-.chip.active {
-  background:var(--blue);
-  color:white;
-}
-
-.empty {
-  background:var(--panel);
-  padding:45px 20px;
-  border-radius:20px;
-  text-align:center;
-  color:var(--muted);
-}
-
-.setup {
-  min-height:100vh;
-  display:grid;
-  place-items:center;
-  padding:20px;
-  background:
-    radial-gradient(
-      circle at 20% 20%,
-      #174c87,
-      transparent 45%
-    ),
-    radial-gradient(
-      circle at 90% 80%,
-      #53328a,
-      transparent 45%
-    ),
-    var(--bg);
-}
-
-.setupCard {
-  width:min(530px,100%);
-  padding:35px;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:25px;
-}
-
-.setupCard h1 {
-  font-size:35px;
-}
-
-.setupLogo {
-  text-align:center;
-  font-size:60px;
-}
-
-.setupCard p {
-  color:var(--muted);
-  line-height:1.7;
-}
-
-.shortGrid {
-  display:grid;
-  grid-template-columns:
-    repeat(auto-fill,minmax(190px,1fr));
-  gap:18px;
-}
-
-.short {
-  aspect-ratio:9/16;
-  border-radius:20px;
-  background:linear-gradient(
-    145deg,
-    #0879dd,
-    #7546d7
-  );
-  padding:20px;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  cursor:pointer;
-}
-
-.shortEmoji {
-  text-align:center;
-  font-size:70px;
-  margin:auto;
-}
-
-footer {
-  padding:30px;
-  text-align:center;
-  border-top:1px solid var(--border);
-  color:var(--muted);
-  line-height:1.8;
-}
-
-@media(max-width:1050px) {
-  .watchLayout {
-    grid-template-columns:1fr;
-  }
-
-  .sidebar {
-    width:75px;
-  }
-
-  .nav {
-    font-size:0;
-    text-align:center;
-  }
-
-  .nav span {
-    font-size:23px;
-  }
-}
-
-@media(max-width:720px) {
-  .top {
-    flex-wrap:wrap;
-  }
-
-  .search {
-    order:3;
-    flex-basis:100%;
-    max-width:none;
-  }
-
-  .channelPicker {
-    margin-left:auto;
-    width:140px;
-  }
-
-  .layout {
-    display:block;
-  }
-
-  .sidebar {
-    width:100%;
-    display:flex;
-    overflow-x:auto;
-    border-right:0;
-    border-bottom:1px solid var(--border);
-  }
-
-  .nav {
-    flex-shrink:0;
-    width:auto;
-    margin:0;
-  }
-
-  main {
-    padding:15px;
-  }
-
-  .hero {
-    padding:25px;
-  }
-
-  .grid {
-    grid-template-columns:1fr;
-  }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blox Tube 1.0</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080e1b;
+      --panel: #141e32;
+      --text: #f8fbff;
+      --muted: #aebed6;
+      --border: #35435c;
+      --accent: #2365db;
+    }
+
+    body.light {
+      color-scheme: light;
+      --bg: #eef5ff;
+      --panel: #fff;
+      --text: #14223a;
+      --muted: #465674;
+      --border: #becce0;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    header, nav, .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header, nav {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px max(16px, calc((100vw - 1200px) / 2));
+    }
+
+    .brand { font-size: 22px; color: #69a7ff; }
+    header form { flex: 1 1 240px; display: flex; gap: 8px; }
+    header input { flex: 1; min-width: 0; }
+
+    main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 24px 16px;
+    }
+
+    button, input, textarea, select {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      background: var(--bg);
+      font: inherit;
+      padding: 8px 12px;
+    }
+
+    button { cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .65; }
+    button:hover:not(:disabled) { border-color: #69a7ff; }
+    .primary, button[aria-current="page"] {
+      background: var(--accent);
+      color: white;
+      border-color: transparent;
+    }
+
+    .panel, dialog {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    dialog { width: min(440px, calc(100% - 28px)); color: var(--text); }
+    dialog::backdrop { background: var(--bg); }
+    .panel + .panel { margin-top: 14px; }
+    .muted { color: var(--muted); }
+    h1, h2, h3 { line-height: 1.2; }
+    h1 { margin-top: 0; }
+    #notice:empty, #authStatus:empty { display: none; }
+    #notice, #authStatus { color: var(--muted); }
+
+    .fields { display: grid; gap: 14px; max-width: 600px; }
+    .fields label { display: grid; gap: 5px; }
+    .fields .check { display: flex; align-items: center; gap: 8px; }
+    .fields :is(input, textarea, select) { max-width: 100%; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .card { min-width: 0; padding: 12px; }
+    .card h3, .comment { overflow-wrap: anywhere; }
+
+    .cover {
+      display: grid;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      place-items: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #154ea7, #652db7);
+      color: white;
+      font-size: 44px;
+      padding: 0;
+    }
+
+    .shorts .cover { aspect-ratio: 9 / 16; }
+    .cover video, .cover img { width: 100%; height: 100%; object-fit: cover; }
+    #player { display: block; width: min(100%, 840px); max-height: 70vh; background: #000; }
+    .description { white-space: pre-wrap; overflow-wrap: anywhere; }
+    footer { text-align: center; padding: 22px; color: var(--muted); }
+  </style>
 </head>
-
 <body>
-<div id="root"></div>
-
-<script>
-"use strict";
-
-/*
-  BLOX TUBE VERSION 1.0
-
-  FEATURES:
-  - First-time channel creation
-  - Multiple channels
-  - Switch channels
-  - Upload videos
-  - No application file-size restriction
-  - Watch videos
-  - Shorts
-  - Likes
-  - Comments
-  - Subscriptions
-  - Watch Later
-  - History
-  - Search
-  - Dark/light theme
-
-  STORAGE:
-  IndexedDB: local video files
-  localStorage: channels and metadata
-
-  Browser storage capacity is not unlimited.
-*/
-
-const KEY = "blox_tube_multi_channel_1";
-const OLD_KEY = "blox_tube_1_0_data";
-
-const DB_NAME = "BloxTubeVideoDatabase";
-const STORE = "videos";
-
-const categories = [
-  "All",
-  "Gaming",
-  "Programming",
-  "Education",
-  "Music",
-  "Entertainment",
-  "Sports",
-  "News",
-  "Other"
-];
-
-const demoVideos = [
-  {
-    id:"demo1",
-    title:"Welcome to Blox Tube!",
-    channel:"Blox Studios",
-    channelId:"official",
-    category:"Entertainment",
-    description:"Welcome to Blox Tube 1.0!",
-    emoji:"🚀",
-    duration:"DEMO",
-    demo:true,
-    isShort:false,
-    date:"2026-11-22"
-  },
-  {
-    id:"demo2",
-    title:"Blox Cars Game Showcase",
-    channel:"Blox Studios",
-    channelId:"official",
-    category:"Gaming",
-    description:"Explore Blox Cars!",
-    emoji:"🚗",
-    duration:"DEMO",
-    demo:true,
-    isShort:false,
-    date:"2026-11-22"
-  },
-  {
-    id:"demo3",
-    title:"Blox Studios Banana Comedy!",
-    channel:"Blox Studios",
-    channelId:"official",
-    category:"Entertainment",
-    description:"The funniest banana!",
-    emoji:"🍌",
-    duration:"DEMO",
-    demo:true,
-    isShort:true,
-    date:"2026-11-22"
-  },
-  {
-    id:"demo4",
-    title:"Learn Python",
-    channel:"Blox Academy",
-    channelId:"academy",
-    category:"Programming",
-    description:"Learn programming!",
-    emoji:"🐍",
-    duration:"DEMO",
-    demo:true,
-    isShort:false,
-    date:"2026-11-22"
-  }
-];
-
-const defaultData = {
-  channels:[],
-  activeChannelId:null,
-  uploaded:[],
-  likes:[],
-  subscriptions:[],
-  history:[],
-  watchLater:[],
-  comments:{},
-  views:{},
-  theme:"dark"
-};
-
-let data = loadData();
-
-let db = null;
-let page = "home";
-let currentVideoId = null;
-let category = "All";
-let searchText = "";
-let playerURL = null;
-let thumbURLs = [];
-let uploadBusy = false;
-
-function $(id) {
-  return document.getElementById(id);
-}
-
-function escapeHTML(value) {
-  return String(value ?? "")
-    .replace(/&/g,"&amp;")
-    .replace(/</g,"&lt;")
-    .replace(/>/g,"&gt;")
-    .replace(/"/g,"&quot;")
-    .replace(/'/g,"&#39;");
-}
-
-function makeID() {
-  if (window.crypto && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-
-  return "id_" + Date.now() + "_" +
-    Math.random().toString(36).slice(2);
-}
-
-function loadData() {
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem(KEY)
-    );
-
-    if (saved && typeof saved === "object") {
-      return {
-        ...structuredClone(defaultData),
-        ...saved
-      };
-    }
-
-    // Import previous single-channel data.
-    const old = JSON.parse(
-      localStorage.getItem(OLD_KEY)
-    );
-
-    if (old && typeof old === "object") {
-      const id = makeID();
-
-      const migrated = {
-        ...structuredClone(defaultData),
-
-        channels:[{
-          id,
-          name:old.channelName || "My Blox Channel",
-          description:old.channelDescription || "",
-          created:new Date().toISOString()
-        }],
-
-        activeChannelId:id,
-
-        uploaded:(old.uploaded || []).map(video => ({
-          ...video,
-          channelId:id,
-          channel:old.channelName || "My Blox Channel"
-        })),
-
-        likes:old.likes || [],
-        subscriptions:old.subscriptions || [],
-        history:old.history || [],
-        watchLater:old.watchLater || [],
-        comments:old.comments || {},
-        views:old.views || {},
-        theme:old.theme || "dark"
-      };
-
-      localStorage.setItem(
-        KEY,
-        JSON.stringify(migrated)
-      );
-
-      return migrated;
-    }
-
-  } catch (error) {
-    console.warn("Storage loading failed",error);
-  }
-
-  return structuredClone(defaultData);
-}
-
-function save() {
-  try {
-    localStorage.setItem(
-      KEY,
-      JSON.stringify(data)
-    );
-
-    return true;
-  } catch (error) {
-    alert("Could not save browser data.");
-    return false;
-  }
-}
-
-function activeChannel() {
-  return data.channels.find(
-    c => c.id === data.activeChannelId
-  ) || null;
-}
-
-function channelById(id) {
-  return data.channels.find(
-    c => c.id === id
-  );
-}
-
-function allVideos() {
-  return [...data.uploaded,...demoVideos];
-}
-
-function findVideo(id) {
-  return allVideos().find(
-    v => v.id === id
-  );
-}
-
-function getChannelName(video) {
-  const owned = channelById(video.channelId);
-
-  return owned ? owned.name : video.channel;
-}
-
-function isLiked(id) {
-  return data.likes.includes(id);
-}
-
-function isSaved(id) {
-  return data.watchLater.includes(id);
-}
-
-function isSubscribed(channelId) {
-  return data.subscriptions.includes(channelId);
-}
-
-function videoViews(video) {
-  return (video.views || 0) +
-    (data.views[video.id] || 0);
-}
-
-function formatNumber(number) {
-  return Number(number || 0).toLocaleString();
-}
-
-function formatDate(value) {
-  const date = new Date(value);
-
-  return Number.isNaN(date.getTime())
-    ? "Unknown"
-    : date.toLocaleDateString();
-}
-
-/* ====================================
-   INDEXEDDB VIDEO STORAGE
-==================================== */
-
-function openDB() {
-  return new Promise((resolve,reject) => {
-    if (!window.indexedDB) {
-      reject(new Error("IndexedDB unavailable"));
-      return;
-    }
-
-    const request = indexedDB.open(
-      DB_NAME,1
-    );
-
-    request.onupgradeneeded = () => {
-      const database = request.result;
-
-      if (!database.objectStoreNames.contains(STORE)) {
-        database.createObjectStore(
-          STORE,
-          {keyPath:"id"}
-        );
-      }
-    };
-
-    request.onsuccess = () => {
-      db = request.result;
-      resolve(db);
-    };
-
-    request.onerror = () => {
-      reject(request.error);
-    };
-  });
-}
-
-function putVideo(id,blob) {
-  return new Promise((resolve,reject) => {
-    if (!db) {
-      reject(new Error("Video storage unavailable"));
-      return;
-    }
-
-    const tx = db.transaction(
-      STORE,"readwrite"
-    );
-
-    tx.objectStore(STORE).put({
-      id,
-      blob,
-      thumbnail:null
-    });
-
-    tx.oncomplete = resolve;
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error);
-  });
-}
-
-function getVideo(id) {
-  return new Promise((resolve,reject) => {
-    if (!db) {
-      reject(new Error("Video storage unavailable"));
-      return;
-    }
-
-    const tx = db.transaction(
-      STORE,"readonly"
-    );
-
-    const request =
-      tx.objectStore(STORE).get(id);
-
-    request.onsuccess = () => {
-      resolve(request.result);
-    };
-
-    request.onerror = () => {
-      reject(request.error);
-    };
-  });
-}
-
-function removeVideo(id) {
-  return new Promise((resolve,reject) => {
-    if (!db) {
-      reject(new Error("Video storage unavailable"));
-      return;
-    }
-
-    const tx = db.transaction(
-      STORE,"readwrite"
-    );
-
-    tx.objectStore(STORE).delete(id);
-
-    tx.oncomplete = resolve;
-    tx.onerror = () => reject(tx.error);
-  });
-}
-
-/* ====================================
-   FIRST CHANNEL SETUP
-==================================== */
-
-function renderSetup() {
-  $("root").innerHTML = `
-    <div class="setup">
-      <div class="setupCard">
-        <div class="setupLogo">📺</div>
-
-        <h1>Welcome to Blox Tube 1.0!</h1>
-
-        <p>
-          Before watching or uploading videos,
-          create your first Blox Tube channel.
-          You can create more channels later!
-        </p>
-
-        <div class="field">
-          <label>👤 Channel Name</label>
-
-          <input
-            id="firstName"
-            maxlength="50"
-            placeholder="Example: Blox Gaming">
-        </div>
-
-        <div class="field">
-          <label>📝 Channel Description</label>
-
-          <textarea
-            id="firstDescription"
-            maxlength="500"
-            rows="4"
-            placeholder="What is your channel about?"></textarea>
-        </div>
-
-        <button
-          class="primary"
-          style="width:100%;padding:16px"
-          onclick="createFirstChannel()">
-          🚀 Create My First Channel
-        </button>
-      </div>
-    </div>
-  `;
-}
-
-function createFirstChannel() {
-  const name = $("firstName").value.trim();
-  const description =
-    $("firstDescription").value.trim();
-
-  if (!name) {
-    alert("Please enter a channel name.");
-    return;
-  }
-
-  const id = makeID();
-
-  data.channels.push({
-    id,
-    name,
-    description,
-    created:new Date().toISOString()
-  });
-
-  data.activeChannelId = id;
-
-  if (save()) {
-    renderShell();
-    navigate("home");
-  }
-}
-
-/* ====================================
-   WEBSITE LAYOUT
-==================================== */
-
-function renderShell() {
-  const current = activeChannel();
-
-  if (!current) {
-    renderSetup();
-    return;
-  }
-
-  $("root").innerHTML = `
-    <header class="top">
-      <div
-        class="logo"
-        onclick="navigate('home')">
-        <span class="logoIcon">▶</span>
-        BLOX <span>TUBE</span>
-      </div>
-
-      <div class="search">
-        <input
-          id="searchInput"
-          placeholder="Search videos..."
-          onkeydown="if(event.key==='Enter')searchVideos()">
-
-        <button
-          class="primary"
-          onclick="searchVideos()">
-          🔎
-        </button>
-      </div>
-
-      <select
-        id="channelPicker"
-        class="channelPicker"
-        onchange="switchChannel(this.value)">
-      </select>
-
-      <button onclick="navigate('create')">
-        ➕
-      </button>
-
-      <button onclick="navigate('upload')">
-        📤
-      </button>
-
-      <button
-        onclick="toggleTheme()"
-        id="themeButton">
-        🌙
-      </button>
+  <dialog id="accountDialog" aria-labelledby="authTitle">
+    <h1 id="authTitle"></h1>
+    <p class="muted">Your Blox Tube account is saved in this browser. Use a password just for Blox Tube.</p>
+    <form id="authForm" class="fields">
+      <label>Username
+        <input id="username" autocomplete="username" maxlength="50" required>
+      </label>
+      <label>Password
+        <input id="password" type="password" maxlength="128" required>
+      </label>
+      <small id="passwordHint">Use at least 12 characters.</small>
+      <p id="authStatus" role="status"></p>
+      <button id="authButton" class="primary" type="submit"></button>
+    </form>
+  </dialog>
+
+  <div id="app" hidden>
+    <header>
+      <strong class="brand">▶ BLOX TUBE</strong>
+      <form id="searchForm" role="search">
+        <input id="search" type="search" placeholder="Search videos" aria-label="Search videos">
+        <button class="primary" type="submit">Search</button>
+      </form>
+      <select id="channelPicker" aria-label="Active channel"></select>
+      <button id="themeButton" type="button">Light mode</button>
+      <button id="signOutButton" type="button">Sign out</button>
     </header>
 
-    <div class="layout">
-      <aside class="sidebar">
-
-        <button
-          class="nav"
-          data-page="home"
-          onclick="navigate('home')">
-          <span>🏠</span> Home
-        </button>
-
-        <button
-          class="nav"
-          data-page="shorts"
-          onclick="navigate('shorts')">
-          <span>⚡</span> Shorts
-        </button>
-
-        <button
-          class="nav"
-          data-page="subscriptions"
-          onclick="navigate('subscriptions')">
-          <span>🔔</span> Subscriptions
-        </button>
-
-        <button
-          class="nav"
-          data-page="liked"
-          onclick="navigate('liked')">
-          <span>👍</span> Liked Videos
-        </button>
-
-        <button
-          class="nav"
-          data-page="history"
-          onclick="navigate('history')">
-          <span>🕒</span> History
-        </button>
-
-        <button
-          class="nav"
-          data-page="playlist"
-          onclick="navigate('playlist')">
-          <span>📁</span> Watch Later
-        </button>
-
-        <button
-          class="nav"
-          data-page="channel"
-          onclick="navigate('channel')">
-          <span>👤</span> My Channel
-        </button>
-
-        <button
-          class="nav"
-          data-page="channels"
-          onclick="navigate('channels')">
-          <span>🔄</span> All My Channels
-        </button>
-
-        <button
-          class="nav"
-          data-page="upload"
-          onclick="navigate('upload')">
-          <span>📤</span> Upload
-        </button>
-
-        <button
-          class="nav"
-          data-page="settings"
-          onclick="navigate('settings')">
-          <span>⚙️</span> Settings
-        </button>
-
-      </aside>
-
-      <main id="app"></main>
-    </div>
-
-    <footer>
-      📺 BLOX TUBE 1.0<br>
-      A BLOX STUDIOS PROJECT<br>
-      WATCH • CREATE • SHARE
-    </footer>
-  `;
-
-  updatePicker();
-  applyTheme();
-}
-
-function updatePicker() {
-  const picker = $("channelPicker");
-
-  if (!picker) return;
-
-  picker.replaceChildren();
-
-  data.channels.forEach(channel => {
-    const option = document.createElement("option");
-
-    option.value = channel.id;
-    option.textContent = channel.name;
-
-    option.selected =
-      channel.id === data.activeChannelId;
-
-    picker.appendChild(option);
-  });
-}
-
-function navigate(nextPage) {
-  cleanupPlayer();
-
-  page = nextPage;
-  currentVideoId = null;
-
-  document.querySelectorAll(".nav").forEach(btn => {
-    btn.classList.toggle(
-      "active",
-      btn.dataset.page === nextPage
-    );
-  });
-
-  render();
-  window.scrollTo(0,0);
-}
-
-function render() {
-  switch (page) {
-    case "home":
-      renderHome();
-      break;
-
-    case "shorts":
-      renderShorts();
-      break;
-
-    case "subscriptions":
-      renderList(
-        "🔔 Subscriptions",
-        allVideos().filter(
-          v => isSubscribed(v.channelId)
-        )
-      );
-      break;
-
-    case "liked":
-      renderList(
-        "👍 Liked Videos",
-        allVideos().filter(
-          v => isLiked(v.id)
-        )
-      );
-      break;
-
-    case "history":
-      renderList(
-        "🕒 History",
-        data.history.map(findVideo).filter(Boolean)
-      );
-      break;
-
-    case "playlist":
-      renderList(
-        "📁 Watch Later",
-        data.watchLater.map(findVideo).filter(Boolean)
-      );
-      break;
-
-    case "channel":
-      renderChannel();
-      break;
-
-    case "channels":
-      renderChannels();
-      break;
-
-    case "create":
-      renderCreateChannel();
-      break;
-
-    case "upload":
-      renderUpload();
-      break;
-
-    case "settings":
-      renderSettings();
-      break;
-
-    case "watch":
-      renderWatch();
-      break;
-
-    case "search":
-      renderSearch();
-      break;
-
-    default:
-      renderHome();
-  }
-}
-
-/* ====================================
-   MULTIPLE CHANNELS
-==================================== */
-
-function renderChannels() {
-  $("app").innerHTML = `
-    <div
-      class="row"
-      style="justify-content:space-between">
-
-      <div>
-        <h1>👥 My Channels</h1>
-
-        <p class="muted">
-          You have ${data.channels.length} channel(s).
-          Create and switch between channels!
-        </p>
-      </div>
-
-      <button
-        class="primary"
-        onclick="navigate('create')">
-        ➕ Create New Channel
-      </button>
-    </div>
-
-    <div
-      class="channelGrid"
-      id="channelGrid">
-    </div>
-  `;
-
-  const grid = $("channelGrid");
-
-  data.channels.forEach(channel => {
-    const active =
-      channel.id === data.activeChannelId;
-
-    const count = data.uploaded.filter(
-      v => v.channelId === channel.id
-    ).length;
-
-    const card = document.createElement("div");
-    card.className = "channelCard";
-
-    card.innerHTML = `
-      <div class="avatar">👤</div>
-
-      <h2>${escapeHTML(channel.name)}</h2>
-
-      <p class="muted">
-        ${escapeHTML(channel.description)}
-      </p>
-
-      <p class="muted">
-        ${count} uploaded video(s)
-      </p>
-
-      <div class="row">
-        <button
-          class="${active ? "" : "primary"}"
-          data-switch>
-          ${active ? "✓ Active" : "🔄 Switch"}
-        </button>
-
-        <button data-view>
-          👁️ View
-        </button>
-      </div>
-    `;
-
-    card.querySelector("[data-switch]").onclick = () => {
-      switchChannel(channel.id);
-    };
-
-    card.querySelector("[data-view]").onclick = () => {
-      switchChannel(channel.id);
-      navigate("channel");
-    };
-
-    grid.appendChild(card);
-  });
-}
-
-function renderCreateChannel() {
-  $("app").innerHTML = `
-    <h1>➕ Create Another Channel</h1>
-
-    <div class="panel">
-      <p class="muted">
-        You can have multiple Blox Tube channels.
-        Each channel has its own name,
-        description, and uploaded videos.
-      </p>
-
-      <div class="field">
-        <label>Channel Name</label>
-
-        <input
-          id="newChannelName"
-          maxlength="50"
-          placeholder="Example: Blox Football">
-      </div>
-
-      <div class="field">
-        <label>Description</label>
-
-        <textarea
-          id="newChannelDescription"
-          maxlength="500"
-          rows="4"
-          placeholder="Tell viewers about your channel"></textarea>
-      </div>
-
-      <button
-        class="primary"
-        onclick="createChannel()">
-        🚀 Create Channel
-      </button>
-
-      <button onclick="navigate('channels')">
-        Cancel
-      </button>
-    </div>
-  `;
-}
-
-function createChannel() {
-  const name =
-    $("newChannelName").value.trim();
-
-  const description =
-    $("newChannelDescription").value.trim();
-
-  if (!name) {
-    alert("Please enter a channel name.");
-    return;
-  }
-
-  const channel = {
-    id:makeID(),
-    name,
-    description,
-    created:new Date().toISOString()
-  };
-
-  data.channels.push(channel);
-  data.activeChannelId = channel.id;
-
-  if (save()) {
-    updatePicker();
-    navigate("channel");
-    alert("🎉 New channel created!");
-  }
-}
-
-function switchChannel(id) {
-  if (!channelById(id)) return;
-
-  data.activeChannelId = id;
-
-  save();
-  updatePicker();
-  navigate("channel");
-}
-
-function renderChannel() {
-  const channel = activeChannel();
-
-  const videos = data.uploaded.filter(
-    v => v.channelId === channel.id
-  );
-
-  $("app").innerHTML = `
-    <div class="channelBanner">
-      <h1>📺 ${escapeHTML(channel.name)}</h1>
-
-      <p>
-        ${escapeHTML(channel.description)}
-      </p>
-    </div>
-
-    <div
-      class="row"
-      style="margin-bottom:25px">
-
-      <div class="avatar">👤</div>
-
-      <div style="flex:1">
-        <h2>${escapeHTML(channel.name)}</h2>
-
-        <p class="muted">
-          ${videos.length} uploaded video(s)
-        </p>
-      </div>
-
-      <button onclick="navigate('settings')">
-        ✏️ Edit Channel
-      </button>
-
-      <button
-        class="primary"
-        onclick="navigate('upload')">
-        📤 Upload
-      </button>
-    </div>
-
-    <h2>🎬 Channel Videos</h2>
-
-    ${videoGrid(videos)}
-  `;
-
-  attachVideoClicks();
-}
-
-/* ====================================
-   VIDEO CARDS
-==================================== */
-
-function videoCard(video) {
-  return `
-    <article
-      class="card"
-      data-video="${escapeHTML(video.id)}">
-
-      <div class="thumb">
-        <span>
-          ${escapeHTML(video.emoji || "🎬")}
-        </span>
-
-        <span class="duration">
-          ${escapeHTML(video.duration || "VIDEO")}
-        </span>
-      </div>
-
-      <h3>${escapeHTML(video.title)}</h3>
-
-      <div class="muted">
-        ${escapeHTML(getChannelName(video))}
-      </div>
-
-      <div class="muted">
-        ${formatNumber(videoViews(video))} views •
-        ${formatDate(video.date)}
-      </div>
-    </article>
-  `;
-}
-
-function videoGrid(videos) {
-  if (!videos.length) {
-    return `
-      <div class="empty">
-        <h2>📭 No videos yet</h2>
-        <p>Upload your first video!</p>
-      </div>
-    `;
-  }
-
-  return `
-    <div class="grid">
-      ${videos.map(videoCard).join("")}
-    </div>
-  `;
-}
-
-function attachVideoClicks() {
-  document.querySelectorAll("[data-video]")
-    .forEach(card => {
-      card.onclick = () => {
-        openVideo(card.dataset.video);
+    <nav aria-label="Blox Tube">
+      <button data-page="home">Home</button>
+      <button data-page="shorts">Shorts</button>
+      <button data-page="subscriptions">Subscriptions</button>
+      <button data-page="liked">Liked</button>
+      <button data-page="history">History</button>
+      <button data-page="watchLater">Watch Later</button>
+      <button data-page="channel">My Channel</button>
+      <button data-page="channels">All Channels</button>
+      <button data-page="upload">Upload</button>
+      <button data-page="settings">Settings</button>
+    </nav>
+
+    <main>
+      <p id="notice" role="status"></p>
+      <section id="screen"></section>
+    </main>
+
+    <footer>Blox Tube 1.0 · A Blox Studios project</footer>
+  </div>
+
+  <script>
+    "use strict";
+
+    const DATA_KEY = "blox_tube_multi_channel_1";
+    const LEGACY_KEY = "blox_tube_1_0_data";
+    const ACCOUNT_KEY = "blox_tube_local_account";
+    const SESSION_KEY = "blox_tube_local_session";
+    const DATABASE = "BloxTubeVideoDatabase";
+    const VIDEO_STORE = "videos";
+    const categories = [
+      "Gaming", "Programming", "Education", "Music",
+      "Entertainment", "Sports", "News", "Other"
+    ];
+
+    const demos = [
+      {
+        id: "demo1", title: "Welcome to Blox Tube!", channel: "Blox Studios",
+        channelId: "official", category: "Entertainment", emoji: "🚀",
+        description: "Welcome to Blox Tube 1.0!", demo: true
+      },
+      {
+        id: "demo2", title: "Blox Cars Game Showcase", channel: "Blox Studios",
+        channelId: "official", category: "Gaming", emoji: "🚗",
+        description: "Explore Blox Cars!", demo: true
+      },
+      {
+        id: "demo3", title: "Blox Studios Banana Comedy!", channel: "Blox Studios",
+        channelId: "official", category: "Entertainment", emoji: "🍌",
+        description: "The funniest banana!", demo: true, isShort: true
+      },
+      {
+        id: "demo4", title: "Learn Python", channel: "Blox Academy",
+        channelId: "academy", category: "Programming", emoji: "🐍",
+        description: "Learn programming!", demo: true
+      }
+    ];
+
+    const $ = id => document.getElementById(id);
+    const screen = $("screen");
+    const accountDialog = $("accountDialog");
+    const objectURLs = new Set();
+
+    let data;
+    let currentPage = "home";
+    let currentVideoId = null;
+    let selectedCategory = "All";
+    let searchText = "";
+    let renderVersion = 0;
+    let videoBusy = false;
+    let databasePromise;
+
+    function escapeHTML(value) {
+      const replacements = {
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       };
-    });
-
-  loadThumbnails();
-}
-
-async function loadThumbnails() {
-  thumbURLs.forEach(
-    url => URL.revokeObjectURL(url)
-  );
-
-  thumbURLs = [];
-
-  for (const card of document.querySelectorAll(
-    "[data-video]"
-  )) {
-    const id = card.dataset.video;
-    const video = findVideo(id);
-
-    if (!video || video.demo || !db) continue;
-
-    try {
-      const record = await getVideo(id);
-
-      if (
-        !record ||
-        !record.thumbnail ||
-        !card.isConnected
-      ) continue;
-
-      const url =
-        URL.createObjectURL(record.thumbnail);
-
-      thumbURLs.push(url);
-
-      const image =
-        document.createElement("img");
-
-      image.src = url;
-      image.alt = "";
-
-      card.querySelector(".thumb").prepend(image);
-    } catch (error) {
-      console.warn("Thumbnail unavailable",error);
-    }
-  }
-}
-
-/* ====================================
-   HOME AND SEARCH
-==================================== */
-
-function renderHome() {
-  $("app").innerHTML = `
-    <section class="hero">
-      <h1>📺 Welcome to Blox Tube!</h1>
-
-      <p>
-        Watch, create, and share videos
-        with Blox Studios.
-
-        You're currently using:
-        <strong>
-          ${escapeHTML(activeChannel().name)}
-        </strong>
-      </p>
-
-      <div class="row">
-        <button onclick="navigate('upload')">
-          📤 Upload Video
-        </button>
-
-        <button onclick="navigate('create')">
-          ➕ New Channel
-        </button>
-      </div>
-    </section>
-
-    <div class="chips" id="chips"></div>
-
-    <h2 class="sectionTitle">
-      🔥 Explore Videos
-    </h2>
-
-    <div id="homeGrid"></div>
-  `;
-
-  categories.forEach(c => {
-    const button =
-      document.createElement("button");
-
-    button.className =
-      "chip" + (c === category ? " active" : "");
-
-    button.textContent = c;
-
-    button.onclick = () => {
-      category = c;
-      renderHome();
-    };
-
-    $("chips").appendChild(button);
-  });
-
-  const videos = allVideos().filter(
-    v => category === "All" ||
-      v.category === category
-  );
-
-  $("homeGrid").innerHTML = videoGrid(videos);
-
-  attachVideoClicks();
-}
-
-function searchVideos() {
-  searchText = $("searchInput").value.trim();
-
-  page = "search";
-  renderSearch();
-}
-
-function renderSearch() {
-  const q = searchText.toLowerCase();
-
-  const results = allVideos().filter(v =>
-    v.title.toLowerCase().includes(q) ||
-    getChannelName(v).toLowerCase().includes(q) ||
-    v.category.toLowerCase().includes(q) ||
-    v.description.toLowerCase().includes(q)
-  );
-
-  $("app").innerHTML = `
-    <h1>🔎 Search Results</h1>
-
-    <p class="muted">
-      ${results.length} results for
-      "${escapeHTML(searchText)}"
-    </p>
-
-    ${videoGrid(results)}
-  `;
-
-  attachVideoClicks();
-}
-
-function renderShorts() {
-  const shorts = allVideos().filter(
-    v => v.isShort
-  );
-
-  $("app").innerHTML = `
-    <h1>⚡ Blox Shorts</h1>
-
-    <div class="shortGrid">
-      ${shorts.map(v => `
-        <div
-          class="short"
-          data-video="${escapeHTML(v.id)}">
-
-          <div class="shortEmoji">
-            ${escapeHTML(v.emoji || "🎬")}
-          </div>
-
-          <div>
-            <strong>
-              ${escapeHTML(v.title)}
-            </strong>
-
-            <p>
-              ${escapeHTML(getChannelName(v))}
-            </p>
-          </div>
-        </div>
-      `).join("")}
-    </div>
-
-    ${shorts.length
-      ? ""
-      : '<div class="empty">No Shorts yet!</div>'}
-  `;
-
-  attachVideoClicks();
-}
-
-function renderList(title,videos) {
-  $("app").innerHTML = `
-    <h1>${title}</h1>
-    ${videoGrid(videos)}
-  `;
-
-  attachVideoClicks();
-}
-
-/* ====================================
-   WATCH VIDEOS
-==================================== */
-
-function cleanupPlayer() {
-  if (playerURL) {
-    URL.revokeObjectURL(playerURL);
-    playerURL = null;
-  }
-}
-
-function openVideo(id) {
-  const video = findVideo(id);
-
-  if (!video) return;
-
-  cleanupPlayer();
-
-  page = "watch";
-  currentVideoId = id;
-
-  data.views[id] =
-    (data.views[id] || 0) + 1;
-
-  data.history = [
-    id,
-    ...data.history.filter(item => item !== id)
-  ].slice(0,100);
-
-  save();
-  renderWatch();
-
-  window.scrollTo(0,0);
-}
-
-function renderWatch() {
-  const video = findVideo(currentVideoId);
-
-  if (!video) {
-    navigate("home");
-    return;
-  }
-
-  const related = allVideos()
-    .filter(v => v.id !== video.id)
-    .slice(0,6);
-
-  $("app").innerHTML = `
-    <div class="watchLayout">
-      <div>
-        <div id="playerContainer"></div>
-
-        <h1>
-          ${escapeHTML(video.title)}
-        </h1>
-
-        <p class="muted">
-          ${formatNumber(videoViews(video))} views •
-          ${formatDate(video.date)}
-        </p>
-
-        <div class="row">
-          <button
-            onclick="toggleLike('${escapeHTML(video.id)}')">
-            ${isLiked(video.id)
-              ? "💙 Liked"
-              : "👍 Like"}
-          </button>
-
-          <button
-            onclick="toggleWatchLater('${escapeHTML(video.id)}')">
-            ${isSaved(video.id)
-              ? "✓ Saved"
-              : "📁 Watch Later"}
-          </button>
-
-          <button
-            onclick="shareVideo('${escapeHTML(video.id)}')">
-            🔗 Share
-          </button>
-
-          ${!video.demo &&
-            channelById(video.channelId)
-              ? `
-                <button
-                  class="danger"
-                  onclick="deleteUploadedVideo('${escapeHTML(video.id)}')">
-                  🗑️ Delete
-                </button>
-              `
-              : ""}
-        </div>
-
-        <div
-          class="row"
-          style="margin:20px 0">
-
-          <div class="avatar">👤</div>
-
-          <div style="flex:1">
-            <strong>
-              ${escapeHTML(getChannelName(video))}
-            </strong>
-          </div>
-
-          <button
-            class="primary"
-            id="subscribeButton">
-            ${isSubscribed(video.channelId)
-              ? "✓ Subscribed"
-              : "🔔 Subscribe"}
-          </button>
-        </div>
-
-        <div class="description">
-          ${escapeHTML(video.description)}
-        </div>
-
-        <h2>💬 Comments</h2>
-
-        <div class="row">
-          <input
-            id="commentInput"
-            maxlength="500"
-            style="flex:1"
-            placeholder="Write a comment...">
-
-          <button
-            class="primary"
-            id="postButton">
-            Post
-          </button>
-        </div>
-
-        <div id="comments"></div>
-      </div>
-
-      <aside>
-        <h2>🎬 Up Next</h2>
-        ${videoGrid(related)}
-      </aside>
-    </div>
-  `;
-
-  $("subscribeButton").onclick = () => {
-    toggleSubscribe(video.channelId);
-  };
-
-  $("postButton").onclick = () => {
-    postComment(video.id);
-  };
-
-  attachVideoClicks();
-  renderComments(video.id);
-  loadPlayer(video);
-}
-
-async function loadPlayer(video) {
-  const container = $("playerContainer");
-
-  if (video.demo) {
-    container.innerHTML = `
-      <div
-        class="player"
-        style="
-          display:grid;
-          place-items:center;
-          text-align:center;
-          padding:20px;
-          background:#193e7c;
-        ">
-
-        <div>
-          <div style="font-size:90px">
-            ${escapeHTML(video.emoji)}
-          </div>
-
-          <h2>Demo Video</h2>
-
-          <p>
-            This is a placeholder video card.
-          </p>
-
-          <button
-            class="primary"
-            onclick="navigate('upload')">
-            Upload Real Video
-          </button>
-        </div>
-      </div>
-    `;
-
-    return;
-  }
-
-  container.innerHTML = `
-    <div class="empty">
-      Loading video...
-    </div>
-  `;
-
-  try {
-    const record = await getVideo(video.id);
-
-    if (
-      page !== "watch" ||
-      currentVideoId !== video.id
-    ) return;
-
-    if (!record || !record.blob) {
-      throw Error("Video missing");
+      return String(value ?? "").replace(/[&<>"']/g, char => replacements[char]);
     }
 
-    cleanupPlayer();
+    function readJSON(key) {
+      return JSON.parse(localStorage.getItem(key));
+    }
 
-    playerURL =
-      URL.createObjectURL(record.blob);
+    function loadData() {
+      const defaults = {
+        channels: [], activeChannelId: null, uploaded: [], likes: [],
+        subscriptions: [], history: [], watchLater: [], comments: {},
+        views: {}, theme: "dark"
+      };
 
-    const player =
-      document.createElement("video");
+      const saved = readJSON(DATA_KEY);
+      if (saved) return { ...defaults, ...saved };
 
-    player.className = "player";
-    player.controls = true;
-    player.playsInline = true;
-    player.src = playerURL;
+      const old = readJSON(LEGACY_KEY);
+      if (!old) return defaults;
 
-    container.replaceChildren(player);
+      const id = crypto.randomUUID();
+      const name = old.channelName || "My Blox Channel";
+      return {
+        ...defaults,
+        channels: [{ id, name, description: old.channelDescription || "" }],
+        activeChannelId: id,
+        uploaded: (old.uploaded || []).map(video => ({
+          ...video, channelId: id, channel: name
+        })),
+        likes: old.likes || [],
+        subscriptions: old.subscriptions || [],
+        history: old.history || [],
+        watchLater: old.watchLater || [],
+        comments: old.comments || {},
+        views: old.views || {},
+        theme: old.theme || "dark"
+      };
+    }
 
-  } catch (error) {
-    container.innerHTML = `
-      <div class="empty">
-        ⚠️ Video file unavailable.
-      </div>
-    `;
-  }
-}
+    function save(nextData) {
+      localStorage.setItem(DATA_KEY, JSON.stringify(nextData));
+      data = nextData;
+    }
 
-function toggleLike(id) {
-  data.likes = isLiked(id)
-    ? data.likes.filter(v => v !== id)
-    : [...data.likes,id];
+    function showNotice(message) {
+      $("notice").textContent = message;
+    }
 
-  save();
-  renderWatch();
-}
+    function applyTheme() {
+      const light = data?.theme === "light";
+      document.body.classList.toggle("light", light);
+      $("themeButton").textContent = light ? "Dark mode" : "Light mode";
+    }
 
-function toggleWatchLater(id) {
-  data.watchLater = isSaved(id)
-    ? data.watchLater.filter(v => v !== id)
-    : [...data.watchLater,id];
+    function accountForm() {
+      const hasAccount = Boolean(readJSON(ACCOUNT_KEY));
+      $("authForm").reset();
+      $("authStatus").textContent = "";
+      $("authTitle").textContent = hasAccount
+        ? "Sign in to Blox Tube"
+        : "Create your Blox Tube account";
+      $("authButton").textContent = hasAccount ? "Sign in" : "Create account";
+      $("password").autocomplete = hasAccount ? "current-password" : "new-password";
+      $("password").minLength = hasAccount ? 1 : 12;
+      $("passwordHint").hidden = hasAccount;
 
-  save();
-  renderWatch();
-}
+      if (!accountDialog.open) accountDialog.showModal();
+      $("username").focus();
+    }
 
-function toggleSubscribe(id) {
-  data.subscriptions = isSubscribed(id)
-    ? data.subscriptions.filter(v => v !== id)
-    : [...data.subscriptions,id];
+    async function deriveVerifier(password, salt) {
+      const key = await crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(password),
+        "PBKDF2",
+        false,
+        ["deriveBits"]
+      );
+      const bits = await crypto.subtle.deriveBits({
+        name: "PBKDF2",
+        hash: "SHA-256",
+        salt: new Uint8Array(salt),
+        iterations: 600000
+      }, key, 256);
+      return Array.from(new Uint8Array(bits), byte =>
+        byte.toString(16).padStart(2, "0")
+      ).join("");
+    }
 
-  save();
-  renderWatch();
-}
+    async function handleAuth(event) {
+      event.preventDefault();
+      const button = $("authButton");
+      if (button.disabled) return;
 
-async function shareVideo(id) {
-  const url = new URL(location.href);
+      const status = $("authStatus");
+      const username = $("username").value.trim();
+      const password = $("password").value;
+      status.textContent = "";
 
-  url.hash =
-    "video=" + encodeURIComponent(id);
-
-  try {
-    await navigator.clipboard.writeText(
-      url.href
-    );
-
-    alert("Link copied!");
-  } catch (error) {
-    prompt("Copy this link:",url.href);
-  }
-}
-
-function renderComments(id) {
-  const comments =
-    data.comments[id] || [];
-
-  $("comments").innerHTML = comments.length
-    ? comments.map(c => `
-      <div class="comment">
-        <strong>
-          ${escapeHTML(c.author)}
-        </strong>
-
-        <div class="muted">
-          ${formatDate(c.date)}
-        </div>
-
-        <p style="
-          white-space:pre-wrap;
-          overflow-wrap:anywhere;
-        ">
-          ${escapeHTML(c.text)}
-        </p>
-      </div>
-    `).join("")
-    : '<p class="muted">No comments yet!</p>';
-}
-
-function postComment(id) {
-  const input = $("commentInput");
-  const text = input.value.trim();
-
-  if (!text) return;
-
-  if (!data.comments[id]) {
-    data.comments[id] = [];
-  }
-
-  data.comments[id].push({
-    author:activeChannel().name,
-    authorChannelId:data.activeChannelId,
-    text:text.slice(0,500),
-    date:new Date().toISOString()
-  });
-
-  save();
-  input.value="";
-  renderComments(id);
-}
-
-/* ====================================
-   VIDEO UPLOADS
-   NO FIXED MB OR GB LIMIT
-==================================== */
-
-function renderUpload() {
-  $("app").innerHTML = `
-    <h1>📤 Upload Video</h1>
-
-    <div class="panel">
-      <p class="muted">
-        Uploading as:
-        <strong>
-          ${escapeHTML(activeChannel().name)}
-        </strong>
-      </p>
-
-      <div class="field">
-        <label>Video Title</label>
-
-        <input
-          id="uploadTitle"
-          maxlength="100">
-      </div>
-
-      <div class="field">
-        <label>Description</label>
-
-        <textarea
-          id="uploadDescription"
-          maxlength="3000"
-          rows="5"></textarea>
-      </div>
-
-      <div class="field">
-        <label>Category</label>
-
-        <select id="uploadCategory">
-          ${categories
-            .filter(c => c !== "All")
-            .map(c => `
-              <option>${escapeHTML(c)}</option>
-            `)
-            .join("")}
-        </select>
-      </div>
-
-      <div class="field">
-        <label>Video Type</label>
-
-        <select id="uploadType">
-          <option value="normal">
-            Normal Video
-          </option>
-
-          <option value="short">
-            Blox Short
-          </option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label>Video File</label>
-
-        <input
-          id="uploadFile"
-          type="file"
-          accept="video/*">
-
-        <small>
-          No fixed MB or GB upload limit
-          in Blox Tube's code.
-          Your browser and device storage
-          limits still apply.
-        </small>
-      </div>
-
-      <button
-        class="primary"
-        id="uploadButton"
-        onclick="uploadVideo()">
-        🚀 Upload Video
-      </button>
-
-      <p
-        id="uploadStatus"
-        class="muted">
-      </p>
-    </div>
-  `;
-}
-
-function videoDuration(file) {
-  return new Promise(resolve => {
-    const url =
-      URL.createObjectURL(file);
-
-    const video =
-      document.createElement("video");
-
-    video.preload = "metadata";
-    video.src = url;
-
-    const timeout = setTimeout(() => {
-      URL.revokeObjectURL(url);
-      resolve("VIDEO");
-    },5000);
-
-    video.onloadedmetadata = () => {
-      clearTimeout(timeout);
-
-      const seconds =
-        Math.floor(video.duration);
-
-      URL.revokeObjectURL(url);
-
-      if (!Number.isFinite(seconds)) {
-        resolve("VIDEO");
+      if (!username) {
+        status.textContent = "Enter a username.";
         return;
       }
 
-      resolve(
-        Math.floor(seconds/60) +
-        ":" +
-        String(seconds%60).padStart(2,"0")
+      if (!window.crypto?.subtle) {
+        status.textContent = "Open Blox Tube over HTTPS or localhost to use sign-in.";
+        return;
+      }
+
+      button.disabled = true;
+      try {
+        let account = readJSON(ACCOUNT_KEY);
+        if (!account && password.length < 12) {
+          status.textContent = "Use at least 12 characters.";
+          return;
+        }
+
+        const salt = account?.salt ??
+          Array.from(crypto.getRandomValues(new Uint8Array(16)));
+        const verifier = await deriveVerifier(password, salt);
+
+        if (account) {
+          if (account.username !== username || account.verifier !== verifier) {
+            status.textContent = "The username or password is incorrect.";
+            $("password").select();
+            return;
+          }
+        } else {
+          if (readJSON(ACCOUNT_KEY)) {
+            accountForm();
+            status.textContent = "An account was created in another tab. Sign in to continue.";
+            return;
+          }
+          account = { id: crypto.randomUUID(), username, salt, verifier };
+          localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account));
+        }
+
+        sessionStorage.setItem(SESSION_KEY, account.id);
+        startApp();
+      } catch (error) {
+        console.error(error);
+        status.textContent = "Could not sign in. Check that browser storage is enabled.";
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function startApp() {
+      data = loadData();
+
+      if (!data.channels.some(channel => channel.id === data.activeChannelId)) {
+        data.activeChannelId = data.channels[0]?.id ?? null;
+      }
+
+      $("authForm").reset();
+      if (accountDialog.open) accountDialog.close();
+      $("app").hidden = false;
+      $("search").value = "";
+      searchText = "";
+      selectedCategory = "All";
+      applyTheme();
+      refreshPicker();
+
+      const linkedVideo = new URLSearchParams(location.search).get("video");
+      if (linkedVideo && allVideos().some(video => video.id === linkedVideo)) {
+        navigate("watch", linkedVideo);
+      } else {
+        navigate("home");
+      }
+    }
+
+    function signOut() {
+      if (videoBusy) return;
+      sessionStorage.removeItem(SESSION_KEY);
+      clearMedia();
+      screen.replaceChildren();
+      $("app").hidden = true;
+      accountForm();
+    }
+
+    function openDatabase() {
+      if (!databasePromise) {
+        databasePromise = new Promise((resolve, reject) => {
+          const request = indexedDB.open(DATABASE, 1);
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains(VIDEO_STORE)) {
+              request.result.createObjectStore(VIDEO_STORE, { keyPath: "id" });
+            }
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        }).catch(error => {
+          databasePromise = undefined;
+          throw error;
+        });
+      }
+      return databasePromise;
+    }
+
+    async function videoStorage(mode, operation) {
+      const database = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const transaction = database.transaction(VIDEO_STORE, mode);
+        const request = operation(transaction.objectStore(VIDEO_STORE));
+        transaction.oncomplete = () => resolve(request?.result);
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
+      });
+    }
+
+    function browserURL(blob) {
+      const url = URL.createObjectURL(blob);
+      objectURLs.add(url);
+      return url;
+    }
+
+    function clearMedia() {
+      renderVersion++;
+      screen.querySelectorAll("video").forEach(video => video.pause());
+      for (const url of objectURLs) URL.revokeObjectURL(url);
+      objectURLs.clear();
+    }
+
+    function activeChannel() {
+      return data.channels.find(channel => channel.id === data.activeChannelId);
+    }
+
+    function allVideos() {
+      return [...data.uploaded, ...demos];
+    }
+
+    function channelName(video) {
+      return data.channels.find(channel => channel.id === video.channelId)?.name
+        || video.channel;
+    }
+
+    function refreshPicker() {
+      const picker = $("channelPicker");
+      picker.replaceChildren();
+      picker.hidden = !data.channels.length;
+
+      for (const channel of data.channels) {
+        picker.add(new Option(channel.name, channel.id));
+      }
+      if (data.activeChannelId) picker.value = data.activeChannelId;
+    }
+
+    function navigate(page, id = null) {
+      if (videoBusy) return;
+      currentPage = page;
+      currentVideoId = id;
+      showNotice("");
+      render();
+    }
+
+    function videoGrid(videos, shorts = false) {
+      if (!videos.length) return '<p class="muted">No videos here yet.</p>';
+
+      return `<div class="grid ${shorts ? "shorts" : ""}">
+        ${videos.map(video => `
+          <article class="panel card">
+            <button class="cover" data-watch="${escapeHTML(video.id)}"
+              aria-label="Watch ${escapeHTML(video.title)}">
+              ${escapeHTML(video.emoji || "🎬")}
+            </button>
+            <h3>${escapeHTML(video.title)}</h3>
+            <p class="muted">${escapeHTML(channelName(video))} · ${escapeHTML(video.category)}</p>
+            <p class="muted">
+              ${Number(video.views || 0) + Number(data.views[video.id] || 0)} views
+              ${video.duration ? " · " + escapeHTML(video.duration) : ""}
+            </p>
+          </article>
+        `).join("")}
+      </div>`;
+    }
+
+    async function loadCovers() {
+      const version = renderVersion;
+      for (const button of screen.querySelectorAll("[data-watch]")) {
+        const video = data.uploaded.find(item => item.id === button.dataset.watch);
+        if (!video) continue;
+
+        try {
+          const record = await videoStorage("readonly", store => store.get(video.id));
+          if (version !== renderVersion) return;
+          if (!record?.blob && !record?.thumbnail) continue;
+
+          if (record.thumbnail instanceof Blob) {
+            const image = new Image();
+            image.src = browserURL(record.thumbnail);
+            image.alt = "";
+            button.replaceChildren(image);
+          } else if (record.blob) {
+            const preview = document.createElement("video");
+            preview.src = browserURL(record.blob) + "#t=0.1";
+            preview.preload = "metadata";
+            preview.muted = true;
+            preview.playsInline = true;
+            preview.setAttribute("aria-hidden", "true");
+            button.replaceChildren(preview);
+          }
+        } catch (error) {
+          console.warn("Could not load video cover", error);
+        }
+      }
+    }
+
+    function displayVideos(title, videos, shorts = false) {
+      screen.innerHTML = `<h1>${escapeHTML(title)}</h1>${videoGrid(videos, shorts)}`;
+    }
+
+    function renderHome() {
+      const choices = ["All", ...categories].map(category => `
+        <option ${category === selectedCategory ? "selected" : ""}>${category}</option>
+      `).join("");
+
+      const videos = allVideos().filter(video =>
+        selectedCategory === "All" || video.category === selectedCategory
       );
-    };
 
-    video.onerror = () => {
-      clearTimeout(timeout);
-      URL.revokeObjectURL(url);
-      resolve("VIDEO");
-    };
-  });
-}
+      screen.innerHTML = `
+        <h1>Home</h1>
+        ${activeChannel() ? "" : '<p><button class="primary" data-go="channels">Create your first channel</button></p>'}
+        <label>Category <select id="category">${choices}</select></label>
+        ${videoGrid(videos)}
+      `;
+    }
 
-async function uploadVideo() {
-  if (uploadBusy) return;
+    function renderChannels() {
+      screen.innerHTML = `
+        <h1>Your channels</h1>
+        ${data.channels.map(channel => `
+          <article class="panel">
+            <h2>${escapeHTML(channel.name)}</h2>
+            <p class="description">${escapeHTML(channel.description)}</p>
+            <button data-switch="${escapeHTML(channel.id)}">
+              ${channel.id === data.activeChannelId ? "Open channel" : "Switch to channel"}
+            </button>
+          </article>
+        `).join("")}
+        <h2>Create a channel</h2>
+        ${channelForm()}
+      `;
+    }
 
-  const title =
-    $("uploadTitle").value.trim();
+    function channelForm(channel) {
+      return `
+        <form class="fields" data-form="${channel ? "editChannel" : "createChannel"}">
+          <label>Channel name
+            <input name="channelName" maxlength="50" required
+              value="${escapeHTML(channel?.name)}">
+          </label>
+          <label>Channel description
+            <textarea name="description" rows="4" maxlength="500">${escapeHTML(channel?.description)}</textarea>
+          </label>
+          <button class="primary" type="submit">${channel ? "Save channel" : "Create channel"}</button>
+        </form>
+      `;
+    }
 
-  const description =
-    $("uploadDescription").value.trim();
+    function renderChannel() {
+      const channel = activeChannel();
+      if (!channel) return renderChannels();
 
-  const file =
-    $("uploadFile").files[0];
+      screen.innerHTML = `
+        <h1>${escapeHTML(channel.name)}</h1>
+        <p class="description">${escapeHTML(channel.description)}</p>
+        <div class="actions">
+          <button data-go="upload" class="primary">Upload video</button>
+          <button data-go="settings">Edit channel</button>
+        </div>
+        ${videoGrid(data.uploaded.filter(video => video.channelId === channel.id))}
+      `;
+    }
 
-  const selectedCategory =
-    $("uploadCategory").value;
+    function renderSettings() {
+      const channel = activeChannel();
+      if (!channel) return renderChannels();
 
-  const isShort =
-    $("uploadType").value === "short";
+      screen.innerHTML = `
+        <h1>Channel settings</h1>
+        ${channelForm(channel)}
+        ${data.channels.length > 1
+          ? '<p><button data-action="deleteChannel">Delete this channel</button></p>'
+          : ""}
+      `;
+    }
 
-  if (!title) {
-    alert("Enter a video title.");
-    return;
-  }
+    function renderUpload() {
+      const channel = activeChannel();
+      if (!channel) return renderChannels();
 
-  if (!file) {
-    alert("Choose a video file.");
-    return;
-  }
+      screen.innerHTML = `
+        <h1>Upload to ${escapeHTML(channel.name)}</h1>
+        <p class="muted">Videos are saved in this browser.</p>
+        <form class="fields" data-form="upload">
+          <label>Video file <input type="file" name="video" accept="video/*" required></label>
+          <label>Title <input name="title" maxlength="100" required></label>
+          <label>Description <textarea name="description" rows="4" maxlength="1000"></textarea></label>
+          <label>Category
+            <select name="category">
+              ${categories.map(category => `<option>${category}</option>`).join("")}
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" name="short"> Publish as a Short</label>
+          <button type="submit" class="primary">Save video</button>
+        </form>
+      `;
+    }
 
-  if (!file.type.startsWith("video/")) {
-    alert("Choose a valid video.");
-    return;
-  }
+    function renderWatch(video) {
+      if (!video) {
+        screen.innerHTML = "<h1>Video unavailable</h1>";
+        return;
+      }
 
-  // No file.size restriction.
-  // Large files can still exceed browser storage.
+      const comments = data.comments[video.id] || [];
+      screen.innerHTML = `
+        ${video.demo
+          ? `<div class="cover" style="max-width:840px">${escapeHTML(video.emoji)}</div>`
+          : '<video id="player" controls playsinline></video>'}
+        <h1>${escapeHTML(video.title)}</h1>
+        <p class="muted">
+          ${escapeHTML(channelName(video))} ·
+          ${Number(video.views || 0) + Number(data.views[video.id] || 0)} views
+        </p>
+        <div class="actions">
+          <button data-action="likes" aria-pressed="${data.likes.includes(video.id)}">
+            ${data.likes.includes(video.id) ? "Unlike" : "Like"}
+          </button>
+          <button data-action="watchLater" aria-pressed="${data.watchLater.includes(video.id)}">
+            ${data.watchLater.includes(video.id) ? "Remove from Watch Later" : "Watch Later"}
+          </button>
+          <button data-action="subscriptions" aria-pressed="${data.subscriptions.includes(video.channelId)}">
+            ${data.subscriptions.includes(video.channelId) ? "Unsubscribe" : "Subscribe"}
+          </button>
+          <button data-action="share">Copy video link</button>
+          ${!video.demo && video.channelId === data.activeChannelId
+            ? '<button data-action="deleteVideo">Delete video</button>' : ""}
+        </div>
+        <p class="description">${escapeHTML(video.description)}</p>
+        <h2>Comments</h2>
+        ${activeChannel() ? `
+          <form data-form="comment" class="fields">
+            <label>Comment as ${escapeHTML(activeChannel().name)}
+              <textarea name="comment" rows="2" maxlength="500" required></textarea>
+            </label>
+            <button class="primary" type="submit">Post comment</button>
+          </form>
+        ` : '<p><button data-go="channels">Create a channel to comment</button></p>'}
+        <div id="comments">
+          ${comments.map(comment => `
+            <article class="comment">
+              <p><strong>${escapeHTML(comment.author)}</strong><br>
+              ${escapeHTML(comment.text)}</p>
+            </article>
+          `).join("")}
+        </div>
+      `;
 
-  if (!db) {
-    alert("Browser video storage unavailable.");
-    return;
-  }
+      if (!video.demo) loadPlayer(video.id, renderVersion);
+    }
 
-  const channel = activeChannel();
+    async function loadPlayer(id, version) {
+      try {
+        const record = await videoStorage("readonly", store => store.get(id));
+        if (version !== renderVersion) return;
+        if (!record?.blob) {
+          showNotice("This video file is missing from this browser.");
+          return;
+        }
+        $("player").src = browserURL(record.blob);
+      } catch (error) {
+        if (version === renderVersion) showNotice("Could not load this video.");
+      }
+    }
 
-  if (!channel) return;
+    function render() {
+      clearMedia();
+      document.querySelectorAll("nav [data-page]").forEach(button => {
+        if (button.dataset.page === currentPage) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      });
 
-  uploadBusy = true;
-  $("uploadButton").disabled = true;
+      const videos = allVideos();
+      const history = data.history.map(id => videos.find(video => video.id === id)).filter(Boolean);
 
-  $("uploadStatus").textContent =
-    "Saving video to browser storage...";
+      switch (currentPage) {
+        case "home": renderHome(); break;
+        case "shorts":
+          displayVideos("Shorts", videos.filter(video => video.isShort), true);
+          break;
+        case "subscriptions":
+          displayVideos("Subscriptions", videos.filter(video => data.subscriptions.includes(video.channelId)));
+          break;
+        case "liked":
+          displayVideos("Liked videos", videos.filter(video => data.likes.includes(video.id)));
+          break;
+        case "history": displayVideos("History", history); break;
+        case "watchLater":
+          displayVideos("Watch Later", videos.filter(video => data.watchLater.includes(video.id)));
+          break;
+        case "search":
+          displayVideos(`Search for “${searchText}”`, videos.filter(video =>
+            [video.title, channelName(video), video.category, video.description]
+              .some(text => String(text || "").toLowerCase().includes(searchText.toLowerCase()))
+          ));
+          break;
+        case "channel": renderChannel(); break;
+        case "channels": renderChannels(); break;
+        case "upload": renderUpload(); break;
+        case "settings": renderSettings(); break;
+        case "watch": renderWatch(videos.find(video => video.id === currentVideoId)); break;
+      }
+      loadCovers();
+    }
 
-  const id = makeID();
+    function openVideo(id) {
+      save({
+        ...data,
+        history: [id, ...data.history.filter(item => item !== id)],
+        views: { ...data.views, [id]: Number(data.views[id] || 0) + 1 }
+      });
+      navigate("watch", id);
+    }
 
-  try {
-    const duration =
-      await videoDuration(file);
+    function switchChannel(id) {
+      if (videoBusy || !data.channels.some(channel => channel.id === id)) return;
+      save({ ...data, activeChannelId: id });
+      refreshPicker();
+      navigate("channel");
+    }
 
-    await putVideo(id,file);
+    function setVideoBusy(busy) {
+      videoBusy = busy;
+      $("signOutButton").disabled = busy;
+      $("channelPicker").disabled = busy;
+    }
 
-    data.uploaded.unshift({
-      id,
-      title,
-      description,
-      category:selectedCategory,
-      channelId:channel.id,
-      channel:channel.name,
-      emoji:isShort ? "⚡" : "🎬",
-      isShort,
-      duration,
-      date:new Date().toISOString(),
-      views:0,
-      likes:0,
-      demo:false
+    async function uploadVideo(entry) {
+      const file = entry.get("video");
+      const title = entry.get("title").trim();
+      const channel = activeChannel();
+      if (!channel || !title || !file?.size || !file.type.startsWith("video/")) {
+        showNotice("Enter a title and choose a video file.");
+        return;
+      }
+
+      const id = crypto.randomUUID();
+      const isShort = entry.has("short");
+      const video = {
+        id, title, isShort, channelId: channel.id, channel: channel.name,
+        description: entry.get("description").trim(),
+        category: entry.get("category"),
+        emoji: isShort ? "⚡" : "🎬",
+        date: new Date().toISOString(),
+        views: 0
+      };
+
+      await videoStorage("readwrite", store => store.put({ id, blob: file, thumbnail: null }));
+      try {
+        save({ ...data, uploaded: [video, ...data.uploaded] });
+      } catch (error) {
+        await videoStorage("readwrite", store => store.delete(id));
+        throw error;
+      }
+    }
+
+    async function deleteContent(video, channel) {
+      const videos = channel
+        ? data.uploaded.filter(item => item.channelId === channel.id)
+        : [video];
+      const ids = new Set(videos.map(item => item.id));
+      const remaining = list => list.filter(id => !ids.has(id));
+      const next = {
+        ...data,
+        uploaded: data.uploaded.filter(item => !ids.has(item.id)),
+        likes: remaining(data.likes),
+        history: remaining(data.history),
+        watchLater: remaining(data.watchLater),
+        comments: Object.fromEntries(Object.entries(data.comments).filter(([id]) => !ids.has(id))),
+        views: Object.fromEntries(Object.entries(data.views).filter(([id]) => !ids.has(id)))
+      };
+
+      if (channel) {
+        next.channels = data.channels.filter(item => item.id !== channel.id);
+        next.activeChannelId = next.channels[0].id;
+        next.subscriptions = data.subscriptions.filter(id => id !== channel.id);
+      }
+
+      const previous = data;
+      save(next);
+      try {
+        if (ids.size) {
+          await videoStorage("readwrite", store => {
+            for (const id of ids) store.delete(id);
+          });
+        }
+      } catch (error) {
+        save(previous);
+        throw error;
+      }
+      refreshPicker();
+    }
+
+    screen.addEventListener("submit", async event => {
+      const form = event.target;
+      const action = form.dataset.form;
+      if (!action) return;
+
+      event.preventDefault();
+      if (videoBusy) return;
+      const entry = new FormData(form);
+
+      try {
+        if (action === "upload") {
+          setVideoBusy(true);
+          const button = form.querySelector("button[type='submit']");
+          button.disabled = true;
+          showNotice("Saving video…");
+          try {
+            await uploadVideo(entry);
+          } finally {
+            setVideoBusy(false);
+            button.disabled = false;
+          }
+          if ($("notice").textContent === "Saving video…") navigate("channel");
+          return;
+        }
+
+        if (action === "comment") {
+          const text = entry.get("comment").trim();
+          const channel = activeChannel();
+          if (!text || !channel) return;
+
+          const id = currentVideoId;
+          const comments = [...(data.comments[id] || []), {
+            text, author: channel.name, authorChannelId: channel.id,
+            date: new Date().toISOString()
+          }];
+          save({ ...data, comments: { ...data.comments, [id]: comments } });
+          form.reset();
+          const article = document.createElement("article");
+          article.className = "comment";
+          const paragraph = document.createElement("p");
+          const author = document.createElement("strong");
+          author.textContent = channel.name;
+          paragraph.append(author, document.createElement("br"), text);
+          article.append(paragraph);
+          $("comments").append(article);
+          return;
+        }
+
+        const name = entry.get("channelName").trim();
+        const description = entry.get("description").trim();
+        if (!name) {
+          showNotice("Enter a channel name.");
+          return;
+        }
+
+        if (action === "createChannel") {
+          const id = crypto.randomUUID();
+          const channel = { id, name, description, created: new Date().toISOString() };
+          save({ ...data, channels: [...data.channels, channel], activeChannelId: id });
+        } else {
+          save({
+            ...data,
+            channels: data.channels.map(channel =>
+              channel.id === data.activeChannelId ? { ...channel, name, description } : channel
+            )
+          });
+        }
+
+        refreshPicker();
+        navigate("channel");
+      } catch (error) {
+        console.error(error);
+        showNotice("Could not save. Check your browser storage and try again.");
+      }
     });
 
-    if (!save()) {
-      data.uploaded =
-        data.uploaded.filter(v => v.id !== id);
+    screen.addEventListener("click", async event => {
+      const button = event.target.closest("button");
+      if (!button || videoBusy) return;
 
-      await removeVideo(id);
+      try {
+        if (button.dataset.go) {
+          navigate(button.dataset.go);
+          return;
+        }
+        if (button.dataset.switch) {
+          switchChannel(button.dataset.switch);
+          return;
+        }
+        if (button.dataset.watch) {
+          openVideo(button.dataset.watch);
+          return;
+        }
 
-      throw Error(
-        "Could not save video details"
-      );
+        const action = button.dataset.action;
+        if (!action) return;
+        const video = allVideos().find(item => item.id === currentVideoId);
+
+        if (action === "deleteChannel" || action === "deleteVideo") {
+          const channel = action === "deleteChannel" ? activeChannel() : null;
+
+          if (action === "deleteChannel" && (!channel || data.channels.length < 2)) return;
+          if (!channel && (!video || video.demo || video.channelId !== data.activeChannelId)) return;
+          if (!confirm(channel ? `Delete ${channel.name} and its videos?` : "Delete this video?")) return;
+
+          setVideoBusy(true);
+          try {
+            await deleteContent(video, channel);
+          } finally {
+            setVideoBusy(false);
+          }
+          navigate(channel ? "channels" : "channel");
+          return;
+        }
+        if (!video) return;
+
+        if (action === "share") {
+          const url = new URL(location.href);
+          url.searchParams.set("video", video.id);
+          await navigator.clipboard.writeText(url.href);
+          showNotice(video.demo ? "Link copied." : "Link copied. This upload is stored in your browser.");
+          return;
+        }
+
+        const target = action === "subscriptions" ? video.channelId : video.id;
+        const values = data[action];
+        const enabled = !values.includes(target);
+
+        save({
+          ...data,
+          [action]: enabled ? [...values, target] : values.filter(item => item !== target)
+        });
+
+        const labels = {
+          likes: ["Like", "Unlike"],
+          watchLater: ["Watch Later", "Remove from Watch Later"],
+          subscriptions: ["Subscribe", "Unsubscribe"]
+        };
+        button.textContent = labels[action][Number(enabled)];
+        button.setAttribute("aria-pressed", String(enabled));
+      } catch (error) {
+        console.error(error);
+        showNotice("Could not complete that action. Try again.");
+      }
+    });
+
+    screen.addEventListener("change", event => {
+      if (event.target.id === "category") {
+        selectedCategory = event.target.value;
+        render();
+      }
+    });
+
+    document.querySelector("nav").addEventListener("click", event => {
+      const button = event.target.closest("[data-page]");
+      if (button) navigate(button.dataset.page);
+    });
+
+    $("searchForm").addEventListener("submit", event => {
+      event.preventDefault();
+      searchText = $("search").value.trim();
+      navigate(searchText ? "search" : "home");
+    });
+
+    $("channelPicker").addEventListener("change", event => {
+      try {
+        switchChannel(event.target.value);
+      } catch (error) {
+        refreshPicker();
+        showNotice("Could not switch channels.");
+      }
+    });
+
+    $("themeButton").addEventListener("click", () => {
+      try {
+        save({ ...data, theme: data.theme === "light" ? "dark" : "light" });
+        applyTheme();
+      } catch (error) {
+        showNotice("Could not save your theme.");
+      }
+    });
+
+    $("authForm").addEventListener("submit", handleAuth);
+    $("signOutButton").addEventListener("click", signOut);
+    accountDialog.addEventListener("cancel", event => event.preventDefault());
+
+    try {
+      data = loadData();
+      applyTheme();
+      const account = readJSON(ACCOUNT_KEY);
+
+      if (account && sessionStorage.getItem(SESSION_KEY) === account.id) {
+        startApp();
+      } else {
+        accountForm();
+      }
+    } catch (error) {
+      console.error(error);
+      $("authTitle").textContent = "Blox Tube could not open";
+      $("authStatus").textContent = "Check that this browser allows site storage.";
+      $("authButton").disabled = true;
+      if (!accountDialog.open) accountDialog.showModal();
     }
-
-    $("uploadStatus").textContent =
-      "✅ Video saved successfully!";
-
-    navigate("channel");
-
-  } catch (error) {
-    $("uploadStatus").textContent =
-      "❌ Upload failed: " + error.message;
-  } finally {
-    uploadBusy = false;
-
-    if ($("uploadButton")) {
-      $("uploadButton").disabled = false;
-    }
-  }
-}
-
-async function deleteUploadedVideo(id) {
-  const video = findVideo(id);
-
-  if (!video || video.demo) return;
-
-  if (
-    video.channelId !== data.activeChannelId
-  ) {
-    alert(
-      "Switch to the video's channel first."
-    );
-    return;
-  }
-
-  if (!confirm("Delete this video?")) {
-    return;
-  }
-
-  try {
-    await removeVideo(id);
-
-    data.uploaded =
-      data.uploaded.filter(v => v.id !== id);
-
-    data.likes =
-      data.likes.filter(v => v !== id);
-
-    data.history =
-      data.history.filter(v => v !== id);
-
-    data.watchLater =
-      data.watchLater.filter(v => v !== id);
-
-    delete data.comments[id];
-    delete data.views[id];
-
-    save();
-    navigate("channel");
-
-  } catch (error) {
-    alert("Could not delete video.");
-  }
-}
-
-/* ====================================
-   SETTINGS AND CHANNEL DELETION
-==================================== */
-
-function renderSettings() {
-  const channel = activeChannel();
-
-  $("app").innerHTML = `
-    <h1>⚙️ Channel Settings</h1>
-
-    <div class="panel">
-      <h2>✏️ Edit Channel</h2>
-
-      <div class="field">
-        <label>Channel Name</label>
-
-        <input
-          id="editName"
-          maxlength="50"
-          value="${escapeHTML(channel.name)}">
-      </div>
-
-      <div class="field">
-        <label>Description</label>
-
-        <textarea
-          id="editDescription"
-          maxlength="500"
-          rows="4">${escapeHTML(channel.description)}</textarea>
-      </div>
-
-      <button
-        class="primary"
-        onclick="saveChannelSettings()">
-        💾 Save Changes
-      </button>
-
-      <hr style="
-        border:1px solid var(--border);
-        margin:25px 0;
-      ">
-
-      <h2>🎨 Appearance</h2>
-
-      <button onclick="toggleTheme()">
-        🌙 Dark / Light Mode
-      </button>
-
-      <hr style="
-        border:1px solid var(--border);
-        margin:25px 0;
-      ">
-
-      <h2>🗑️ Delete Channel</h2>
-
-      <p class="muted">
-        Deleting a channel also deletes
-        its uploaded videos.
-
-        You must keep at least one channel.
-      </p>
-
-      <button
-        class="danger"
-        onclick="deleteCurrentChannel()"
-        ${data.channels.length===1
-          ? "disabled"
-          : ""}>
-        Delete This Channel
-      </button>
-
-      <hr style="
-        border:1px solid var(--border);
-        margin:25px 0;
-      ">
-
-      <p class="muted">
-        Blox Tube Version 1.0<br>
-        Blox Studios<br>
-        No application-defined video size limit.
-      </p>
-    </div>
-  `;
-}
-
-function saveChannelSettings() {
-  const channel = activeChannel();
-
-  const name =
-    $("editName").value.trim();
-
-  const description =
-    $("editDescription").value.trim();
-
-  if (!name) {
-    alert("Channel name required.");
-    return;
-  }
-
-  channel.name = name.slice(0,50);
-  channel.description =
-    description.slice(0,500);
-
-  save();
-  updatePicker();
-  navigate("channel");
-}
-
-async function deleteCurrentChannel() {
-  if (data.channels.length <= 1) {
-    alert(
-      "You must keep at least one channel."
-    );
-    return;
-  }
-
-  const channel = activeChannel();
-
-  if (!confirm(
-    "Delete " +
-    channel.name +
-    " and all its videos?"
-  )) {
-    return;
-  }
-
-  const videos = data.uploaded.filter(
-    v => v.channelId === channel.id
-  );
-
-  try {
-    for (const video of videos) {
-      await removeVideo(video.id);
-    }
-
-    const ids = new Set(
-      videos.map(v => v.id)
-    );
-
-    data.uploaded =
-      data.uploaded.filter(
-        v => v.channelId !== channel.id
-      );
-
-    data.likes =
-      data.likes.filter(
-        v => !ids.has(v)
-      );
-
-    data.history =
-      data.history.filter(
-        v => !ids.has(v)
-      );
-
-    data.watchLater =
-      data.watchLater.filter(
-        v => !ids.has(v)
-      );
-
-    for (const id of ids) {
-      delete data.comments[id];
-      delete data.views[id];
-    }
-
-    data.subscriptions =
-      data.subscriptions.filter(
-        id => id !== channel.id
-      );
-
-    data.channels =
-      data.channels.filter(
-        c => c.id !== channel.id
-      );
-
-    data.activeChannelId =
-      data.channels[0].id;
-
-    save();
-    updatePicker();
-    navigate("channels");
-
-  } catch (error) {
-    alert(
-      "Could not delete the channel completely."
-    );
-  }
-}
-
-/* ====================================
-   DARK / LIGHT THEME
-==================================== */
-
-function applyTheme() {
-  document.body.classList.toggle(
-    "light",
-    data.theme === "light"
-  );
-
-  const button = $("themeButton");
-
-  if (button) {
-    button.textContent =
-      data.theme === "light"
-        ? "☀️"
-        : "🌙";
-  }
-}
-
-function toggleTheme() {
-  data.theme =
-    data.theme === "dark"
-      ? "light"
-      : "dark";
-
-  save();
-  applyTheme();
-}
-
-/* ====================================
-   INITIALIZATION
-==================================== */
-
-async function initialize() {
-  try {
-    await openDB();
-  } catch (error) {
-    console.warn(
-      "Video storage unavailable",
-      error
-    );
-  }
-
-  if (!data.channels.length) {
-    renderSetup();
-  } else {
-    if (!activeChannel()) {
-      data.activeChannelId =
-        data.channels[0].id;
-
-      save();
-    }
-
-    renderShell();
-    navigate("home");
-  }
-}
-
-initialize();
-
-</script>
+  </script>
 </body>
 </html>
