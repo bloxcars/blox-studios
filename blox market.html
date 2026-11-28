@@ -1,474 +1,294 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blox Market | Blox Studios</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blox Market 1.1 | Blox Studios</title>
 <style>
-:root {
-  --bg:#0d1220;
-  --panel:#192236;
-  --panel2:#26334b;
-  --blue:#529cff;
-  --green:#35d7a3;
-  --text:#f6f8ff;
-  --muted:#aab8d1;
-  --border:#394962;
-  --red:#ff6478;
+:root{
+ --bg:#0d1220;--panel:#192236;--panel2:#26334b;
+ --blue:#529cff;--green:#35d7a3;--text:#f6f8ff;
+ --muted:#aab8d1;--border:#394962;--red:#ff6478;
 }
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
+body.light{
+ --bg:#f3f6fc;--panel:#fff;--panel2:#e5edf9;
+ --blue:#1979dc;--green:#119b74;--text:#15233a;
+ --muted:#61718c;--border:#cbd7e8;--red:#d83e57;
 }
-button,input,select,textarea { font:inherit; }
-button {
-  border:0;
-  border-radius:9px;
-  padding:11px 15px;
-  font-weight:bold;
-  cursor:pointer;
-}
-button:hover { filter:brightness(1.12); }
-.primary { background:var(--blue);color:#07172e; }
-.green { background:var(--green);color:#05271e; }
-.secondary { background:var(--panel2);color:white; }
-.danger { background:#9e3047;color:white; }
-.hidden { display:none!important; }
-header {
-  display:flex;
-  align-items:center;
-  gap:15px;
-  flex-wrap:wrap;
-  padding:15px 22px;
-  background:var(--panel);
-  border-bottom:1px solid var(--border);
-}
-.logo { font-size:24px;font-weight:900; }
-.logo span { color:var(--green); }
-nav { display:flex;flex:1;gap:5px;flex-wrap:wrap; }
-nav button { background:transparent;color:white; }
-nav button:hover { background:var(--panel2); }
-main { max-width:1200px;margin:auto;padding:24px 18px; }
-h1 { font-size:29px; }
-p { line-height:1.5; }
-.muted { color:var(--muted); }
-.hero {
-  padding:32px;
-  background:linear-gradient(120deg,#174e83,#245746);
-  border-radius:18px;
-  margin-bottom:25px;
-}
-.hero h1 { margin-top:0; }
-.panel {
-  background:var(--panel);
-  padding:22px;
-  border:1px solid var(--border);
-  border-radius:15px;
-  margin:16px 0;
-}
-input,select,textarea {
-  width:100%;
-  padding:12px;
-  color:white;
-  background:#10192b;
-  border:1px solid #4b5b76;
-  border-radius:9px;
-}
-label { display:block;margin:14px 0 7px;font-weight:bold; }
-textarea { min-height:105px;resize:vertical; }
-.grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
-  gap:17px;
-}
-.card {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:14px;
-  overflow:hidden;
-}
-.card img {
-  display:block;
-  width:100%;
-  height:170px;
-  object-fit:cover;
-  background:#273650;
-}
-.card-body { padding:16px; }
-.card h3 { margin:9px 0; }
-.price { font-size:23px;font-weight:900;color:var(--green); }
-.tag {
-  display:inline-block;
-  background:#354764;
-  border-radius:20px;
-  padding:5px 10px;
-  font-size:12px;
-}
-.actions { display:flex;gap:8px;flex-wrap:wrap;margin-top:13px; }
-.actions button { flex:1; }
-.filters {
-  display:grid;
-  grid-template-columns:2fr 1fr;
-  gap:10px;
-  margin:18px 0;
-}
-.auth {
-  min-height:100vh;
-  display:grid;
-  place-items:center;
-  padding:20px;
-}
-.auth-box {
-  width:min(440px,100%);
-  background:var(--panel);
-  padding:30px;
-  border-radius:18px;
-}
-.auth-box button { width:100%;margin-top:17px; }
-.link {
-  text-align:center;
-  color:var(--blue);
-  cursor:pointer;
-  margin-top:18px;
-}
-.stats {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-  gap:12px;
-}
-.stat {
-  padding:20px;
-  border-radius:12px;
-  background:var(--panel2);
-}
-.stat strong {
-  display:block;
-  color:var(--green);
-  font-size:28px;
-  margin-top:8px;
-}
-.order {
-  background:var(--panel);
-  padding:20px;
-  border-radius:14px;
-  border:1px solid var(--border);
-  margin:15px 0;
-}
-.order h3 { margin-top:0; }
-.notice {
-  background:#223c46;
-  border-left:4px solid var(--green);
-  padding:17px;
-  border-radius:9px;
-  margin:12px 0;
-}
-.toolbar { display:flex;gap:10px;flex-wrap:wrap;margin:15px 0; }
-#toast {
-  position:fixed;
-  bottom:18px;
-  right:18px;
-  background:#245c48;
-  padding:15px 20px;
-  border-radius:10px;
-  z-index:20;
-}
-.empty { padding:30px;color:var(--muted);text-align:center; }
-.detail-image {
-  width:100%;
-  max-height:350px;
-  object-fit:contain;
-  border-radius:12px;
-  background:#26334b;
-}
-@media(max-width:650px) {
-  .filters { grid-template-columns:1fr; }
-  header { padding:12px; }
-  nav { order:3;width:100%; }
-  nav button { padding:9px;font-size:12px; }
-  .hero { padding:22px; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:9px;padding:11px 15px;font-weight:bold;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--blue);color:#06182c}
+.green{background:var(--green);color:#04251b}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.danger{background:#9e3047;color:#fff}
+.hidden{display:none!important}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:15px 22px;background:var(--panel);border-bottom:1px solid var(--border)}
+.logo{font-size:24px;font-weight:900}.logo span{color:var(--green)}
+nav{display:flex;flex:1;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:var(--text);font-size:13px}
+nav button:hover{background:var(--panel2)}
+main{max-width:1200px;margin:auto;padding:24px 18px}
+h1{font-size:29px}p{line-height:1.6}.muted{color:var(--muted)}
+.hero{padding:30px;background:linear-gradient(120deg,#174e83,#245746);border-radius:18px;margin-bottom:25px;color:#fff}
+.hero h1{margin-top:0}.hero p{color:#e1f3ff}
+.panel{background:var(--panel);padding:22px;border:1px solid var(--border);border-radius:15px;margin:16px 0}
+input,select,textarea{width:100%;padding:12px;color:var(--text);background:var(--panel2);border:1px solid var(--border);border-radius:9px}
+label{display:block;margin:14px 0 7px;font-weight:bold}
+textarea{min-height:105px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:17px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.card img{display:block;width:100%;height:170px;object-fit:cover;background:#273650}
+.card-body{padding:16px}.card h3{margin:9px 0}
+.price{font-size:23px;font-weight:900;color:var(--green)}
+.oldPrice{text-decoration:line-through;color:var(--muted);font-size:14px}
+.tag{display:inline-block;background:var(--panel2);border-radius:20px;padding:5px 10px;font-size:12px;margin:3px}
+.discount{background:#a73550;color:white}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:18px 0}
+.auth{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.auth-box{width:min(440px,100%);background:var(--panel);padding:30px;border-radius:18px;border:1px solid var(--border)}
+.auth-box button{width:100%;margin-top:17px}
+.link{text-align:center;color:var(--blue);cursor:pointer;margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{padding:20px;border-radius:12px;background:var(--panel2)}
+.stat strong{display:block;color:var(--green);font-size:28px;margin-top:8px}
+.order{background:var(--panel);padding:20px;border-radius:14px;border:1px solid var(--border);margin:15px 0}
+.order h3{margin-top:0}
+.notice{background:var(--panel);border-left:4px solid var(--green);padding:17px;border-radius:9px;margin:12px 0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+#toast{position:fixed;bottom:18px;right:18px;background:#245c48;color:white;padding:15px 20px;border-radius:10px;z-index:20}
+.empty{padding:30px;color:var(--muted);text-align:center}
+.detail-image{width:100%;max-height:350px;object-fit:contain;border-radius:12px;background:var(--panel2)}
+.cartRow{display:grid;grid-template-columns:70px 1fr auto;gap:14px;align-items:center;border-bottom:1px solid var(--border);padding:13px 0}
+.cartRow img{width:70px;height:65px;object-fit:cover;border-radius:8px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{padding:6px 11px}
+.rating{color:#ffcb4b;font-size:15px}
+.review{padding:13px;background:var(--panel2);border-radius:10px;margin:10px 0}
+@media(max-width:750px){
+ .filters{grid-template-columns:1fr}
+ header{padding:12px}nav{order:3;width:100%}
+ nav button{font-size:12px;padding:9px}
+ main{padding:14px}.hero{padding:20px}
+ .cartRow{grid-template-columns:55px 1fr}
+ .cartRow .qty{grid-column:2}
 }
 </style>
 </head>
 <body>
 
-<!-- ACCOUNT SCREEN -->
 <section id="authScreen" class="auth">
-  <div class="auth-box">
-    <h1>🛒 BLOX MARKET</h1>
-    <p class="muted">Buy and sell with Blox Studios!</p>
-
-    <form id="authForm">
-      <h2 id="authTitle">Create Account</h2>
-
-      <div id="nameFields">
-        <label for="username">Username</label>
-        <input id="username" maxlength="30"
-               placeholder="Your username" required>
-      </div>
-
-      <label for="email">Email</label>
-      <input id="email" type="email"
-             placeholder="test@example.com" required>
-
-      <label for="password">Password</label>
-      <input id="password" type="password"
-             minlength="8" required>
-
-      <button class="primary" id="authButton">
-        Create Account
-      </button>
-    </form>
-
-    <div class="link" id="authSwitch" onclick="toggleAuth()">
-      Already have an account? Sign in
-    </div>
-
-    <p class="muted" style="font-size:12px">
-      Demo only. Use fictional information and a test password
-      you do not use anywhere else.
-    </p>
-  </div>
+ <div class="auth-box">
+  <h1>🛒 BLOX MARKET</h1>
+  <p class="muted">Blox Studios Shopping Demo</p>
+  <form id="authForm">
+   <h2 id="authTitle">Create Account</h2>
+   <div id="nameFields">
+    <label for="username">Username</label>
+    <input id="username" maxlength="30" required>
+   </div>
+   <label for="email">Demo Email</label>
+   <input id="email" type="email" placeholder="test@example.com" required>
+   <label for="password">Demo Password</label>
+   <input id="password" type="password" minlength="8" required>
+   <button class="primary" id="authButton">Create Account</button>
+  </form>
+  <div class="link" id="authSwitch" onclick="toggleAuth()">Already have an account? Sign in</div>
+  <p class="muted" style="font-size:12px">
+   Local demonstration only. Use fictional information and
+   a password you do not use anywhere else.
+   This prototype stores demo passwords in browser storage.
+  </p>
+ </div>
 </section>
 
-<!-- MARKETPLACE -->
 <section id="app" class="hidden">
-
 <header>
-  <div class="logo">🛒 BLOX <span>MARKET</span></div>
-
-  <nav>
-    <button onclick="showPage('home')">🏠 Market</button>
-    <button onclick="showPage('sell')">➕ Sell</button>
-    <button onclick="showPage('my')">📦 My Listings</button>
-    <button onclick="showPage('sales')">💰 My Sales</button>
-    <button onclick="showPage('purchases')">🛍️ Purchases</button>
-    <button onclick="showPage('notifications')">
-      🔔 Notifications <span id="bellCount"></span>
-    </button>
-    <button onclick="showPage('favorites')">❤️ Favorites</button>
-    <button onclick="showPage('profile')">👤 Profile</button>
-  </nav>
-
-  <span id="headerUser"></span>
+ <div class="logo">🛒 BLOX <span>MARKET</span></div>
+ <nav>
+  <button onclick="showPage('home')">🏠 Market</button>
+  <button onclick="showPage('cart')">🛒 Cart <span id="cartCount"></span></button>
+  <button onclick="showPage('sell')">➕ Sell</button>
+  <button onclick="showPage('my')">📦 Listings</button>
+  <button onclick="showPage('sales')">💰 Sales</button>
+  <button onclick="showPage('purchases')">🛍️ Orders</button>
+  <button onclick="showPage('notifications')">🔔 <span id="bellCount"></span></button>
+  <button onclick="showPage('favorites')">❤️ Wishlist</button>
+  <button onclick="showPage('profile')">👤 Profile</button>
+ </nav>
+ <button class="secondary" onclick="toggleTheme()">🌙 / ☀️</button>
+ <span id="headerUser" class="muted"></span>
 </header>
 
 <main>
 
-<!-- DASHBOARD -->
 <section id="homePage">
-  <div class="hero">
-    <h1>Welcome to Blox Market!</h1>
-    <p>
-      Discover physical and digital items from sellers,
-      or create your own listings.
-    </p>
-    <button class="green" onclick="showPage('sell')">
-      ➕ Start Selling
-    </button>
-  </div>
+ <div class="hero">
+  <h1>Welcome to Blox Market! 🛒</h1>
+  <p>Explore products, create listings, discover discounts,
+     and test the marketplace experience!</p>
+  <button class="green" onclick="showPage('sell')">➕ Start Selling</button>
+ </div>
 
-  <h2>🔎 Explore Marketplace</h2>
-
-  <div class="filters">
-    <input id="search" placeholder="Search products..."
-           oninput="renderHome()">
-
-    <select id="typeFilter" onchange="renderHome()">
-      <option value="all">All Items</option>
-      <option value="physical">📦 Physical</option>
-      <option value="digital">💻 Digital</option>
-    </select>
-  </div>
-
-  <div id="marketGrid" class="grid"></div>
+ <h2>🔎 Explore Marketplace</h2>
+ <div class="filters">
+  <input id="search" placeholder="Search products..." oninput="renderHome()">
+  <select id="typeFilter" onchange="renderHome()">
+   <option value="all">All Item Types</option>
+   <option value="physical">📦 Physical</option>
+   <option value="digital">💻 Digital</option>
+  </select>
+  <select id="categoryFilter" onchange="renderHome()">
+   <option value="all">All Categories</option>
+   <option>Electronics</option><option>Books</option>
+   <option>Toys</option><option>Clothing</option>
+   <option>Games</option><option>Art</option>
+   <option>Templates</option><option>Other</option>
+  </select>
+ </div>
+ <div id="marketGrid" class="grid"></div>
 </section>
 
-<!-- SELL -->
+<section id="cartPage" class="hidden">
+ <h1>🛒 Shopping Cart</h1>
+ <div class="panel">
+  <div id="cartList"></div>
+  <h2 id="cartTotal">Total: 0 SAR</h2>
+  <p class="muted">Demo checkout only. No actual payment or delivery.</p>
+  <button class="green" onclick="checkoutCart()">✅ Place Demo Cart Order</button>
+ </div>
+</section>
+
 <section id="sellPage" class="hidden">
-  <h1>➕ Sell an Item</h1>
-
-  <div class="panel">
-    <form id="sellForm">
-      <label>Item Name</label>
-      <input id="itemName" maxlength="80" required>
-
-      <label>Item Type</label>
-      <select id="itemType">
-        <option value="physical">📦 Physical Item</option>
-        <option value="digital">💻 Digital Item</option>
-      </select>
-
-      <label>Category</label>
-      <select id="itemCategory">
-        <option>Electronics</option>
-        <option>Books</option>
-        <option>Toys</option>
-        <option>Clothing</option>
-        <option>Games</option>
-        <option>Art</option>
-        <option>Templates</option>
-        <option>Other</option>
-      </select>
-
-      <label>Price (SAR)</label>
-      <input id="itemPrice" type="number"
-             min="0" max="1000000"
-             step="0.01" required>
-
-      <label>Description</label>
-      <textarea id="itemDescription"
-                maxlength="1500" required></textarea>
-
-      <label>Product Picture</label>
-      <input id="itemImage" type="file"
-             accept="image/png,image/jpeg,image/webp">
-
-      <p class="muted">Maximum image size: 1 MB.</p>
-
-      <button class="green" type="submit">
-        🚀 Publish Listing
-      </button>
-    </form>
-  </div>
+ <h1>➕ Sell an Item</h1>
+ <div class="panel">
+  <form id="sellForm">
+   <label>Item Name</label>
+   <input id="itemName" maxlength="80" required>
+   <label>Item Type</label>
+   <select id="itemType">
+    <option value="physical">📦 Physical Item</option>
+    <option value="digital">💻 Digital Item</option>
+   </select>
+   <label>Category</label>
+   <select id="itemCategory">
+    <option>Electronics</option><option>Books</option>
+    <option>Toys</option><option>Clothing</option>
+    <option>Games</option><option>Art</option>
+    <option>Templates</option><option>Other</option>
+   </select>
+   <label>Price (SAR)</label>
+   <input id="itemPrice" type="number" min="0" max="1000000" step="0.01" required>
+   <label>Discount (%)</label>
+   <input id="itemDiscount" type="number" min="0" max="90" value="0" required>
+   <label>Description</label>
+   <textarea id="itemDescription" maxlength="1500" required></textarea>
+   <label>Product Picture</label>
+   <input id="itemImage" type="file" accept="image/png,image/jpeg,image/webp">
+   <p class="muted">Maximum image size: 1 MB.</p>
+   <button class="green" type="submit">🚀 Publish Listing</button>
+  </form>
+ </div>
 </section>
 
-<!-- MY LISTINGS -->
 <section id="myPage" class="hidden">
-  <h1>📦 My Listings</h1>
-  <div id="myGrid" class="grid"></div>
+ <h1>📦 My Listings</h1>
+ <div id="myGrid" class="grid"></div>
 </section>
 
-<!-- MY SALES -->
 <section id="salesPage" class="hidden">
-  <h1>💰 My Sales</h1>
-  <p class="muted">
-    Orders placed for items you listed.
-  </p>
-  <div id="salesList"></div>
+ <h1>💰 My Sales</h1>
+ <div id="salesList"></div>
 </section>
 
-<!-- MY PURCHASES -->
 <section id="purchasesPage" class="hidden">
-  <h1>🛍️ My Purchases</h1>
-  <div id="purchasesList"></div>
+ <h1>🛍️ My Orders</h1>
+ <div id="purchasesList"></div>
 </section>
 
-<!-- NOTIFICATIONS -->
 <section id="notificationsPage" class="hidden">
-  <h1>🔔 Notifications</h1>
-  <div class="toolbar">
-    <button class="secondary" onclick="markAllRead()">
-      Mark All as Read
-    </button>
-  </div>
-  <div id="notificationsList"></div>
+ <h1>🔔 Notifications</h1>
+ <button class="secondary" onclick="markAllRead()">Mark All as Read</button>
+ <div id="notificationsList"></div>
 </section>
 
-<!-- FAVORITES -->
 <section id="favoritesPage" class="hidden">
-  <h1>❤️ Favorites</h1>
-  <div id="favoritesGrid" class="grid"></div>
+ <h1>❤️ My Wishlist</h1>
+ <div id="favoritesGrid" class="grid"></div>
 </section>
 
-<!-- PROFILE -->
 <section id="profilePage" class="hidden">
-  <h1>👤 My Profile</h1>
-
-  <div class="panel">
-    <h2 id="profileName"></h2>
-    <p id="profileEmail"></p>
-  </div>
-
-  <div class="stats">
-    <div class="stat">Listings<strong id="statListings">0</strong></div>
-    <div class="stat">Sales<strong id="statSales">0</strong></div>
-    <div class="stat">Purchases<strong id="statPurchases">0</strong></div>
-  </div>
-
-  <div class="panel">
-    <button class="danger" onclick="logout()">Sign Out</button>
-  </div>
+ <h1>👤 My Profile</h1>
+ <div class="panel">
+  <h2 id="profileName"></h2>
+  <p id="profileEmail"></p>
+  <p class="muted">Local demo customer and seller profile</p>
+ </div>
+ <div class="stats">
+  <div class="stat">Listings<strong id="statListings">0</strong></div>
+  <div class="stat">Sales<strong id="statSales">0</strong></div>
+  <div class="stat">Purchases<strong id="statPurchases">0</strong></div>
+  <div class="stat">Wishlist<strong id="statFavorites">0</strong></div>
+ </div>
+ <div class="panel">
+  <button class="danger" onclick="logout()">Sign Out</button>
+ </div>
 </section>
 
-<!-- ITEM DETAILS -->
 <section id="detailPage" class="hidden">
-  <button class="secondary" onclick="showPage('home')">
-    ← Back to Market
-  </button>
-  <div class="panel" id="detailBox"></div>
+ <button class="secondary" onclick="showPage('home')">← Back</button>
+ <div class="panel" id="detailBox"></div>
+ <div class="panel">
+  <h2>⭐ Product Reviews</h2>
+  <div id="reviewList"></div>
+  <div id="reviewFormArea">
+   <label>Your Rating</label>
+   <select id="reviewStars">
+    <option value="5">⭐⭐⭐⭐⭐ 5 Stars</option>
+    <option value="4">⭐⭐⭐⭐ 4 Stars</option>
+    <option value="3">⭐⭐⭐ 3 Stars</option>
+    <option value="2">⭐⭐ 2 Stars</option>
+    <option value="1">⭐ 1 Star</option>
+   </select>
+   <label>Your Review</label>
+   <textarea id="reviewText" maxlength="500" placeholder="Write a review..."></textarea>
+   <button class="primary" onclick="submitReview()">⭐ Submit Review</button>
+  </div>
+ </div>
 </section>
 
-<!-- CHECKOUT -->
 <section id="checkoutPage" class="hidden">
-  <button class="secondary" onclick="showPage('detail')">
-    ← Back to Item
-  </button>
-
-  <h1>🛒 Checkout</h1>
-
-  <div class="panel">
-    <h2 id="checkoutItem"></h2>
-    <p id="checkoutPrice" class="price"></p>
-
-    <form id="checkoutForm">
-      <div id="shippingFields">
-        <h3>📦 Delivery Information</h3>
-
-        <p class="muted">
-          Use fictional test details in this demo.
-          Never enter your actual address or phone number.
-        </p>
-
-        <label>Recipient Name</label>
-        <input id="recipient" maxlength="80">
-
-        <label>Phone Number</label>
-        <input id="phone" type="tel" maxlength="25"
-               placeholder="Example: 0500000000">
-
-        <label>Country</label>
-        <input id="country" maxlength="60"
-               placeholder="Example: Saudi Arabia">
-
-        <label>City</label>
-        <input id="city" maxlength="80"
-               placeholder="Example: Test City">
-
-        <label>Delivery Address</label>
-        <textarea id="address" maxlength="250"
-                  placeholder="Fictional test address only"></textarea>
-
-        <label>Postal Code</label>
-        <input id="postal" maxlength="20">
-
-        <label>Delivery Instructions (Optional)</label>
-        <textarea id="instructions" maxlength="250"></textarea>
-      </div>
-
-      <div id="digitalMessage" class="hidden">
-        <p class="muted">
-          💻 Digital products do not need a shipping
-          address or phone number.
-        </p>
-      </div>
-
-      <div class="panel">
-        <strong>Demo Order</strong>
-        <p class="muted">
-          No real money will be charged.
-          No actual delivery will be arranged.
-        </p>
-      </div>
-
-      <button class="green" type="submit">
-        ✅ Place Demo Order
-      </button>
-    </form>
-  </div>
+ <button class="secondary" onclick="showPage('detail')">← Back to Item</button>
+ <h1>🛒 Demo Checkout</h1>
+ <div class="panel">
+  <h2 id="checkoutItem"></h2>
+  <p id="checkoutPrice" class="price"></p>
+  <form id="checkoutForm">
+   <div id="shippingFields">
+    <h3>📦 Demo Delivery Information</h3>
+    <p class="muted">
+     Use fictional test details. Never enter your actual
+     home address or phone number in this demo.
+    </p>
+    <label>Test Recipient Name</label><input id="recipient" maxlength="80">
+    <label>Test Phone</label><input id="phone" maxlength="25">
+    <label>Test Country</label><input id="country" maxlength="60">
+    <label>Test City</label><input id="city" maxlength="80">
+    <label>Test Address</label><textarea id="address" maxlength="250"></textarea>
+    <label>Test Postal Code</label><input id="postal" maxlength="20">
+    <label>Instructions</label><textarea id="instructions" maxlength="250"></textarea>
+   </div>
+   <div id="digitalMessage" class="hidden">
+    <p>💻 Digital products do not require shipping details.</p>
+   </div>
+   <p class="muted">No real money is charged or delivery arranged.</p>
+   <button class="green" type="submit">✅ Place Demo Order</button>
+  </form>
+ </div>
 </section>
 
 </main>
@@ -477,840 +297,985 @@ textarea { min-height:105px;resize:vertical; }
 <div id="toast" class="hidden" role="status"></div>
 
 <script>
-const $ = id => document.getElementById(id);
+"use strict";
 
-const K = {
-  users:"blox_market_users_2",
-  items:"blox_market_items_2",
-  orders:"blox_market_orders_2",
-  notifications:"blox_market_notifications_2",
-  session:"blox_market_session_2"
+/* ====================================
+           BLOX MARKET V1.1
+==================================== */
+
+const $=id=>document.getElementById(id);
+
+const K={
+ users:"blox_market_users_2",
+ items:"blox_market_items_2",
+ orders:"blox_market_orders_2",
+ notifications:"blox_market_notifications_2",
+ session:"blox_market_session_2",
+ cart:"blox_market_cart_11",
+ reviews:"blox_market_reviews_11",
+ theme:"blox_market_theme_11"
 };
 
-function load(key,fallback) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
-  } catch {
-    return fallback;
-  }
+function load(key,fallback){
+ try{return JSON.parse(localStorage.getItem(key))??fallback;}
+ catch{return fallback;}
 }
 
 let users=load(K.users,[]);
 let items=load(K.items,[]);
 let orders=load(K.orders,[]);
 let notifications=load(K.notifications,[]);
+let cart=load(K.cart,{});
+let reviews=load(K.reviews,[]);
 let session=localStorage.getItem(K.session)||"";
-
 let registering=true;
 let editingId=null;
 let selectedItemId=null;
 let toastTimer;
 
-function uid() {
-  if(window.crypto && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-  return Date.now()+"-"+Math.random().toString(36).slice(2);
+/* ====================================
+                HELPERS
+==================================== */
+
+function uid(){
+ return crypto.randomUUID
+  ?crypto.randomUUID()
+  :Date.now()+"-"+Math.random().toString(36).slice(2);
 }
 
-function save() {
-  try {
-    localStorage.setItem(K.users,JSON.stringify(users));
-    localStorage.setItem(K.items,JSON.stringify(items));
-    localStorage.setItem(K.orders,JSON.stringify(orders));
-    localStorage.setItem(K.notifications,JSON.stringify(notifications));
-    return true;
-  } catch {
-    alert("Storage is full. Try smaller images.");
-    return false;
-  }
+function save(){
+ try{
+  localStorage.setItem(K.users,JSON.stringify(users));
+  localStorage.setItem(K.items,JSON.stringify(items));
+  localStorage.setItem(K.orders,JSON.stringify(orders));
+  localStorage.setItem(K.notifications,JSON.stringify(notifications));
+  localStorage.setItem(K.cart,JSON.stringify(cart));
+  localStorage.setItem(K.reviews,JSON.stringify(reviews));
+  return true;
+ }catch{
+  alert("Browser storage is full. Try smaller product images.");
+  return false;
+ }
 }
 
-function currentUser() {
-  return users.find(u=>u.id===session);
+function currentUser(){
+ return users.find(u=>u.id===session);
 }
 
-function money(value) {
-  return Number(value).toLocaleString("en-SA",{
-    minimumFractionDigits:2,
-    maximumFractionDigits:2
-  })+" SAR";
+function userName(id){
+ return users.find(u=>u.id===id)?.name||"Unknown User";
 }
 
-function userName(id) {
-  return users.find(u=>u.id===id)?.name||"Unknown User";
+function money(n){
+ return Number(n).toLocaleString("en-SA",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ })+" SAR";
 }
 
-function el(tag,text,className) {
-  const node=document.createElement(tag);
-  if(text!==undefined) node.textContent=text;
-  if(className) node.className=className;
-  return node;
+function finalPrice(item){
+ const discount=Math.min(90,Math.max(0,Number(item.discount)||0));
+ return Math.round(Number(item.price)*(1-discount/100)*100)/100;
 }
 
-function btn(text,style,action) {
-  const button=el("button",text,style);
-  button.type="button";
-  button.onclick=action;
-  return button;
+function el(tag,text,cls){
+ const node=document.createElement(tag);
+ if(text!==undefined)node.textContent=text;
+ if(cls)node.className=cls;
+ return node;
 }
 
-function message(text) {
-  clearTimeout(toastTimer);
-  $("toast").textContent=text;
-  $("toast").classList.remove("hidden");
-
-  toastTimer=setTimeout(()=>{
-    $("toast").classList.add("hidden");
-  },3500);
+function btn(text,style,action){
+ const button=el("button",text,style);
+ button.type="button";
+ button.onclick=action;
+ return button;
 }
 
-function placeholder(type) {
-  const symbol=type==="digital"?"💻":"📦";
-  const svg=
-    '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="350">'+
-    '<rect width="600" height="350" fill="#273956"/>'+
-    '<text x="300" y="190" font-size="95" text-anchor="middle">'+
-    symbol+'</text></svg>';
-
-  return "data:image/svg+xml;charset=utf-8,"+
-    encodeURIComponent(svg);
+function message(text){
+ clearTimeout(toastTimer);
+ $("toast").textContent=text;
+ $("toast").classList.remove("hidden");
+ toastTimer=setTimeout(()=>$("toast").classList.add("hidden"),3000);
 }
 
-/* ACCOUNTS */
+function placeholder(type){
+ const symbol=type==="digital"?"💻":"📦";
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="350">'+
+ '<rect width="600" height="350" fill="#273956"/>'+
+ '<text x="300" y="190" font-size="95" text-anchor="middle">'+symbol+'</text></svg>';
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
 
-function toggleAuth() {
-  registering=!registering;
+function setImage(img,item){
+ img.src=item.image||placeholder(item.type);
+ img.alt=item.name;
+ img.onerror=()=>{
+  img.onerror=null;
+  img.src=placeholder(item.type);
+ };
+}
 
-  $("authTitle").textContent=
-    registering?"Create Account":"Sign In";
+/* ====================================
+                ACCOUNTS
+==================================== */
 
-  $("authButton").textContent=
-    registering?"Create Account":"Sign In";
-
-  $("nameFields").classList.toggle("hidden",!registering);
-  $("username").required=registering;
-
-  $("authSwitch").textContent=registering
-    ?"Already have an account? Sign in"
-    :"New here? Create an account";
+function toggleAuth(){
+ registering=!registering;
+ $("authTitle").textContent=registering?"Create Account":"Sign In";
+ $("authButton").textContent=registering?"Create Account":"Sign In";
+ $("nameFields").classList.toggle("hidden",!registering);
+ $("username").required=registering;
+ $("authSwitch").textContent=registering
+ ?"Already have an account? Sign in"
+ :"New here? Create an account";
 }
 
 $("authForm").addEventListener("submit",event=>{
-  event.preventDefault();
+ event.preventDefault();
+ const email=$("email").value.trim().toLowerCase();
+ const password=$("password").value;
+ let user;
 
-  const email=$("email").value.trim().toLowerCase();
-  const password=$("password").value;
-  let user;
+ if(registering){
+  const name=$("username").value.trim();
+  if(!name)return alert("Enter a username.");
+  if(users.some(u=>u.email===email))return alert("Email already registered.");
 
-  if(registering) {
-    const name=$("username").value.trim();
+  user={id:uid(),name,email,password,favorites:[]};
+  users.push(user);
+  if(!save()){users.pop();return;}
+ }else{
+  user=users.find(u=>u.email===email&&u.password===password);
+  if(!user)return alert("Incorrect demo email or password.");
+ }
 
-    if(!name) return alert("Enter a username.");
-
-    if(users.some(u=>u.email===email)) {
-      return alert("Email already registered.");
-    }
-
-    user={
-      id:uid(),
-      name,
-      email,
-      password,
-      favorites:[]
-    };
-
-    users.push(user);
-    save();
-  } else {
-    user=users.find(u=>
-      u.email===email && u.password===password
-    );
-
-    if(!user) {
-      return alert("Incorrect email or password.");
-    }
-  }
-
-  session=user.id;
-  localStorage.setItem(K.session,session);
-  $("authForm").reset();
-  openApp();
+ session=user.id;
+ localStorage.setItem(K.session,session);
+ $("authForm").reset();
+ openApp();
 });
 
-function openApp() {
-  const user=currentUser();
-
-  if(!user) {
-    $("app").classList.add("hidden");
-    $("authScreen").classList.remove("hidden");
-    return;
-  }
-
-  $("authScreen").classList.add("hidden");
-  $("app").classList.remove("hidden");
-
-  $("headerUser").textContent="👤 "+user.name;
-
-  showPage("home");
+function openApp(){
+ const user=currentUser();
+ if(!user){
+  $("app").classList.add("hidden");
+  $("authScreen").classList.remove("hidden");
+  return;
+ }
+ $("authScreen").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("headerUser").textContent="👤 "+user.name;
+ showPage("home");
 }
 
-function logout() {
-  session="";
-  localStorage.removeItem(K.session);
-  openApp();
+function logout(){
+ session="";
+ localStorage.removeItem(K.session);
+ openApp();
 }
 
-/* NAVIGATION */
+/* ====================================
+               NAVIGATION
+==================================== */
 
 const pages=[
-  "home","sell","my","sales","purchases",
-  "notifications","favorites","profile",
-  "detail","checkout"
+ "home","cart","sell","my","sales","purchases",
+ "notifications","favorites","profile","detail","checkout"
 ];
 
-function showPage(name) {
-  pages.forEach(page=>{
-    $(page+"Page").classList.toggle(
-      "hidden",page!==name
-    );
-  });
-
-  if(name==="home") renderHome();
-  if(name==="my") renderMy();
-  if(name==="sales") renderSales();
-  if(name==="purchases") renderPurchases();
-  if(name==="notifications") renderNotifications();
-  if(name==="favorites") renderFavorites();
-  if(name==="profile") renderProfile();
-  if(name==="detail") renderDetail();
-
-  if(name==="sell" && !editingId) {
-    $("sellForm").reset();
-  }
-
-  updateBell();
-  window.scrollTo(0,0);
+function showPage(name){
+ pages.forEach(p=>$(p+"Page").classList.toggle("hidden",p!==name));
+ if(name==="home")renderHome();
+ if(name==="cart")renderCart();
+ if(name==="my")renderMy();
+ if(name==="sales")renderSales();
+ if(name==="purchases")renderPurchases();
+ if(name==="notifications")renderNotifications();
+ if(name==="favorites")renderFavorites();
+ if(name==="profile")renderProfile();
+ if(name==="detail")renderDetail();
+ if(name==="sell"&&!editingId)$("sellForm").reset();
+ updateBell();
+ updateCartCount();
+ window.scrollTo(0,0);
 }
 
-/* PRODUCTS */
+/* ====================================
+                PRODUCTS
+==================================== */
 
-function makeCard(item) {
-  const card=el("article",undefined,"card");
+function makeCard(item){
+ const card=el("article",undefined,"card");
+ const image=document.createElement("img");
+ setImage(image,item);
 
-  const image=document.createElement("img");
-  image.src=item.image||placeholder(item.type);
-  image.alt=item.name;
-  image.onerror=()=>{
-    image.onerror=null;
-    image.src=placeholder(item.type);
-  };
+ const body=el("div",undefined,"card-body");
+ body.append(
+  el("span",item.type==="digital"?"💻 Digital":"📦 Physical","tag"),
+  el("h3",item.name)
+ );
 
-  const body=el("div",undefined,"card-body");
-
+ if(Number(item.discount)>0){
   body.append(
-    el("span",item.type==="digital"?"💻 Digital":"📦 Physical","tag"),
-    el("h3",item.name),
-    el("div",money(item.price),"price"),
-    el("p","Seller: "+userName(item.sellerId)),
-    el("p",item.category,"muted")
+   el("span","-"+item.discount+"%","tag discount"),
+   el("div",money(item.price),"oldPrice")
   );
+ }
 
-  if(item.sold) {
-    body.append(el("p","SOLD","tag"));
-  }
+ body.append(
+  el("div",money(finalPrice(item)),"price"),
+  el("p","Seller: "+userName(item.sellerId)),
+  el("p",item.category,"muted"),
+  el("p",ratingText(item.id),"rating")
+ );
 
+ if(item.sold)body.append(el("span","SOLD","tag"));
+
+ const actions=el("div",undefined,"actions");
+
+ actions.append(
+  btn("View Item","primary",()=>{
+   selectedItemId=item.id;
+   showPage("detail");
+  }),
+  btn(isFavorite(item.id)?"❤️":"🤍","secondary",()=>toggleFavorite(item.id))
+ );
+
+ if(!item.sold&&item.sellerId!==session){
+  actions.append(btn("🛒 Add","green",()=>addToCart(item.id)));
+ }
+
+ body.append(actions);
+ card.append(image,body);
+ return card;
+}
+
+function fillGrid(id,list){
+ const grid=$(id);
+ grid.replaceChildren();
+ if(!list.length){
+  grid.append(el("p","No items found.","empty"));
+  return;
+ }
+ list.forEach(item=>grid.append(makeCard(item)));
+}
+
+function renderHome(){
+ const q=$("search").value.toLowerCase();
+ const type=$("typeFilter").value;
+ const category=$("categoryFilter").value;
+
+ const result=items.filter(item=>
+  !item.sold &&
+  (type==="all"||item.type===type) &&
+  (category==="all"||item.category===category) &&
+  (
+   String(item.name).toLowerCase().includes(q) ||
+   String(item.description).toLowerCase().includes(q)
+  )
+ ).sort((a,b)=>b.created-a.created);
+
+ fillGrid("marketGrid",result);
+}
+
+function renderMy(){
+ const grid=$("myGrid");
+ grid.replaceChildren();
+
+ const mine=items.filter(i=>i.sellerId===session);
+
+ if(!mine.length){
+  grid.append(el("p","You have no listings yet.","empty"));
+  return;
+ }
+
+ mine.forEach(item=>{
+  const card=makeCard(item);
   const actions=el("div",undefined,"actions");
+  actions.style.padding="0 16px 16px";
 
+  if(!item.sold)actions.append(
+   btn("✏️ Edit","secondary",()=>editItem(item.id))
+  );
+
+  actions.append(btn("🗑️ Delete","danger",()=>deleteItem(item.id)));
+  card.append(actions);
+  grid.append(card);
+ });
+}
+
+/* ====================================
+                 FAVORITES
+==================================== */
+
+function isFavorite(id){
+ return currentUser()?.favorites?.includes(id)||false;
+}
+
+function toggleFavorite(id){
+ const user=currentUser();
+ if(!user)return;
+ if(!Array.isArray(user.favorites))user.favorites=[];
+
+ if(user.favorites.includes(id)){
+  user.favorites=user.favorites.filter(x=>x!==id);
+  message("Removed from wishlist.");
+ }else{
+  user.favorites.push(id);
+  message("Added to wishlist!");
+ }
+
+ save();
+
+ const active=pages.find(p=>!$(p+"Page").classList.contains("hidden"));
+ if(active==="detail")renderDetail();
+ else if(active)showPage(active);
+}
+
+function renderFavorites(){
+ fillGrid("favoritesGrid",items.filter(i=>isFavorite(i.id)));
+}
+
+/* ====================================
+              PRODUCT DETAIL
+==================================== */
+
+function renderDetail(){
+ const item=items.find(i=>i.id===selectedItemId);
+ const box=$("detailBox");
+ box.replaceChildren();
+
+ if(!item){
+  box.append(el("p","Product not found."));
+  return;
+ }
+
+ const image=document.createElement("img");
+ image.className="detail-image";
+ setImage(image,item);
+
+ box.append(
+  image,
+  el("h1",item.name),
+  el("div",money(finalPrice(item)),"price"),
+  el("p",item.type==="physical"?"📦 Physical":"💻 Digital"),
+  el("p","Category: "+item.category),
+  el("p",ratingText(item.id),"rating"),
+  el("h3","Description"),
+  el("p",item.description),
+  el("h3","Seller"),
+  el("p",userName(item.sellerId))
+ );
+
+ if(Number(item.discount)>0){
+  box.append(el("p","Discount: "+item.discount+"%"));
+ }
+
+ const actions=el("div",undefined,"actions");
+
+ if(item.sold){
+  actions.append(el("h2","❌ SOLD"));
+ }else if(item.sellerId===session){
+  actions.append(el("p","This is your listing.","muted"));
+ }else{
   actions.append(
-    btn("View Item","primary",()=>{
-      selectedItemId=item.id;
-      showPage("detail");
-    }),
-    btn(isFavorite(item.id)?"❤️":"🤍","secondary",()=>{
-      toggleFavorite(item.id);
-    })
+   btn("🛒 Add to Cart","primary",()=>addToCart(item.id)),
+   btn("✅ Buy Now (Demo)","green",startCheckout)
   );
+ }
 
-  body.append(actions);
-  card.append(image,body);
+ actions.append(btn(
+  isFavorite(item.id)?"❤️ Saved":"🤍 Wishlist",
+  "secondary",
+  ()=>toggleFavorite(item.id)
+ ));
 
-  return card;
+ box.append(actions,el("p","Demo only. No real payments.","muted"));
+ renderReviews();
 }
 
-function fillGrid(id,list) {
-  const grid=$(id);
-  grid.replaceChildren();
+/* ====================================
+                  RATINGS
+==================================== */
 
-  if(!list.length) {
-    grid.append(el("p","No items found.","empty"));
-    return;
-  }
-
-  list.forEach(item=>grid.append(makeCard(item)));
+function itemReviews(id){
+ return reviews.filter(r=>r.itemId===id);
 }
 
-function renderHome() {
-  const search=$("search").value.toLowerCase();
-  const type=$("typeFilter").value;
-
-  const results=items.filter(item=>
-    !item.sold &&
-    (type==="all"||item.type===type) &&
-    (
-      item.name.toLowerCase().includes(search) ||
-      item.description.toLowerCase().includes(search)
-    )
-  ).sort((a,b)=>b.created-a.created);
-
-  fillGrid("marketGrid",results);
+function ratingText(id){
+ const list=itemReviews(id);
+ if(!list.length)return "☆ No ratings yet";
+ const average=list.reduce((n,r)=>n+r.stars,0)/list.length;
+ return "⭐ "+average.toFixed(1)+" / 5 ("+list.length+" reviews)";
 }
 
-function renderMy() {
-  const grid=$("myGrid");
-  grid.replaceChildren();
+function renderReviews(){
+ const box=$("reviewList");
+ box.replaceChildren();
 
-  const mine=items.filter(item=>item.sellerId===session);
+ const list=itemReviews(selectedItemId);
 
-  if(!mine.length) {
-    grid.append(el("p","You have no listings yet.","empty"));
-    return;
-  }
+ if(!list.length)box.append(el("p","No reviews yet.","muted"));
 
-  mine.forEach(item=>{
-    const card=makeCard(item);
-    const actions=el("div",undefined,"actions");
-    actions.style.padding="0 16px 16px";
+ list.forEach(review=>{
+  const card=el("div",undefined,"review");
+  card.append(
+   el("strong",userName(review.userId)+" • "+"⭐".repeat(review.stars)),
+   el("p",review.text),
+   el("small",new Date(review.created).toLocaleDateString(),"muted")
+  );
+  box.append(card);
+ });
 
-    if(!item.sold) {
-      actions.append(
-        btn("✏️ Edit","secondary",()=>editItem(item.id))
-      );
-    }
+ const item=items.find(i=>i.id===selectedItemId);
+ $("reviewFormArea").classList.toggle(
+  "hidden",!item||item.sellerId===session
+ );
+}
 
-    actions.append(
-      btn("🗑️ Delete","danger",()=>deleteItem(item.id))
-    );
+function submitReview(){
+ const item=items.find(i=>i.id===selectedItemId);
+ if(!item||item.sellerId===session)return;
 
-    card.append(actions);
-    grid.append(card);
+ const text=$("reviewText").value.trim();
+ const stars=Number($("reviewStars").value);
+
+ if(!text)return message("Write a review.");
+
+ const existing=reviews.find(r=>
+  r.itemId===item.id&&r.userId===session
+ );
+
+ if(existing){
+  existing.stars=stars;
+  existing.text=text;
+  existing.created=Date.now();
+ }else{
+  reviews.push({
+   id:uid(),itemId:item.id,userId:session,
+   stars,text,created:Date.now()
   });
+ }
+
+ save();
+ $("reviewText").value="";
+ renderDetail();
+ message("⭐ Review saved!");
 }
 
-function isFavorite(id) {
-  return currentUser()?.favorites?.includes(id)||false;
+/* ====================================
+             IMAGE UPLOAD
+==================================== */
+
+function readImage(file){
+ return new Promise((resolve,reject)=>{
+  if(!file)return resolve(null);
+  if(!["image/png","image/jpeg","image/webp"].includes(file.type))
+   return reject(Error("Use PNG, JPG, or WebP."));
+  if(file.size>1024*1024)
+   return reject(Error("Image must be under 1 MB."));
+
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(Error("Image upload failed."));
+  reader.readAsDataURL(file);
+ });
 }
 
-function toggleFavorite(id) {
-  const user=currentUser();
-  if(!user)return;
-
-  if(!Array.isArray(user.favorites)) {
-    user.favorites=[];
-  }
-
-  if(user.favorites.includes(id)) {
-    user.favorites=user.favorites.filter(x=>x!==id);
-    message("Removed from favorites");
-  } else {
-    user.favorites.push(id);
-    message("Added to favorites");
-  }
-
-  save();
-
-  const active=pages.find(page=>
-    !$(page+"Page").classList.contains("hidden")
-  );
-
-  if(active==="detail") renderDetail();
-  else if(active) showPage(active);
-}
-
-function renderFavorites() {
-  fillGrid(
-    "favoritesGrid",
-    items.filter(item=>isFavorite(item.id))
-  );
-}
-
-function renderDetail() {
-  const item=items.find(i=>i.id===selectedItemId);
-  const box=$("detailBox");
-  box.replaceChildren();
-
-  if(!item) {
-    box.append(el("p","Item not found."));
-    return;
-  }
-
-  const image=document.createElement("img");
-  image.className="detail-image";
-  image.src=item.image||placeholder(item.type);
-  image.alt=item.name;
-
-  image.onerror=()=>{
-    image.onerror=null;
-    image.src=placeholder(item.type);
-  };
-
-  box.append(
-    image,
-    el("h1",item.name),
-    el("div",money(item.price),"price"),
-    el("p",item.type==="physical"
-      ?"📦 Physical Item":"💻 Digital Item"),
-    el("p","Category: "+item.category),
-    el("h3","Description"),
-    el("p",item.description),
-    el("h3","Seller"),
-    el("p",userName(item.sellerId))
-  );
-
-  if(item.sold) {
-    box.append(el("h2","❌ SOLD"));
-  } else if(item.sellerId===session) {
-    box.append(el("p","This is your listing.","muted"));
-  } else {
-    box.append(
-      btn("🛒 Buy Now (Demo)","green",startCheckout)
-    );
-  }
-
-  box.append(
-    el("p","Demo checkout only. No real payment.","muted")
-  );
-}
-
-function readImage(file) {
-  return new Promise((resolve,reject)=>{
-    if(!file)return resolve(null);
-
-    if(!["image/png","image/jpeg","image/webp"].includes(file.type)) {
-      return reject(Error("Use PNG, JPG, or WebP."));
-    }
-
-    if(file.size>1024*1024) {
-      return reject(Error("Image must be under 1 MB."));
-    }
-
-    const reader=new FileReader();
-
-    reader.onload=()=>resolve(reader.result);
-    reader.onerror=()=>reject(Error("Image upload failed."));
-    reader.readAsDataURL(file);
-  });
-}
+/* ====================================
+            CREATE AND EDIT
+==================================== */
 
 $("sellForm").addEventListener("submit",async event=>{
-  event.preventDefault();
+ event.preventDefault();
 
-  const name=$("itemName").value.trim();
-  const description=$("itemDescription").value.trim();
-  const price=Number($("itemPrice").value);
+ const name=$("itemName").value.trim();
+ const description=$("itemDescription").value.trim();
+ const price=Number($("itemPrice").value);
+ const discount=Number($("itemDiscount").value);
 
-  if(!name||!description||!Number.isFinite(price)||price<0) {
-    return alert("Enter valid product information.");
-  }
+ if(!name||!description||!Number.isFinite(price)||price<0||
+    !Number.isFinite(discount)||discount<0||discount>90)
+  return alert("Enter valid product information.");
 
-  const old=items.find(item=>
-    item.id===editingId &&
-    item.sellerId===session &&
-    !item.sold
-  );
+ const old=items.find(i=>
+  i.id===editingId&&i.sellerId===session&&!i.sold
+ );
 
-  let image=old?.image||"";
+ let image=old?.image||"";
 
-  try {
-    const uploaded=await readImage($("itemImage").files[0]);
-    if(uploaded)image=uploaded;
-  } catch(error) {
-    return alert(error.message);
-  }
+ try{
+  const uploaded=await readImage($("itemImage").files[0]);
+  if(uploaded)image=uploaded;
+ }catch(error){
+  return alert(error.message);
+ }
 
-  const item={
-    id:old?.id||uid(),
-    sellerId:session,
-    name,
-    type:$("itemType").value,
-    category:$("itemCategory").value,
-    price,
-    description,
-    image,
-    sold:false,
-    created:old?.created||Date.now()
-  };
+ const item={
+  id:old?.id||uid(),
+  sellerId:session,
+  name,
+  type:$("itemType").value,
+  category:$("itemCategory").value,
+  price,discount,description,image,
+  sold:false,
+  created:old?.created||Date.now()
+ };
 
-  if(old) {
-    items=items.map(i=>i.id===old.id?item:i);
-  } else {
-    items.push(item);
-  }
+ if(old)items=items.map(i=>i.id===old.id?item:i);
+ else items.push(item);
 
-  if(!save())return;
+ if(!save())return;
 
-  editingId=null;
-  $("sellForm").reset();
-
-  message(old?"Listing updated!":"Item published!");
-  showPage("my");
+ editingId=null;
+ $("sellForm").reset();
+ message(old?"Listing updated!":"Item published!");
+ showPage("my");
 });
 
-function editItem(id) {
-  const item=items.find(i=>
-    i.id===id && i.sellerId===session && !i.sold
-  );
+function editItem(id){
+ const item=items.find(i=>
+  i.id===id&&i.sellerId===session&&!i.sold
+ );
+ if(!item)return;
 
-  if(!item)return;
+ editingId=id;
+ $("itemName").value=item.name;
+ $("itemType").value=item.type;
+ $("itemCategory").value=item.category;
+ $("itemPrice").value=item.price;
+ $("itemDiscount").value=item.discount||0;
+ $("itemDescription").value=item.description;
+ $("itemImage").value="";
 
-  editingId=id;
-
-  $("itemName").value=item.name;
-  $("itemType").value=item.type;
-  $("itemCategory").value=item.category;
-  $("itemPrice").value=item.price;
-  $("itemDescription").value=item.description;
-  $("itemImage").value="";
-
-  showPage("sell");
+ showPage("sell");
 }
 
-function deleteItem(id) {
-  const item=items.find(i=>
-    i.id===id && i.sellerId===session
-  );
+function deleteItem(id){
+ const item=items.find(i=>i.id===id&&i.sellerId===session);
+ if(!item)return;
+ if(!confirm("Delete this listing?"))return;
 
-  if(!item)return;
+ items=items.filter(i=>i.id!==id);
 
-  if(!confirm("Delete this listing?"))return;
+ Object.values(cart).forEach(userCart=>{
+  if(userCart&&typeof userCart==="object")delete userCart[id];
+ });
 
-  items=items.filter(i=>i.id!==id);
-  save();
-  renderMy();
-  message("Listing deleted.");
+ save();
+ renderMy();
+ message("Listing deleted.");
 }
 
-/* CHECKOUT */
+/* ====================================
+              SHOPPING CART
+==================================== */
 
-function startCheckout() {
-  const item=items.find(i=>i.id===selectedItemId);
+function myCart(){
+ if(!cart[session]||typeof cart[session]!=="object")
+  cart[session]={};
+ return cart[session];
+}
 
-  if(!item||item.sold)return;
+function addToCart(id){
+ const item=items.find(i=>i.id===id);
+ if(!item||item.sold)return message("Item unavailable.");
+ if(item.sellerId===session)return message("You cannot buy your own item.");
 
-  if(item.sellerId===session) {
-    return alert("You cannot buy your own item.");
-  }
+ const mine=myCart();
 
-  $("checkoutItem").textContent=item.name;
-  $("checkoutPrice").textContent=money(item.price);
-  $("checkoutForm").reset();
+ // Demo listings have quantity one.
+ mine[id]=1;
 
-  const physical=item.type==="physical";
+ save();
+ updateCartCount();
+ message("🛒 Added to cart!");
+}
 
-  $("shippingFields").classList.toggle("hidden",!physical);
-  $("digitalMessage").classList.toggle("hidden",physical);
+function removeFromCart(id){
+ delete myCart()[id];
+ save();
+ renderCart();
+}
 
-  ["recipient","phone","country","city","address","postal"]
-    .forEach(id=>{
-      $(id).required=physical;
-    });
+function cartItems(){
+ return Object.keys(myCart())
+  .map(id=>items.find(i=>i.id===id))
+  .filter(i=>i&&!i.sold&&i.sellerId!==session);
+}
 
-  showPage("checkout");
+function updateCartCount(){
+ $("cartCount").textContent="("+cartItems().length+")";
+}
+
+function renderCart(){
+ const box=$("cartList");
+ box.replaceChildren();
+
+ const list=cartItems();
+
+ if(!list.length){
+  box.append(el("p","Your cart is empty.","muted"));
+ }
+
+ let total=0;
+
+ list.forEach(item=>{
+  total+=finalPrice(item);
+
+  const row=el("div",undefined,"cartRow");
+  const img=document.createElement("img");
+  setImage(img,item);
+
+  const info=el("div");
+  info.append(
+   el("h3",item.name),
+   el("p",money(finalPrice(item)))
+  );
+
+  const actions=el("div",undefined,"qty");
+  actions.append(btn("Remove","danger",()=>removeFromCart(item.id)));
+
+  row.append(img,info,actions);
+  box.append(row);
+ });
+
+ $("cartTotal").textContent="Total: "+money(total);
+}
+
+function checkoutCart(){
+ const list=cartItems();
+
+ if(!list.length)return message("Your cart is empty.");
+
+ const total=list.reduce((sum,item)=>sum+finalPrice(item),0);
+
+ if(!confirm(
+  "Place demo orders for "+list.length+" item(s)?\n"+
+  "Total: "+money(total)+"\n\n"+
+  "No real payment or shipping occurs."
+ ))return;
+
+ const newOrders=[];
+ const newNotifications=[];
+
+ list.forEach(item=>{
+  const order={
+   id:uid(),
+   itemId:item.id,
+   itemName:item.name,
+   itemType:item.type,
+   price:finalPrice(item),
+   buyerId:session,
+   sellerId:item.sellerId,
+   shipping:null,
+   status:"Order Placed",
+   created:Date.now()
+  };
+
+  newOrders.push(order);
+  item.sold=true;
+
+  newNotifications.push({
+   id:uid(),userId:item.sellerId,
+   title:"🛒 New Demo Order",
+   body:userName(session)+" ordered "+item.name,
+   orderId:order.id,read:false,created:Date.now()
+  });
+ });
+
+ orders.push(...newOrders);
+ notifications.push(...newNotifications);
+
+ const previousCart={...myCart()};
+ cart[session]={};
+
+ if(!save()){
+  orders=orders.filter(o=>!newOrders.includes(o));
+  notifications=notifications.filter(n=>!newNotifications.includes(n));
+  list.forEach(item=>item.sold=false);
+  cart[session]=previousCart;
+  return;
+ }
+
+ message("✅ Demo order placed!");
+ showPage("purchases");
+}
+
+/* ====================================
+             SINGLE CHECKOUT
+==================================== */
+
+function startCheckout(){
+ const item=items.find(i=>i.id===selectedItemId);
+ if(!item||item.sold)return;
+ if(item.sellerId===session)return alert("Cannot buy your own item.");
+
+ $("checkoutItem").textContent=item.name;
+ $("checkoutPrice").textContent=money(finalPrice(item));
+ $("checkoutForm").reset();
+
+ const physical=item.type==="physical";
+
+ $("shippingFields").classList.toggle("hidden",!physical);
+ $("digitalMessage").classList.toggle("hidden",physical);
+
+ ["recipient","phone","country","city","address","postal"]
+ .forEach(id=>$(id).required=physical);
+
+ showPage("checkout");
 }
 
 $("checkoutForm").addEventListener("submit",event=>{
-  event.preventDefault();
+ event.preventDefault();
 
-  const item=items.find(i=>i.id===selectedItemId);
+ const item=items.find(i=>i.id===selectedItemId);
+ if(!item||item.sold)return alert("Item unavailable.");
+ if(item.sellerId===session)return alert("Cannot buy your own item.");
 
-  if(!item||item.sold) {
-    return alert("This item is no longer available.");
-  }
+ const shipping=item.type==="physical"?{
+  recipient:$("recipient").value.trim(),
+  phone:$("phone").value.trim(),
+  country:$("country").value.trim(),
+  city:$("city").value.trim(),
+  address:$("address").value.trim(),
+  postal:$("postal").value.trim(),
+  instructions:$("instructions").value.trim()
+ }:null;
 
-  if(item.sellerId===session) {
-    return alert("You cannot buy your own item.");
-  }
+ if(shipping&&
+   ["recipient","phone","country","city","address","postal"]
+   .some(key=>!shipping[key]))
+  return alert("Complete the fictional test details.");
 
-  const physical=item.type==="physical";
+ if(!confirm("Place DEMO order? No real payment will be made."))return;
 
-  const shipping=physical?{
-    recipient:$("recipient").value.trim(),
-    phone:$("phone").value.trim(),
-    country:$("country").value.trim(),
-    city:$("city").value.trim(),
-    address:$("address").value.trim(),
-    postal:$("postal").value.trim(),
-    instructions:$("instructions").value.trim()
-  }:null;
+ const order={
+  id:uid(),itemId:item.id,itemName:item.name,
+  itemType:item.type,price:finalPrice(item),
+  buyerId:session,sellerId:item.sellerId,
+  shipping,status:"Order Placed",created:Date.now()
+ };
 
-  if(physical && Object.entries(shipping).some(
-    ([key,value])=>key!=="instructions"&&!value
-  )) {
-    return alert("Complete the test delivery details.");
-  }
+ orders.push(order);
+ item.sold=true;
 
-  if(!confirm(
-    "Place this DEMO order for "+money(item.price)+"?\n"+
-    "No real payment will be made."
-  ))return;
+ addNotification(
+  item.sellerId,"🎉 Demo Item Ordered",
+  userName(session)+" ordered "+item.name,order.id
+ );
+ addNotification(
+  session,"🛍️ Demo Order Confirmed",
+  "You ordered "+item.name,order.id
+ );
 
-  const order={
-    id:uid(),
-    itemId:item.id,
-    itemName:item.name,
-    itemType:item.type,
-    price:item.price,
-    buyerId:session,
-    sellerId:item.sellerId,
-    shipping,
-    status:"Order Placed",
-    created:Date.now()
-  };
+ if(!save()){
+  orders=orders.filter(o=>o.id!==order.id);
+  item.sold=false;
+  notifications=notifications.filter(n=>n.orderId!==order.id);
+  return;
+ }
 
-  orders.push(order);
-  item.sold=true;
+ delete myCart()[item.id];
+ save();
 
-  addNotification(
-    item.sellerId,
-    "🎉 Someone ordered your item!",
-    userName(session)+" placed an order for "+
-    item.name+" ("+money(item.price)+").",
-    order.id
-  );
-
-  addNotification(
-    session,
-    "🛍️ Order Confirmed (Demo)",
-    "Your demo order for "+item.name+" was placed.",
-    order.id
-  );
-
-  if(!save()) {
-    orders=orders.filter(o=>o.id!==order.id);
-    item.sold=false;
-    notifications=notifications.filter(n=>n.orderId!==order.id);
-    return;
-  }
-
-  message("🎉 Demo order placed!");
-  showPage("purchases");
+ message("🎉 Demo order placed!");
+ showPage("purchases");
 });
 
-/* NOTIFICATIONS */
+/* ====================================
+             NOTIFICATIONS
+==================================== */
 
-function addNotification(userId,title,body,orderId) {
-  notifications.push({
-    id:uid(),
-    userId,
-    title,
-    body,
-    orderId,
-    read:false,
-    created:Date.now()
-  });
+function addNotification(userId,title,body,orderId){
+ notifications.push({
+  id:uid(),userId,title,body,orderId,
+  read:false,created:Date.now()
+ });
 }
 
-function updateBell() {
-  const unread=notifications.filter(n=>
-    n.userId===session&&!n.read
-  ).length;
-
-  $("bellCount").textContent=unread?"("+unread+")":"";
+function updateBell(){
+ const unread=notifications.filter(n=>n.userId===session&&!n.read).length;
+ $("bellCount").textContent=unread?"("+unread+")":"";
 }
 
-function renderNotifications() {
-  const box=$("notificationsList");
-  box.replaceChildren();
+function renderNotifications(){
+ const box=$("notificationsList");
+ box.replaceChildren();
 
-  const mine=notifications
-    .filter(n=>n.userId===session)
-    .sort((a,b)=>b.created-a.created);
+ const mine=notifications.filter(n=>n.userId===session)
+  .sort((a,b)=>b.created-a.created);
 
-  if(!mine.length) {
-    box.append(el("p","No notifications yet.","empty"));
-    return;
-  }
+ if(!mine.length){
+  box.append(el("p","No notifications yet.","empty"));
+  return;
+ }
 
-  mine.forEach(n=>{
-    const card=el("div",undefined,"notice");
-
-    card.append(
-      el("h3",n.title),
-      el("p",n.body),
-      el("p",new Date(n.created).toLocaleString(),"muted")
-    );
-
-    if(!n.read) {
-      card.append(
-        btn("Mark as Read","secondary",()=>{
-          n.read=true;
-          save();
-          renderNotifications();
-          updateBell();
-        })
-      );
-    } else {
-      card.append(el("span","✓ Read","muted"));
-    }
-
-    box.append(card);
-  });
-}
-
-function markAllRead() {
-  notifications.forEach(n=>{
-    if(n.userId===session)n.read=true;
-  });
-
-  save();
-  renderNotifications();
-  updateBell();
-}
-
-/* ORDERS */
-
-function orderCard(order,isSeller) {
-  const card=el("article",undefined,"order");
-
+ mine.forEach(n=>{
+  const card=el("div",undefined,"notice");
   card.append(
-    el("h3","📦 "+order.itemName),
-    el("p","Order ID: "+order.id.slice(0,8)),
-    el("p","Price: "+money(order.price)),
-    el("p","Status: "+order.status),
-    el("p",new Date(order.created).toLocaleString(),"muted")
+   el("h3",n.title),
+   el("p",n.body),
+   el("p",new Date(n.created).toLocaleString(),"muted")
   );
 
-  if(isSeller) {
-    card.append(
-      el("p","Buyer: "+userName(order.buyerId))
-    );
+  if(!n.read){
+   card.append(btn("Mark Read","secondary",()=>{
+    n.read=true;
+    save();
+    renderNotifications();
+    updateBell();
+   }));
+  }else card.append(el("span","✓ Read","muted"));
 
-    if(order.shipping) {
-      const details=el("div",undefined,"panel");
+  box.append(card);
+ });
+}
 
-      details.append(
-        el("h3","🚚 Demo Delivery Details"),
-        el("p","Recipient: "+order.shipping.recipient),
-        el("p","Phone: "+order.shipping.phone),
-        el("p","Country: "+order.shipping.country),
-        el("p","City: "+order.shipping.city),
-        el("p","Address: "+order.shipping.address),
-        el("p","Postal Code: "+order.shipping.postal),
-        el("p","Instructions: "+
-          (order.shipping.instructions||"None"))
-      );
+function markAllRead(){
+ notifications.forEach(n=>{
+  if(n.userId===session)n.read=true;
+ });
+ save();
+ renderNotifications();
+ updateBell();
+}
 
-      card.append(details);
-    } else {
-      card.append(
-        el("p","💻 Digital item — no shipping required.")
-      );
-    }
+/* ====================================
+               ORDER HISTORY
+==================================== */
 
-    const statusSelect=document.createElement("select");
+function orderCard(order,isSeller){
+ const card=el("article",undefined,"order");
 
-    [
-      "Order Placed",
-      "Processing",
-      "Shipped",
-      "Delivered",
-      "Completed",
-      "Cancelled"
-    ].forEach(status=>{
-      const option=document.createElement("option");
-      option.value=status;
-      option.textContent=status;
-      statusSelect.append(option);
-    });
+ card.append(
+  el("h3","📦 "+order.itemName),
+  el("p","Order ID: "+String(order.id).slice(0,8)),
+  el("p","Price: "+money(order.price)),
+  el("p","Status: "+order.status),
+  el("p",new Date(order.created).toLocaleString(),"muted")
+ );
 
-    statusSelect.value=order.status;
+ if(isSeller){
+  card.append(el("p","Buyer: "+userName(order.buyerId)));
 
-    statusSelect.onchange=()=>{
-      order.status=statusSelect.value;
-
-      addNotification(
-        order.buyerId,
-        "📦 Order Status Updated",
-        order.itemName+" is now: "+order.status,
-        order.id
-      );
-
-      save();
-      renderSales();
-      updateBell();
-      message("Order status updated.");
-    };
-
-    card.append(
-      el("h4","Update Order Status"),
-      statusSelect
-    );
-  } else {
-    card.append(
-      el("p","Seller: "+userName(order.sellerId))
-    );
-
-    if(order.shipping) {
-      card.append(
-        el("p","Delivery city: "+order.shipping.city)
-      );
-    }
+  if(order.shipping){
+   const details=el("div",undefined,"panel");
+   details.append(
+    el("h4","Demo Delivery Details"),
+    el("p","Recipient: "+order.shipping.recipient),
+    el("p","Country: "+order.shipping.country),
+    el("p","City: "+order.shipping.city),
+    el("p","Address: "+order.shipping.address)
+   );
+   card.append(details);
   }
 
-  return card;
+  const select=document.createElement("select");
+
+  ["Order Placed","Processing","Shipped","Delivered","Completed","Cancelled"]
+  .forEach(status=>{
+   const option=el("option",status);
+   option.value=status;
+   select.append(option);
+  });
+
+  select.value=order.status;
+
+  select.onchange=()=>{
+   order.status=select.value;
+   addNotification(
+    order.buyerId,"📦 Order Status Updated",
+    order.itemName+" is now "+order.status,order.id
+   );
+   save();
+   renderSales();
+   message("Order updated.");
+  };
+
+  card.append(el("h4","Update Demo Status"),select);
+ }else{
+  card.append(el("p","Seller: "+userName(order.sellerId)));
+ }
+
+ return card;
 }
 
-function renderSales() {
-  const box=$("salesList");
-  box.replaceChildren();
+function renderSales(){
+ const box=$("salesList");
+ box.replaceChildren();
 
-  const mine=orders.filter(o=>o.sellerId===session)
-    .sort((a,b)=>b.created-a.created);
+ const mine=orders.filter(o=>o.sellerId===session)
+ .sort((a,b)=>b.created-a.created);
 
-  if(!mine.length) {
-    box.append(el("p","You have no sales yet.","empty"));
-    return;
-  }
-
-  mine.forEach(order=>box.append(orderCard(order,true)));
+ if(!mine.length)box.append(el("p","No sales yet.","empty"));
+ else mine.forEach(o=>box.append(orderCard(o,true)));
 }
 
-function renderPurchases() {
-  const box=$("purchasesList");
-  box.replaceChildren();
+function renderPurchases(){
+ const box=$("purchasesList");
+ box.replaceChildren();
 
-  const mine=orders.filter(o=>o.buyerId===session)
-    .sort((a,b)=>b.created-a.created);
+ const mine=orders.filter(o=>o.buyerId===session)
+ .sort((a,b)=>b.created-a.created);
 
-  if(!mine.length) {
-    box.append(el("p","You have no purchases yet.","empty"));
-    return;
-  }
-
-  mine.forEach(order=>box.append(orderCard(order,false)));
+ if(!mine.length)box.append(el("p","No purchases yet.","empty"));
+ else mine.forEach(o=>box.append(orderCard(o,false)));
 }
 
-/* PROFILE */
+/* ====================================
+                 PROFILE
+==================================== */
 
-function renderProfile() {
-  const user=currentUser();
-  if(!user)return;
+function renderProfile(){
+ const user=currentUser();
+ if(!user)return;
 
-  $("profileName").textContent="👤 "+user.name;
-  $("profileEmail").textContent=user.email;
+ $("profileName").textContent="👤 "+user.name;
+ $("profileEmail").textContent=user.email;
 
-  $("statListings").textContent=
-    items.filter(i=>i.sellerId===session).length;
+ $("statListings").textContent=
+  items.filter(i=>i.sellerId===session).length;
 
-  $("statSales").textContent=
-    orders.filter(o=>o.sellerId===session).length;
+ $("statSales").textContent=
+  orders.filter(o=>o.sellerId===session).length;
 
-  $("statPurchases").textContent=
-    orders.filter(o=>o.buyerId===session).length;
+ $("statPurchases").textContent=
+  orders.filter(o=>o.buyerId===session).length;
+
+ $("statFavorites").textContent=
+  user.favorites?.length||0;
 }
 
-/* START */
+/* ====================================
+                  THEME
+==================================== */
+
+function toggleTheme(){
+ document.body.classList.toggle("light");
+
+ localStorage.setItem(
+  K.theme,
+  document.body.classList.contains("light")?"light":"dark"
+ );
+}
+
+/* ====================================
+                 STARTUP
+==================================== */
+
+if(localStorage.getItem(K.theme)==="light"){
+ document.body.classList.add("light");
+}
+
 openApp();
+
+/* ====================================
+         BLOX MARKET VERSION 1.1
+              BLOX STUDIOS
+==================================== */
+
 </script>
 </body>
 </html>
