@@ -129,7 +129,6 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 const SAVE="blox_cars_v19_game";
 const MAX_LEVEL=150;
-const QUEST_XP_MULTIPLIER=5;
 const NPC_DISTANCE=22;
 const NPC_DETECTION=9;
 const NPC_ATTACK=3.3;
@@ -148,9 +147,9 @@ mobs:[
 ],
 boss:{name:"Gorilla King",level:25,hp:550,damage:22,xp:550,cash:800,color:0x493b55},
 quests:[
-{name:"Monkey",level:1,count:5,cash:450,xp:350},
-{name:"Gorilla",level:15,count:5,cash:750,xp:500},
-{name:"Gorilla King",level:25,count:1,cash:1000,xp:800}
+{name:"Monkey",level:1,count:5,cash:450,xp:1000},
+{name:"Gorilla",level:15,count:5,cash:750,xp:2000},
+{name:"Gorilla King",level:25,count:1,cash:1000,xp:3000}
 ]
 },
 {
@@ -161,9 +160,9 @@ mobs:[
 ],
 boss:{name:"Bacon King",level:80,hp:2800,damage:75,xp:3000,cash:5000,color:0x713b31},
 quests:[
-{name:"Noob",level:50,count:5,cash:2500,xp:1800},
-{name:"Bacon",level:65,count:5,cash:4000,xp:3000},
-{name:"Bacon King",level:80,count:1,cash:7000,xp:5500}
+{name:"Noob",level:50,count:5,cash:2500,xp:5000},
+{name:"Bacon",level:65,count:5,cash:4000,xp:7500},
+{name:"Bacon King",level:80,count:1,cash:7000,xp:10000}
 ]
 },
 {
@@ -173,8 +172,8 @@ mobs:[
 ],
 boss:{name:"Yeti",level:125,hp:5000,damage:110,xp:7000,cash:9500,color:0xbdd5f1},
 quests:[
-{name:"Snow Man",level:100,count:6,cash:7500,xp:6000},
-{name:"Yeti",level:125,count:1,cash:14000,xp:10000}
+{name:"Snow Man",level:100,count:6,cash:7500,xp:20000},
+{name:"Yeti",level:125,count:1,cash:14000,xp:35000}
 ]
 }
 ];
