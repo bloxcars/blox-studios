@@ -2,2198 +2,1736 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blox Cars — Version 1.3</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blox Cars — Version 1.4</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#081425;color:white;font-family:Arial,sans-serif;overflow:hidden}
-button,select{background:#1c3554;color:white;border:1px solid #456b92;border-radius:8px;padding:9px;cursor:pointer;font:inherit}
-button:hover{background:#30547c}
-button:disabled{opacity:.5}
-header{height:56px;background:#10213a;display:flex;align-items:center;gap:8px;padding:8px;flex-wrap:wrap}
-header strong{font-size:22px;color:#ffda66}
-#stats{margin-left:auto;font-weight:bold;color:#bfe7ff}
-main{display:flex;height:calc(100dvh - 112px)}
+html,body{margin:0;height:100%;background:#07111f;color:#f5f8ff;font:14px Arial,Helvetica,sans-serif;overflow:hidden}
+button,select{font:inherit;color:inherit;background:#203854;border:1px solid #426181;border-radius:8px;padding:7px 10px;cursor:pointer}
+button:hover{background:#305378}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #ffdb70;outline-offset:2px}
+#app{height:100dvh;display:flex;flex-direction:column}
+header,footer{display:flex;align-items:center;gap:6px;padding:7px 10px;background:#101e31;flex:none}
+header{border-bottom:1px solid #38506c;flex-wrap:wrap}
+.logo{color:#ffda72;font-size:19px;font-weight:900;margin-right:5px}
+#topStats{margin-left:auto;color:#c9dfef;font-weight:bold}
+main{position:relative;display:flex;flex:1;min-height:0}
 #world{position:relative;flex:1;min-width:0;overflow:hidden}
-canvas{width:100%;height:100%;display:block;touch-action:none}
-aside{width:240px;background:#10213a;padding:12px;overflow-y:auto}
-aside h3{font-size:13px;color:#ffdc78;margin:12px 0 5px}
-aside select,aside button{width:100%}
-.bar{height:9px;border-radius:10px;background:#34445c;overflow:hidden;margin-bottom:10px}
-.bar i{display:block;height:100%;width:100%}
-#hpBar{background:#ff5577}
-#enBar{background:#42ceff}
-#xpBar{background:#ffdc64}
-#abilities{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-#abilities button{font-size:11px;text-align:left;min-height:55px;padding:5px}
-#abilities b{display:block;color:#86ddff}
-#abilities small{display:block;color:#b9cee1}
-#questInfo{font-size:12px;color:#c8d9ea;line-height:1.5}
-.travel{display:flex;gap:3px}
-.travel button{font-size:11px;padding:6px 2px}
-footer{height:56px;display:flex;justify-content:center;gap:5px;padding:7px;background:#10213a}
-footer button{min-width:43px;touch-action:none}
-#overlay,#modal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#06101feb;z-index:10;padding:12px}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+aside{width:247px;overflow-y:auto;padding:12px;background:#101d30;border-left:1px solid #38506c}
+aside section{margin-bottom:15px}
+aside h3{font-size:12px;margin:0 0 5px;color:#ffda72}
+aside p{font-size:12px;color:#c3d5e6;line-height:1.45;margin:5px 0}
+aside select,aside>button,#questButton{width:100%}
+.bar{height:8px;background:#303f54;border-radius:8px;overflow:hidden;margin-bottom:9px}
+.bar i{display:block;height:100%;transition:width .12s}
+#hpBar{background:#ff617a}#energyBar{background:#4cc8ff}#xpBar{background:#ffd360}
+#abilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.move{position:relative;isolation:isolate;overflow:hidden;text-align:left;min-height:55px;padding:5px 7px;background:#152840;border-color:#395574}
+.move b{color:var(--accent,#76cdff);font-size:10px}
+.move span,.move small{display:block}
+.move span{font-size:11px;font-weight:bold;margin:3px 0}
+.move small{font-size:10px;color:#bed0e0}
+.move::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:var(--cooldown,0%);background:#41536d}
+.move:disabled{opacity:.72}
+.travel,footer{display:flex;gap:4px}
+.travel button{flex:1;padding:6px 2px;font-size:12px}
+footer{justify-content:center;border-top:1px solid #38506c}
+footer button{min-width:42px;touch-action:none}
+#overlay,#modal{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:#071222ec;z-index:3}
 #overlay{text-align:center}
-#overlay h1{font-size:clamp(32px,6vw,70px);color:#ffcf55;margin:0}
-#overlay h2{color:#76d8ff}
-#overlay p{line-height:1.7;color:#c5d9ed}
-.gold{background:#e8b03f;color:#191400;font-weight:bold}
-.gold:hover{background:#ffd36d}
+#overlay h1{font-size:clamp(30px,6vw,66px);color:#ffd36b;margin:0}
+#overlay p{color:#c3d5e6;line-height:1.6}
+#modal{z-index:5;background:#050d1cdb}
 [hidden]{display:none!important}
-.panel{width:min(850px,96%);max-height:90%;overflow:auto;background:#172b46;border:1px solid #547395;border-radius:14px}
-.panelHeader{display:flex;align-items:center;justify-content:space-between;padding:12px;background:#203954;position:sticky;top:0}
-.panelHeader h2{margin:0;color:#ffdc6e}
+.box{width:min(820px,98%);max-height:92%;overflow:auto;background:#14253b;border:1px solid #4d6886;border-radius:15px}
+.boxHeader{position:sticky;top:0;background:#14253b;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #38506c;z-index:1}
+.box h2{margin:0;color:#ffda72;font-size:21px}
 #content{padding:15px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}
-.card{background:#213a56;border:1px solid #486684;border-radius:9px;padding:12px}
-.card h3{margin:0 0 8px;color:#ffe193}
-.card p{color:#ccdaed;font-size:12px;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.card{padding:13px;background:#1b304a;border:1px solid #385471;border-radius:10px}
+.card h3{margin:0 0 8px}.card p{font-size:13px;line-height:1.5;color:#c3d5e6}
 .card button{width:100%}
-#toast{position:absolute;top:15px;left:50%;transform:translateX(-50%);background:#153d63;border:1px solid #77c5ff;padding:12px;border-radius:8px;z-index:8;text-align:center}
-@media(max-width:700px){
-aside{width:155px;padding:6px}
-header strong{font-size:15px}
-header button{font-size:11px;padding:5px}
-#stats{display:none}
-#abilities{grid-template-columns:1fr}
-footer button{min-width:0;flex:1;padding:5px}
+.gold{background:#e8ac38;color:#191407;font-weight:bold}
+.gold:hover{background:#ffce66}
+#toast{position:absolute;z-index:4;left:50%;top:14px;transform:translateX(-50%);padding:9px 14px;border:1px solid #81bcea;border-radius:9px;background:#123452;color:white;text-align:center;pointer-events:none;max-width:85%}
+@media(max-width:800px){
+ aside{width:177px;padding:7px}.logo{font-size:14px}
+ header button{font-size:11px;padding:5px}#topStats{font-size:11px}
 }
+@media(max-width:560px){
+ aside{width:130px}#topStats{display:none}header,footer{padding:4px}
+ footer button{min-width:0;flex:1;padding:6px 2px}
+ #abilities{grid-template-columns:1fr}.travel{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
+<div id="app">
+  <header>
+    <strong class="logo">🚗 BLOX CARS</strong>
+    <button data-menu="home">Home</button>
+    <button data-menu="shop">Shop</button>
+    <button data-menu="rebirth">Rebirths</button>
+    <button data-menu="story">Bulletins</button>
+    <button data-menu="stats">Stats</button>
+    <span id="topStats"></span>
+  </header>
+  <main>
+    <div id="world">
+      <canvas id="screen" aria-label="Blox Cars game world"></canvas>
+      <div id="toast" role="status" hidden></div>
+      <div id="overlay">
+        <div>
+          <h1>🚗 BLOX CARS</h1>
+          <h2>Version 1.4</h2>
+          <p>Three islands • Five rebirths • Cars, swords and guns</p>
+          <p>WASD or arrows to move • J or click for M1<br>
+             Z X C F V for abilities • E near the Quest Master to choose a quest</p>
+          <button class="gold" id="start">▶ START ADVENTURE</button>
+        </div>
+      </div>
+    </div>
 
-<header>
-<strong>🚗 BLOX CARS</strong>
-<button data-menu="home">Home</button>
-<button data-menu="shop">Shop</button>
-<button data-menu="rebirth">Rebirths</button>
-<button data-menu="story">Bulletins</button>
-<button data-menu="stats">Stats</button>
-<span id="stats"></span>
-</header>
+    <aside>
+      <section>
+        <h3>❤️ HEALTH <span id="hpText"></span></h3>
+        <div class="bar"><i id="hpBar"></i></div>
+        <h3>⚡ ENERGY <span id="energyText"></span></h3>
+        <div class="bar"><i id="energyBar"></i></div>
+        <h3>⭐ XP <span id="xpText"></span></h3>
+        <div class="bar"><i id="xpBar"></i></div>
+      </section>
+      <section>
+        <h3><label for="equipment">⚔️ EQUIPMENT</label></h3>
+        <select id="equipment"></select>
+      </section>
+      <section><h3>💥 ABILITIES</h3><div id="abilities"></div></section>
+      <section>
+        <h3>📜 QUEST</h3>
+        <p id="questInfo"></p>
+        <button id="questButton">E — Choose quest</button>
+      </section>
+      <section>
+        <h3>🌍 TRAVEL</h3>
+        <div class="travel">
+          <button data-travel="Jungle">Jungle</button>
+          <button data-travel="Benge">Benge</button>
+          <button data-travel="Ice">Ice</button>
+        </div>
+      </section>
+      <button id="save">💾 Save Game</button>
+    </aside>
 
-<main>
-<div id="world">
-<canvas id="screen"></canvas>
-<div id="toast" hidden></div>
+    <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+      <div class="box">
+        <div class="boxHeader">
+          <h2 id="modalTitle"></h2><button id="close">✕ Close</button>
+        </div>
+        <div id="content"></div>
+      </div>
+    </div>
+  </main>
 
-<div id="overlay">
-<div>
-<h1>🚗 BLOX CARS</h1>
-<h2>VERSION 1.3 — SWORDS UPDATE</h2>
-<p>Jungle • Benge • Ice<br>
-Cars • Swords • Guns • Karate<br>
-WASD to move • J to attack • Z X C F V for abilities<br>
-E near Quest Master to choose quests</p>
-<button class="gold" id="start">▶ START ADVENTURE</button>
+  <footer>
+    <button data-move="w">▲</button><button data-move="a">◀</button>
+    <button data-move="s">▼</button><button data-move="d">▶</button>
+    <button data-attack="m1">M1</button><button data-attack="z">Z</button>
+    <button data-attack="x">X</button><button data-attack="c">C</button>
+    <button data-attack="f">F</button><button data-attack="v">V</button>
+  </footer>
 </div>
-</div>
-</div>
-
-<aside>
-<h3>❤️ HEALTH <span id="hpText"></span></h3>
-<div class="bar"><i id="hpBar"></i></div>
-<h3>⚡ ENERGY <span id="enText"></span></h3>
-<div class="bar"><i id="enBar"></i></div>
-<h3>⭐ EXPERIENCE <span id="xpText"></span></h3>
-<div class="bar"><i id="xpBar"></i></div>
-
-<h3>⚔️ EQUIPMENT</h3>
-<select id="equipment"></select>
-
-<h3>💥 ABILITIES</h3>
-<div id="abilities"></div>
-
-<h3>📜 QUEST</h3>
-<p id="questInfo"></p>
-<button id="questButton">E — Choose Quest</button>
-
-<h3>🌎 TRAVEL</h3>
-<div class="travel">
-<button data-travel="Jungle">Jungle</button>
-<button data-travel="Benge">Benge</button>
-<button data-travel="Ice">Ice</button>
-</div>
-
-<br>
-<button id="save">💾 Save Game</button>
-</aside>
-
-<div id="modal" hidden>
-<div class="panel">
-<div class="panelHeader">
-<h2 id="modalTitle"></h2>
-<button id="close">✕ Close</button>
-</div>
-<div id="content"></div>
-</div>
-</div>
-</main>
-
-<footer>
-<button data-move="w">▲</button>
-<button data-move="a">◀</button>
-<button data-move="s">▼</button>
-<button data-move="d">▶</button>
-<button data-attack="m1">M1</button>
-<button data-attack="z">Z</button>
-<button data-attack="x">X</button>
-<button data-attack="c">C</button>
-<button data-attack="f">F</button>
-<button data-attack="v">V</button>
-</footer>
 
 <script>
 "use strict";
 
-const $=id=>document.getElementById(id);
-const canvas=$("screen"),ctx=canvas.getContext("2d");
-const TAU=Math.PI*2;
-const SIZE=20000;
-const SAVE_KEY="blox_cars_update1_north_south";
-const rand=(a,b)=>a+Math.random()*(b-a);
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const keys=["m1","z","x","c","f","v"];
-const costs=[0,10,18,24,35,60];
-const cooldowns=[300,1500,3000,4300,7000,13000];
-const scales=[1,1.5,2,2.5,3.3,5.5];
-const rebirthPrices=[5000,15000,35000,75000,150000];
+const $ = id => document.getElementById(id);
+const canvas = $("screen");
+const ctx = canvas.getContext("2d");
+const TAU = Math.PI * 2;
+const SIZE = 20000;
+const SAVE_KEY = "blox_cars_update1_north_south";
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const rand = (a,b) => a + Math.random() * (b-a);
+const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
+const dist = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
 
-const islands=[
-{
-name:"Jungle",start:0,level:1,
-ground:"#45945b",sky:"#8dcdea",road:"#817455",
-enemies:[
-{name:"Monkey",hp:65,damage:6,xp:25,cash:45,color:"#a46b43"},
-{name:"Gorilla",hp:135,damage:11,xp:60,cash:95,color:"#67566b"}
-],
-boss:{name:"Gorilla King",hp:550,damage:22,xp:550,cash:800,color:"#483d55"},
-quests:[
-{target:"Monkey",level:1,count:5,cash:450,xp:350,area:"North Jungle"},
-{target:"Gorilla",level:15,count:5,cash:750,xp:500,area:"South Jungle"},
-{target:"Gorilla King",level:25,count:1,cash:0,xp:0,area:"Far South Jungle"}
-]
-},
-{
-name:"Benge",start:21800,level:8,
-ground:"#c3a45d",sky:"#efc38e",road:"#8d7556",
-enemies:[
-{name:"Noob",hp:170,damage:15,xp:85,cash:125,color:"#e7d344"},
-{name:"Bacon",hp:245,damage:20,xp:135,cash:210,color:"#a26043"}
-],
-boss:{name:"Bacon King",hp:1000,damage:33,xp:1200,cash:2200,color:"#713b31"},
-quests:[{target:"Bacon",level:8,count:5,cash:1600,xp:1000,area:"Benge"}]
-},
-{
-name:"Ice",start:43600,level:18,
-ground:"#cde9f5",sky:"#a8d7f3",road:"#9ab6c7",
-enemies:[{name:"Snow Man",hp:350,damage:27,xp:220,cash:330,color:"#f0fbff"}],
-boss:{name:"Yeti",hp:1700,damage:45,xp:3000,cash:5000,color:"#bdd5f1"},
-quests:[{target:"Snow Man",level:18,count:6,cash:3200,xp:2200,area:"Ice Island"}]
-}
+const islands = [
+  {
+    name:"Jungle", start:0, level:1, ground:"#45945b", sky:"#8dcdea", road:"#817455",
+    enemies:[
+      {name:"Monkey",hp:65,damage:6,xp:25,cash:45,color:"#a46b43"},
+      {name:"Gorilla",hp:135,damage:11,xp:60,cash:95,color:"#67566b"}
+    ],
+    boss:{name:"Gorilla King",hp:550,damage:22,xp:550,cash:800,color:"#483d55"},
+    quests:[
+      {target:"Monkey",level:1,count:5,cash:450,xp:350,area:"North Jungle"},
+      {target:"Gorilla",level:15,count:5,cash:750,xp:500,area:"South Jungle"},
+      {target:"Gorilla King",level:25,count:1,cash:0,xp:0,area:"Far south Jungle"}
+    ]
+  },
+  {
+    name:"Benge", start:21800, level:8, ground:"#c3a45d", sky:"#efc38e", road:"#8d7556",
+    enemies:[
+      {name:"Noob",hp:170,damage:15,xp:85,cash:125,color:"#e7d344"},
+      {name:"Bacon",hp:245,damage:20,xp:135,cash:210,color:"#a26043"}
+    ],
+    boss:{name:"Bacon King",hp:1000,damage:33,xp:1200,cash:2200,color:"#713b31"},
+    quests:[{target:"Bacon",level:8,count:5,cash:1600,xp:1000,area:"Benge"}]
+  },
+  {
+    name:"Ice", start:43600, level:18, ground:"#cde9f5", sky:"#a8d7f3", road:"#9ab6c7",
+    enemies:[{name:"Snow Man",hp:350,damage:27,xp:220,cash:330,color:"#f0fbff"}],
+    boss:{name:"Yeti",hp:1700,damage:45,xp:3000,cash:5000,color:"#bdd5f1"},
+    quests:[{target:"Snow Man",level:18,count:6,cash:3200,xp:2200,area:"Ice Island"}]
+  }
 ];
 
-const items=[
-{
-name:"Flyer",type:"car",price:450,damage:30,range:170,speed:12,color:"#38baff",
-moves:["Wing Ram","Sky Boost","Air Spin","Cloud Rush","Skyfall","Flying Fury"],
-kinds:["hit","dash","spin","dash","storm","ultimate"]
-},
-{
-name:"Rus",type:"car",price:1600,damage:48,range:190,speed:17,color:"#ffcd35",
-moves:["Iron Ram","Turbo Burst","Road Crusher","Heavy Charge","Engine Storm","Rus Rampage"],
-kinds:["hit","dash","wave","dash","storm","ultimate"]
-},
-{
-name:"Slap",type:"car",price:4200,damage:75,range:230,speed:23,color:"#ff7153",
-moves:["Slap Hit","Slap Dash","Mega Spin","Ground Slap","Slap Cyclone","Ultimate Slap"],
-kinds:["hit","dash","spin","wave","storm","ultimate"]
-},
-{
-name:"Knife",type:"sword",price:200,damage:18,range:120,color:"#dce9ff",
-moves:["Quick Cut","Double Slice","Knife Throw","Shadow Step","Blade Dance","Final Cut"],
-kinds:["hit","slash","shot","dash","storm","ultimate"]
-},
-{
-name:"Katana",type:"sword",price:950,damage:35,range:165,color:"#75d5ff",
-moves:["Katana Slash","Wind Slash","Dragon Dash","Cross Cut","Sword Storm","Dragon Blade"],
-kinds:["hit","wave","dash","slash","storm","ultimate"]
-},
-{
-name:"Scythe",type:"sword",price:2900,damage:60,range:210,color:"#c98bff",
-moves:["Reaper Cut","Dark Wave","Shadow Spin","Phantom Dash","Reaper Storm","Final Reaper"],
-kinds:["hit","wave","spin","dash","storm","ultimate"]
-},
-{
-name:"Revolver",type:"gun",price:1050,damage:32,range:600,color:"#ffd171",
-moves:["Revolver Shot","Quick Draw","Double Shot","Dodge Shot","Rapid Revolver","Golden Bullet"],
-kinds:["shot","rapid","shot","dash","storm","ultimate"]
-},
-{
-name:"Rifle",type:"gun",price:3800,damage:80,range:900,color:"#ff976b",
-moves:["Rifle Shot","Burst Fire","Precision Shot","Combat Roll","Bullet Barrage","Rifle Fury"],
-kinds:["shot","rapid","shot","dash","storm","ultimate"]
-},
-{
-name:"Karate",type:"style",price:0,damage:16,range:115,color:"#fff1c1",
-moves:["Punch Combo"],kinds:["hit"]
-}
+const items = [
+  {name:"Flyer",type:"car",price:450,damage:30,range:170,speed:12,color:"#38baff",
+   moves:["Wing Ram","Sky Boost","Air Spin","Cloud Rush","Skyfall","Flying Fury"],
+   kinds:["hit","dash","spin","dash","storm","ultimate"]},
+  {name:"Rus",type:"car",price:1600,damage:48,range:190,speed:17,color:"#ffcd35",
+   moves:["Iron Ram","Turbo Burst","Road Crusher","Heavy Charge","Engine Storm","Rus Rampage"],
+   kinds:["hit","dash","wave","dash","storm","ultimate"]},
+  {name:"Slap",type:"car",price:4200,damage:75,range:230,speed:23,color:"#ff7153",
+   moves:["Slap Hit","Slap Dash","Mega Spin","Ground Slap","Slap Cyclone","Ultimate Slap"],
+   kinds:["hit","dash","spin","wave","storm","ultimate"]},
+  {name:"Knife",type:"sword",price:200,damage:18,range:120,color:"#dce9ff",
+   moves:["Quick Cut","Double Slice","Knife Throw","Shadow Step","Blade Dance","Final Cut"],
+   kinds:["hit","slash","shot","dash","storm","ultimate"]},
+  {name:"Katana",type:"sword",price:950,damage:35,range:165,color:"#75d5ff",
+   moves:["Katana Slash","Wind Slash","Dragon Dash","Cross Cut","Sword Storm","Dragon Blade"],
+   kinds:["hit","wave","dash","slash","storm","ultimate"]},
+  {name:"Scythe",type:"sword",price:2900,damage:60,range:210,color:"#c98bff",
+   moves:["Reaper Cut","Dark Wave","Shadow Spin","Phantom Dash","Reaper Storm","Final Reaper"],
+   kinds:["hit","wave","spin","dash","storm","ultimate"]},
+  {name:"Revolver",type:"gun",price:1050,damage:32,range:600,color:"#ffd171",
+   moves:["Revolver Shot","Quick Draw","Double Shot","Dodge Shot","Rapid Revolver","Golden Bullet"],
+   kinds:["shot","rapid","shot","dash","storm","ultimate"]},
+  {name:"Sniper",type:"gun",price:3800,damage:80,range:900,color:"#69d8ff",
+   moves:["Sniper Shot","Burst Fire","Precision Shot","Combat Roll","Bullet Barrage","Sniper Fury"],
+   kinds:["shot","rapid","shot","dash","storm","ultimate"]},
+  {name:"Karate",type:"style",price:0,damage:16,range:115,color:"#fff1c1",
+   moves:["Punch Combo"],kinds:["hit"]}
 ];
 
-const byName=new Map(items.map(i=>[i.name,i]));
+const byName = new Map(items.map(item => [item.name,item]));
+const keys = ["m1","z","x","c","f","v"];
+const costs = [0,10,18,24,35,60];
+const cooldownMs = [300,1500,3000,4300,7000,13000];
+const damageScale = [1,1.5,2,2.5,3.3,5.5];
+const rebirthPrices = [5000,15000,35000,75000,150000];
 
 function freshPlayer(){
-return{
-level:1,xp:0,cash:0,rebirths:0,
-hp:120,energy:100,x:10000,y:10000,
-equipped:"Karate",owned:["Karate"],
-kills:0,bossKills:0,questsDone:0,quest:null
-};
+  return {
+    level:1,xp:0,cash:0,rebirths:0,hp:120,energy:100,x:10000,y:10000,
+    equipped:"Karate",owned:["Karate"],kills:0,bossKills:0,questsDone:0,quest:null
+  };
 }
-
+function questDef(q){
+  return q && islands.find(i=>i.name===q.island)?.quests.find(d=>d.target===q.target);
+}
 let player=freshPlayer();
+try {
+  const saved=JSON.parse(localStorage.getItem(SAVE_KEY));
+  if(saved && typeof saved==="object") player={...player,...saved};
+} catch {}
 
-try{
-const saved=JSON.parse(localStorage.getItem(SAVE_KEY));
-if(saved&&typeof saved==="object")player={...player,...saved};
-}catch(e){}
-
-if(!Array.isArray(player.owned))player.owned=["Karate"];
-player.owned=player.owned.filter(n=>byName.has(n));
-if(!player.owned.includes("Karate"))player.owned.push("Karate");
-if(!player.owned.includes(player.equipped))player.equipped="Karate";
+player.owned=Array.isArray(player.owned)?player.owned.filter(n=>byName.has(n)): [];
+if(player.equipped==="Rifle") player.equipped="Sniper";
+if(Array.isArray(player.owned) && !player.owned.includes("Sniper")){
+  try {
+    if(JSON.parse(localStorage.getItem(SAVE_KEY))?.owned?.includes("Rifle"))
+      player.owned.push("Sniper");
+  } catch {}
+}
+if(!player.owned.includes("Karate")) player.owned.push("Karate");
+if(!player.owned.includes(player.equipped)) player.equipped="Karate";
 player.level=Math.max(1,Math.floor(Number(player.level)||1));
-player.rebirths=clamp(Number(player.rebirths)||0,0,5);
+player.rebirths=clamp(Math.floor(Number(player.rebirths)||0),0,5);
 player.cash=Math.max(0,Number(player.cash)||0);
+if(player.quest){
+  const def=questDef(player.quest);
+  if(!def || player.level<def.level) player.quest=null;
+  else player.quest.progress=clamp(Math.floor(Number(player.quest.progress)||0),0,def.count-1);
+}
 
 const enemies=[];
 const effects=[];
 const pressed=new Set();
-const abilityTimers=new Map();
-
-let playing=false,menu="",lastFrame=0;
-let spawnTimer=0,saveTimer=0,hudTimer=0;
-let shake=0,combo=0,comboTime=0,moving=false;
-let facing={x:1,y:0},facingRight=true;
+const cooldowns=new Map();
+let playing=false, menu="", lastFrame=0;
+let spawnTimer=0, saveTimer=0, hudTimer=0, shake=0;
+let combo=0, comboTime=0, trailTime=0, moving=false;
+let facing={x:1,y:0}, facingRight=true;
 let camera={x:player.x,y:player.y};
 let shownEquipment="";
 let toastTimer;
 
 function island(){
-return player.x>=islands[2].start?islands[2]:
-player.x>=islands[1].start?islands[1]:islands[0];
+  return player.x>=islands[2].start?islands[2]:player.x>=islands[1].start?islands[1]:islands[0];
 }
-
 function gear(){return byName.get(player.equipped);}
 function maxHP(){return 120+(player.level-1)*15+player.rebirths*40;}
 function maxEnergy(){return 100+player.rebirths*15;}
 function xpNeeded(){return 100+player.level*45;}
-function master(){return{x:island().start+10150,y:10000};}
+function master(){return {x:island().start+10150,y:10000};}
 
-function questDef(q){
-return q&&islands.find(i=>i.name===q.island)?.quests.find(d=>d.target===q.target);
+function notice(text){
+  clearTimeout(toastTimer);
+  $("toast").textContent=text;
+  $("toast").hidden=false;
+  toastTimer=setTimeout(()=>$("toast").hidden=true,3200);
 }
-
-function notice(message){
-clearTimeout(toastTimer);
-$("toast").textContent=message;
-$("toast").hidden=false;
-toastTimer=setTimeout(()=>$("toast").hidden=true,3000);
-}
-
 function save(silent=true){
-try{
-localStorage.setItem(SAVE_KEY,JSON.stringify(player));
-if(!silent)notice("💾 Game saved!");
-}catch(e){notice("Saving unavailable!");}
+  try {
+    localStorage.setItem(SAVE_KEY,JSON.stringify(player));
+    if(!silent) notice("💾 Game saved!");
+  } catch {notice("Browser storage is unavailable.");}
 }
-
-function node(tag,value="",className=""){
-const el=document.createElement(tag);
-el.textContent=value;
-el.className=className;
-return el;
+function node(tag,text="",cls=""){
+  const el=document.createElement(tag);
+  el.textContent=text;
+  el.className=cls;
+  return el;
 }
-
-function button(label,action,disabled=false){
-const b=node("button",label,"gold");
-b.disabled=disabled;
-b.onclick=action;
-return b;
+function button(text,action,disabled=false){
+  const b=node("button",text,"gold");
+  b.disabled=disabled;
+  b.onclick=action;
+  return b;
 }
-
 function card(grid,title,lines,action){
-const c=node("article","","card");
-c.append(node("h3",title));
-lines.forEach(line=>c.append(node("p",line)));
-if(action)c.append(action);
-grid.append(c);
+  const c=node("article","","card");
+  c.append(node("h3",title));
+  for(const text of lines) c.append(node("p",text));
+  if(action) c.append(action);
+  grid.append(c);
 }
-
-function grid(root){
-const g=node("div","","cards");
-root.append(g);
-return g;
+function newGrid(root){
+  const grid=node("div","","cards");
+  root.append(grid);
+  return grid;
 }
-
 function closeMenu(){
-menu="";
-$("modal").hidden=true;
+  menu="";
+  $("modal").hidden=true;
 }
-
 function openMenu(type){
-menu=type;
-pressed.clear();
-$("modal").hidden=false;
+  menu=type;
+  pressed.clear();
+  const titles={home:"🚗 Blox Cars",shop:"🛒 Equipment Shop",rebirth:"🔄 Rebirths",
+    story:"📖 Bulletins",stats:"📊 Statistics",quests:"📜 "+island().name+" Quest Master"};
+  $("modalTitle").textContent=titles[type];
+  $("modal").hidden=false;
+  const root=$("content");
+  root.replaceChildren();
 
-const titles={
-home:"🚗 Blox Cars",
-shop:"🛒 Equipment Shop",
-rebirth:"🔄 Rebirths",
-story:"📖 Bulletins",
-stats:"📊 Statistics",
-quests:"📜 Quest Master"
-};
-
-$("modalTitle").textContent=titles[type];
-const root=$("content");
-root.replaceChildren();
-
-if(type==="home"){
-root.append(node("h2","Blox Cars — Version 1.3"));
-[
-"Developed by Blox Studios.",
-"Three islands: Jungle, Benge and Ice.",
-"Version 1.3: Knife, Katana and Scythe redesign.",
-"Flyer is a blue airplane.",
-"Rus is a yellow bus.",
-"Slap is a cream-colored pickup truck.",
-"Complete repeatable quests to gain XP and money."
-].forEach(t=>root.append(node("p",t)));
-}
-
-if(type==="shop")renderShop(root);
-if(type==="quests")renderQuests(root);
-if(type==="rebirth")renderRebirths(root);
-if(type==="story")renderStory(root);
-if(type==="stats")renderStats(root);
-}
-
-function renderShop(root){
-root.append(node("h3","💰 Money: $"+player.cash.toLocaleString()));
-
-const types=[
-["car","🚗 Vehicles"],
-["sword","⚔️ Swords"],
-["gun","🔫 Guns"],
-["style","🥋 Fighting Styles"]
-];
-
-for(const [type,title] of types){
-root.append(node("h3",title));
-const g=grid(root);
-
-for(const it of items.filter(i=>i.type===type)){
-const owned=player.owned.includes(it.name);
-const equipped=player.equipped===it.name;
-
-card(g,it.name,[
-"Damage: "+it.damage,
-"Range: "+it.range,
-it.price?"Price: $"+it.price:"FREE"
-],button(
-equipped?"✓ Equipped":owned?"Equip":"Buy",
-()=>{
-if(!player.owned.includes(it.name)){
-if(player.cash<it.price){
-notice("Not enough money!");
-return;
-}
-player.cash-=it.price;
-player.owned.push(it.name);
-}
-equip(it.name);
-openMenu("shop");
-},equipped));
-}
-}
-}
-
-function equip(name){
-if(!player.owned.includes(name))return;
-player.equipped=name;
-shownEquipment="";
-abilityTimers.clear();
-save();
-updateHUD();
-notice("Equipped "+name);
-}
-
-function renderQuests(root){
-const place=island();
-root.append(node("p","Level "+player.level+" — Quests can be repeated!"));
-
-const g=grid(root);
-
-for(const q of place.quests){
-const locked=player.level<q.level;
-const active=player.quest?.island===place.name&&player.quest.target===q.target;
-
-card(g,q.target,[
-"Required level: "+q.level,
-"Defeat "+q.count+" "+q.target,
-"Location: "+q.area,
-"Reward: $"+q.cash+" and "+q.xp+" XP"
-],button(
-locked?"🔒 Level "+q.level:
-active?"Active: "+player.quest.progress+"/"+q.count:
-"Accept Quest",
-()=>{
-if(locked||active)return;
-if(player.quest&&!confirm("Switch quests?"))return;
-player.quest={island:place.name,target:q.target,progress:0};
-closeMenu();
-save();
-updateHUD();
-notice("Quest accepted: "+q.target);
-},locked||active));
-}
+  if(type==="home"){
+    root.append(node("h2","Blox Cars — Version 1.4"));
+    for(const text of [
+      "Developed by Blox Studios. Explore Jungle, Benge and Ice, each 20,000 × 20,000 units.",
+      "Flyer is a blue airplane, Rus is a yellow bus, and Slap is a cream pickup.",
+      "Equipment includes Knife, Katana, Scythe, Revolver, Sniper and Karate.",
+      "Choose a repeatable Jungle quest with E: Monkey at level 1, Gorilla at 15, Gorilla King at 25.",
+      "Monkeys live in the north, Gorillas in the south, and the Gorilla King in the far south."
+    ]) root.append(node("p",text));
+  }
+  if(type==="quests") renderQuests(root);
+  if(type==="shop") renderShop(root);
+  if(type==="rebirth") renderRebirths(root);
+  if(type==="story") renderStory(root);
+  if(type==="stats") renderStats(root);
+  $("close").focus();
 }
 
 function interact(){
-if(!playing||menu)return;
-if(dist(player,master())>200){
-notice("Get closer to the Quest Master!");
-return;
+  if(!playing || menu) return;
+  if(dist(player,master())>200){notice("Get closer to the Quest Master!");return;}
+  openMenu("quests");
 }
-openMenu("quests");
+function renderQuests(root){
+  const place=island();
+  root.append(node("p","Your level: "+player.level+" · Every quest can be repeated."));
+  const grid=newGrid(root);
+  for(const def of place.quests){
+    const locked=player.level<def.level;
+    const active=player.quest?.island===place.name && player.quest.target===def.target;
+    let label="Accept quest";
+    if(locked) label="🔒 Requires level "+def.level;
+    else if(active) label="Active · "+player.quest.progress+"/"+def.count;
+    else if(player.quest) label="Switch to this quest";
+    const reward=def.target===place.boss.name
+      ? "Boss defeat: $"+Math.floor(place.boss.cash*(1+player.rebirths*.1))+" + "+place.boss.xp+" XP"
+      : "Quest bonus: $"+def.cash+" + "+def.xp+" XP";
+    card(grid,def.target,["Level "+def.level,"Defeat "+def.count+" × "+def.target+" · "+def.area,reward],
+      button(label,()=>acceptQuest(place,def),locked||active));
+  }
 }
-
+function acceptQuest(place,def){
+  if(menu!=="quests" || !playing || island()!==place || dist(player,master())>200) return;
+  if(player.level<def.level) return;
+  if(player.quest){
+    if(player.quest.target===def.target && player.quest.island===place.name) return;
+    if(!confirm("Switch quests? Your current quest's kill count will reset.")) return;
+  }
+  player.quest={island:place.name,target:def.target,progress:0};
+  closeMenu();
+  save();
+  updateHUD();
+  notice("Quest accepted: "+def.target+" 0/"+def.count+" · "+def.area);
+}
 function questKill(enemy){
-const q=player.quest;
-if(!q||q.island!==enemy.island||q.target!==enemy.name)return;
-const def=questDef(q);
-if(!def)return;
-
-q.progress++;
-
-if(q.progress>=def.count){
-player.quest=null;
-player.questsDone++;
-player.cash+=def.cash;
-gainXP(def.xp);
-notice("🏆 "+def.target+" quest completed!");
-save();
+  const q=player.quest;
+  if(!q || q.island!==enemy.island || q.target!==enemy.name) return;
+  const def=questDef(q);
+  if(!def || player.level<def.level) return;
+  q.progress++;
+  if(q.progress<def.count) return;
+  player.quest=null;
+  player.questsDone++;
+  player.cash+=def.cash;
+  if(def.xp) gainXP(def.xp);
+  notice(enemy.boss?"👑 Gorilla King quest complete!":"🏆 "+def.target+" quest complete! +$"+def.cash+" and +"+def.xp+" XP!");
 }
+function renderShop(root){
+  root.append(node("h3","💰 Your money: $"+player.cash.toLocaleString()));
+  const labels={car:"🚗 Vehicles",sword:"⚔️ Swords",gun:"🔫 Guns",style:"🥋 Fighting style"};
+  for(const type of Object.keys(labels)){
+    root.append(node("h3",labels[type]));
+    const grid=newGrid(root);
+    for(const it of items.filter(item=>item.type===type)){
+      const owned=player.owned.includes(it.name);
+      const equipped=player.equipped===it.name;
+      card(grid,it.name,[
+        "Damage "+it.damage+" · Range "+it.range+(it.speed?" · Speed "+it.speed:""),
+        it.price?"$"+it.price.toLocaleString():"FREE"
+      ],button(equipped?"✓ Equipped":owned?"Equip":"Buy",()=>{
+        if(!player.owned.includes(it.name)){
+          if(player.cash<it.price){notice("Not enough money!");return;}
+          player.cash-=it.price;
+          player.owned.push(it.name);
+        }
+        equip(it.name);
+        openMenu("shop");
+      },equipped));
+    }
+  }
 }
-
+function equip(name){
+  if(!player.owned.includes(name)) return;
+  player.equipped=name;
+  cooldowns.clear();
+  shownEquipment="";
+  save();
+  updateHUD();
+  notice("Equipped "+name);
+}
 function renderRebirths(root){
-const g=grid(root);
-
-rebirthPrices.forEach((price,index)=>{
-const n=index+1;
-const done=player.rebirths>=n;
-
-card(g,"🔄 Rebirth "+n,[
-"Required level: "+n*10,
-"Cost: $"+price,
-"Permanent damage bonus: +"+n*20+"%"
-],button(
-done?"✓ Completed":index===player.rebirths?"Buy":"🔒 Locked",
-()=>{
-if(index!==player.rebirths)return;
-if(player.level<n*10){notice("Need level "+n*10);return;}
-if(player.cash<price){notice("Not enough money!");return;}
-if(!confirm("Buy Rebirth "+n+"?"))return;
-
-player.cash-=price;
-player.rebirths++;
-player.level=1;
-player.xp=0;
-player.quest=null;
-player.x=10000;
-player.y=10000;
-player.hp=maxHP();
-player.energy=maxEnergy();
-camera={x:player.x,y:player.y};
-abilityTimers.clear();
-
-burst(player,"#ffda68",220,28);
-save();
-updateHUD();
-openMenu("rebirth");
-notice("🏆 Rebirth "+n+" complete!");
-},done||index!==player.rebirths));
-});
+  const grid=newGrid(root);
+  rebirthPrices.forEach((price,index)=>{
+    const number=index+1;
+    const done=player.rebirths>=number;
+    card(grid,"🔄 Rebirth "+number,[
+      "Required level: "+number*10,
+      "Damage bonus: +"+number*20+"%",
+      "$"+price.toLocaleString()
+    ],button(done?"✓ Completed":index===player.rebirths?"Buy rebirth":"🔒 Locked",()=>{
+      if(index!==player.rebirths) return;
+      if(player.level<number*10){notice("Need level "+number*10);return;}
+      if(player.cash<price){notice("Need $"+price.toLocaleString());return;}
+      if(!confirm("Buy Rebirth "+number+" for $"+price+"?")) return;
+      player.cash-=price;
+      player.rebirths++;
+      player.level=1;
+      player.xp=0;
+      player.quest=null;
+      player.x=10000;
+      player.y=10000;
+      player.hp=maxHP();
+      player.energy=maxEnergy();
+      camera={x:player.x,y:player.y};
+      cooldowns.clear();
+      burst(player,"#ffda68",220,28);
+      save();
+      updateHUD();
+      openMenu("rebirth");
+      notice("🏆 Rebirth "+number+" complete!");
+    },done||index!==player.rebirths));
+  });
+  root.append(node("p","Rebirth resets level and XP. Purchased equipment and remaining money stay with you."));
 }
 
 function renderStory(root){
-const chapters=[
-["The Broken Engine","The Engine Core shattered, dividing the world into Jungle, Benge and Ice."],
-["The First Fighter","An adventurer arrived with only Karate."],
-["Gorilla King","The ruler of Jungle guards an ancient fragment."],
-["Bacon King","The ruler of Benge protects a garage of powerful machines."],
-["The Frozen Yeti","Yeti guards the last known fragment on Ice Island."],
-["Five Rebirths","Five mysterious powers offer permanent strength."]
-];
-
-chapters.forEach(([title,description],i)=>{
-root.append(node("h3","Bulletin "+(i+1)+": "+title));
-root.append(node("p",description));
-});
+  const chapters=[
+    ["The Broken Engine","The Engine Core shattered, dividing the world into Jungle, Benge and Ice."],
+    ["The First Fighter","An adventurer arrived in Jungle with only Karate and began earning money."],
+    ["Gorilla King","The ruler of Jungle guarded an ancient Engine Core fragment."],
+    ["Bacon King","The ruler of Benge protected a garage of powerful machines."],
+    ["The Frozen Yeti","Yeti guarded the last known engine fragment on Ice Island."],
+    ["Five Rebirths","Five mysterious powers offered permanent strength in exchange for experience and money."]
+  ];
+  chapters.forEach(([title,text],i)=>{
+    const div=node("div","","story");
+    div.append(node("h3","Bulletin "+(i+1)+": "+title),node("p",text));
+    root.append(div);
+  });
 }
-
 function renderStats(root){
-const g=grid(root);
-
-[
-["Level",player.level],
-["Money","$"+player.cash],
-["Rebirths",player.rebirths+"/5"],
-["Island",island().name],
-["Equipment",player.equipped],
-["Enemies defeated",player.kills],
-["Bosses defeated",player.bossKills],
-["Quests completed",player.questsDone]
-].forEach(([a,b])=>card(g,a,[String(b)]));
-
-root.append(button("Reset all progress",()=>{
-if(!confirm("Delete ALL progress?"))return;
-player=freshPlayer();
-camera={x:player.x,y:player.y};
-effects.length=0;
-abilityTimers.clear();
-shownEquipment="";
-spawnInitial();
-save();
-updateHUD();
-openMenu("stats");
-}));
+  const grid=newGrid(root);
+  for(const [label,value] of [
+    ["Level",player.level],
+    ["Money","$"+player.cash.toLocaleString()],
+    ["Rebirths",player.rebirths+"/5"],
+    ["Damage bonus","+"+player.rebirths*20+"%"],
+    ["Island",island().name],
+    ["Equipment",player.equipped],
+    ["Enemies defeated",player.kills],
+    ["Bosses defeated",player.bossKills],
+    ["Quests completed",player.questsDone],
+    ["NPC spacing","450 units"]
+  ]) card(grid,label,[String(value)]);
+  root.append(button("Reset all progress",()=>{
+    if(!confirm("Delete ALL Blox Cars progress on this browser?")) return;
+    player=freshPlayer();
+    camera={x:player.x,y:player.y};
+    cooldowns.clear();
+    effects.length=0;
+    shownEquipment="";
+    spawnInitial();
+    save();
+    updateHUD();
+    openMenu("stats");
+    notice("Progress reset.");
+  }));
 }
 
 function travel(name){
-const place=islands.find(i=>i.name===name);
-if(!place)return;
-if(player.level<place.level){
-notice("Level "+place.level+" required!");
-return;
+  const place=islands.find(i=>i.name===name);
+  if(!place) return;
+  if(player.level<place.level){notice("Level "+place.level+" required!");return;}
+  player.x=place.start+10000;
+  player.y=10000;
+  camera={x:player.x,y:player.y};
+  player.hp=maxHP();
+  player.energy=maxEnergy();
+  effects.length=0;
+  burst(player,"#8ddfff",120,14);
+  save();
+  updateHUD();
+  notice("Welcome to "+name+"!");
 }
 
-player.x=place.start+10000;
-player.y=10000;
-camera={x:player.x,y:player.y};
-player.hp=maxHP();
-player.energy=maxEnergy();
-effects.length=0;
-
-burst(player,"#8ddfff",120,14);
-save();
-updateHUD();
-notice("Welcome to "+name+"!");
-}
-
-// ===============================
-// ENEMIES AND BOSSES
-// ===============================
-
+/* Enemy placement */
 function validPosition(x,y,ignore=null){
-for(const e of enemies){
-if(e!==ignore&&Math.hypot(e.x-x,e.y-y)<450)return false;
+  for(const e of enemies){
+    if(e!==ignore && Math.hypot(e.x-x,e.y-y)<450) return false;
+  }
+  return islands.every(i=>Math.hypot(x-i.start-10150,y-10000)>=600);
 }
-return islands.every(i=>Math.hypot(x-i.start-10150,y-10000)>=600);
-}
-
 function inZone(place,name,boss,y){
-if(place.name!=="Jungle")return true;
-if(boss)return y>=17000&&y<=19000;
-if(name==="Monkey")return y>=1000&&y<=8500;
-return y>=11500&&y<=19000;
+  if(place.name!=="Jungle") return true;
+  if(boss) return y>=17000 && y<=19000;
+  if(name==="Monkey") return y>=1000 && y<=8500;
+  return y>=11500 && y<=19000;
 }
-
 function spawn(template,place,boss=false,near=false){
-for(let i=0;i<100;i++){
-let x,y;
-
-if(near){
-const a=rand(0,TAU),r=rand(550,2500);
-x=player.x+Math.cos(a)*r;
-y=player.y+Math.sin(a)*r;
-}else{
-x=place.start+rand(500,SIZE-500);
-y=rand(500,SIZE-500);
-
-if(place.name==="Jungle"){
-if(boss)y=rand(17000,19000);
-else y=template.name==="Monkey"?rand(1000,8500):rand(11500,19000);
+  for(let i=0;i<100;i++){
+    let x,y;
+    if(near){
+      const a=rand(0,TAU),r=rand(550,2500);
+      x=player.x+Math.cos(a)*r;
+      y=player.y+Math.sin(a)*r;
+    } else {
+      x=place.start+rand(500,SIZE-500);
+      y=rand(500,SIZE-500);
+      if(place.name==="Jungle"){
+        if(boss) y=rand(17000,19000);
+        else y=template.name==="Monkey"?rand(1000,8500):rand(11500,19000);
+      }
+    }
+    if(x<place.start+500 || x>place.start+SIZE-500 || y<500 || y>SIZE-500) continue;
+    if(!inZone(place,template.name,boss,y) || !validPosition(x,y)) continue;
+    enemies.push({...template,island:place.name,boss,x,y,maxHp:template.hp,lastHit:0,wander:rand(0,TAU)});
+    return true;
+  }
+  return false;
 }
-}
-
-if(x<place.start+500||x>place.start+SIZE-500||y<500||y>SIZE-500)continue;
-if(!inZone(place,template.name,boss,y)||!validPosition(x,y))continue;
-
-enemies.push({
-...template,
-island:place.name,
-boss,x,y,
-maxHp:template.hp,
-lastHit:0,
-wander:rand(0,TAU)
-});
-return true;
-}
-return false;
-}
-
 function spawnInitial(){
-enemies.length=0;
-for(const place of islands){
-for(let j=0;j<22;j++){
-spawn(place.enemies[j%place.enemies.length],place);
+  enemies.length=0;
+  for(const place of islands){
+    for(let j=0;j<22;j++) spawn(place.enemies[j%place.enemies.length],place);
+    spawn(place.boss,place,true);
+  }
 }
-spawn(place.boss,place,true);
-}
-}
-
 function maintainSpawns(){
-const place=island();
-const local=enemies.filter(e=>e.island===place.name);
-
-if(!local.some(e=>e.boss))spawn(place.boss,place,true);
-
-let choices=place.enemies;
-
-if(place.name==="Jungle"){
-if(player.y<=8500)choices=[place.enemies[0]];
-else if(player.y>=11500)choices=[place.enemies[1]];
-else return;
+  const place=island();
+  const local=enemies.filter(e=>e.island===place.name);
+  if(!local.some(e=>e.boss)) spawn(place.boss,place,true);
+  let choices=place.enemies;
+  if(place.name==="Jungle"){
+    if(player.y<=8500) choices=[place.enemies[0]];
+    else if(player.y>=11500) choices=[place.enemies[1]];
+    else return;
+  }
+  let nearby=local.filter(e=>!e.boss && dist(e,player)<3000).length;
+  for(let tries=0;nearby<4 && tries<6;tries++){
+    if(local.length>=30){
+      const distant=local.find(e=>!e.boss && dist(e,player)>4000);
+      if(!distant) break;
+      enemies.splice(enemies.indexOf(distant),1);
+      local.splice(local.indexOf(distant),1);
+    }
+    if(spawn(choices[Math.floor(rand(0,choices.length))],place,false,true)) nearby++;
+  }
 }
-
-let nearby=local.filter(e=>!e.boss&&dist(e,player)<3000).length;
-
-for(let tries=0;nearby<4&&tries<6;tries++){
-if(local.length>=30){
-const distant=local.find(e=>!e.boss&&dist(e,player)>4000);
-if(!distant)break;
-enemies.splice(enemies.indexOf(distant),1);
-local.splice(local.indexOf(distant),1);
+function moveEnemy(e,dx,dy,place){
+  const nx=clamp(e.x+dx,place.start+500,place.start+SIZE-500);
+  const ny=clamp(e.y+dy,500,SIZE-500);
+  for(const [x,y] of [[nx,ny],[nx,e.y],[e.x,ny]]){
+    if(inZone(place,e.name,e.boss,y) && validPosition(x,y,e)){
+      e.x=x;
+      e.y=y;
+      return;
+    }
+  }
+  e.wander=rand(0,TAU);
 }
-if(spawn(choices[Math.floor(rand(0,choices.length))],place,false,true))nearby++;
-}
-}
-
 function updateEnemies(dt,now){
-const place=island();
-
-for(const e of enemies){
-if(e.island!==place.name)continue;
-
-const d=dist(e,player);
-if(d>1500)continue;
-
-if(d<550&&d>100){
-const speed=(e.boss?1.6:2)*dt;
-const nx=e.x+(player.x-e.x)/d*speed;
-const ny=e.y+(player.y-e.y)/d*speed;
-
-if(inZone(place,e.name,e.boss,ny)){
-e.x=clamp(nx,place.start+500,place.start+SIZE-500);
-e.y=clamp(ny,500,SIZE-500);
-}
-}else if(d>=550){
-const nx=e.x+Math.cos(e.wander)*.4*dt;
-const ny=e.y+Math.sin(e.wander)*.4*dt;
-
-if(inZone(place,e.name,e.boss,ny)){
-e.x=clamp(nx,place.start+500,place.start+SIZE-500);
-e.y=clamp(ny,500,SIZE-500);
-}
-
-if(Math.random()<.007)e.wander=rand(0,TAU);
-}
-
-if(d<110&&now-e.lastHit>1300){
-e.lastHit=now;
-player.hp-=e.damage;
-
-if(player.hp<=0){
-player.x=place.start+10000;
-player.y=10000;
-player.hp=maxHP();
-player.energy=maxEnergy();
-player.cash=Math.max(0,player.cash-40);
-save();
-notice("You respawned!");
-}
-}
-}
+  const place=island();
+  for(const e of enemies){
+    if(e.island!==place.name) continue;
+    const d=dist(e,player);
+    if(d>1500) continue;
+    if(d<550 && d>100){
+      const speed=(e.boss?1.6:2)*dt;
+      moveEnemy(e,(player.x-e.x)/d*speed,(player.y-e.y)/d*speed,place);
+    } else if(d>=550){
+      moveEnemy(e,Math.cos(e.wander)*.4*dt,Math.sin(e.wander)*.4*dt,place);
+      if(Math.random()<.007) e.wander=rand(0,TAU);
+    }
+    if(d<110 && now-e.lastHit>1300){
+      e.lastHit=now;
+      player.hp-=e.damage;
+      if(player.hp<=0){
+        player.x=place.start+10000;
+        player.y=10000;
+        player.hp=maxHP();
+        player.energy=maxEnergy();
+        player.cash=Math.max(0,player.cash-40);
+        save();
+        notice("You respawned!");
+      }
+    }
+  }
 }
 
-// ===============================
-// EFFECT ENGINE
-// ===============================
-
-function fx(type,p,color,life,extra={}){
-if(effects.length>=420)effects.shift();
-effects.push({
-type,x:p.x,y:p.y,color,
-life,total:life,...extra
-});
+/* World-space ability effects */
+function fx(type,p,color,life,fields={}){
+  if(effects.length>=420) effects.shift();
+  effects.push({type,x:p.x,y:p.y,color,life,total:life,...fields});
 }
-
-function sparks(p,color,count=12){
-for(let i=0;i<count;i++){
-const a=rand(0,TAU);
-const speed=rand(1.5,6);
-
-fx("spark",p,color,rand(12,25),{
-vx:Math.cos(a)*speed,
-vy:Math.sin(a)*speed,
-z:rand(12,40),
-vz:rand(1,4)
-});
+function sparks(p,color,count){
+  const n=motion.matches?Math.min(count,4):count;
+  for(let i=0;i<n;i++){
+    const a=rand(0,TAU),speed=rand(1.5,6);
+    fx("spark",p,color,rand(12,25),{
+      vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,z:rand(12,40),vz:rand(1,4)
+    });
+  }
 }
-}
-
 function burst(p,color,radius,count=12){
-fx("ring",p,color,25,{radius});
-sparks(p,color,count);
+  fx("ring",p,color,25,{radius});
+  sparks(p,color,count);
 }
-
 function arc(p,color,angle,radius,life=19){
-fx("arc",p,color,life,{angle,radius});
+  fx("arc",p,color,life,{angle,radius});
 }
-
 function beam(a,b,color,width=3,life=12,z=35){
-fx("beam",a,color,life,{
-tx:b.x,ty:b.y,width,z
-});
+  fx("beam",a,color,life,{tx:b.x,ty:b.y,width,z});
 }
-
 function forward(p,amount,side=0){
-return{
-x:p.x+facing.x*amount-facing.y*side,
-y:p.y+facing.y*amount+facing.x*side
-};
+  return {
+    x:p.x+facing.x*amount-facing.y*side,
+    y:p.y+facing.y*amount+facing.x*side
+  };
 }
 
-function dash(target,range,it){
-const old={x:player.x,y:player.y};
-const d=dist(player,target);
-const place=island();
-
-if(d>0){
-const step=Math.min(310,range,Math.max(0,d-50));
-player.x=clamp(player.x+(target.x-player.x)/d*step,place.start+50,place.start+SIZE-50);
-player.y=clamp(player.y+(target.y-player.y)/d*step,50,SIZE-50);
+/* V1.3 sword effects, preserved in V1.4 */
+function swordMagic(it,key,target,range,angle){
+  const p=player,c=it.color;
+  const count=motion.matches?4:12;
+  if(it.name==="Knife"){
+    if(key==="m1" || key==="z"){
+      for(let i=0;i<(key==="z"?3:1);i++){
+        arc(forward(p,55+i*20),i===1?"#ffffff":"#b9f2ff",
+          angle+(i%2?Math.PI:0),75+i*13,23+i*4);
+      }
+    } else if(key==="x"){
+      for(let i=-2;i<=2;i++){
+        beam(forward(p,25,i*13),
+          {x:target.x-facing.y*i*16,y:target.y+facing.x*i*16},
+          "#e9faff",3,18+i,35);
+      }
+      burst(target,"#a6eaff",90,count);
+    } else if(key==="c"){
+      for(let i=0;i<5;i++) fx("ring",p,"#9a9dff",23+i*4,{radius:45+i*28});
+      sparks(p,"#d7d2ff",count);
+    } else if(key==="f"){
+      for(let i=0;i<10;i++){
+        arc(p,i%2?"#ffffff":"#98e9ff",angle+i*TAU/10,60+i*12,25+i);
+      }
+    } else {
+      for(let i=0;i<8;i++){
+        beam(forward(p,-35,i*15-55),forward(target,20,i*20-70),
+          "#a9ecff",2+i%3,24+i,35);
+      }
+      burst(target,"#ffffff",215,26);
+    }
+  } else if(it.name==="Katana"){
+    if(key==="m1" || key==="z"){
+      for(let i=0;i<(key==="z"?3:1);i++){
+        arc(forward(p,75+i*30),i%2?"#ffffff":"#56d6ff",
+          angle-.4+i*.48,110+i*24,28+i*4);
+      }
+      if(key==="z") burst(target,"#60d9ff",85,count);
+    } else if(key==="x"){
+      for(let i=0;i<4;i++){
+        fx("ring",target,i%2?"#f7ffff":"#4fcfff",
+          32+i*8,{radius:75+i*55});
+      }
+      sparks(target,"#e5fbff",24);
+    } else if(key==="c"){
+      arc(target,"#ffffff",angle+.7,145,30);
+      arc(target,"#4ce0ff",angle-.7,145,30);
+      beam(forward(p,-60,-30),forward(target,35,30),"#7de8ff",8,26,55);
+    } else if(key==="f"){
+      for(let i=0;i<12;i++){
+        arc(forward(p,rand(40,range*.75),rand(-80,80)),
+          i%3?"#69d6ff":"#ffffff",angle+i*.8,rand(60,120),25+i);
+      }
+    } else {
+      for(let i=-3;i<=3;i++){
+        beam(forward(p,-30,i*22),forward(target,100,i*30),
+          i%2?"#edffff":"#46caff",7,30+Math.abs(i),40);
+      }
+      for(let i=0;i<5;i++){
+        fx("ring",target,"#78e2ff",27+i*6,{radius:80+i*45});
+      }
+      burst(target,"#ffffff",230,32);
+    }
+  } else if(it.name==="Scythe"){
+    if(key==="m1" || key==="z"){
+      for(let i=0;i<(key==="z"?3:1);i++){
+        arc(forward(p,85+i*20),i%2?"#ff75f4":"#a56aff",
+          angle+i*.65,135+i*18,29+i*5);
+      }
+    } else if(key==="x"){
+      for(let i=0;i<5;i++){
+        fx("ring",target,i%2?"#ff76ed":"#713be2",
+          35+i*7,{radius:75+i*46});
+      }
+      sparks(target,"#dd8cff",22);
+    } else if(key==="c"){
+      for(let i=0;i<9;i++){
+        arc(p,i%2?"#4a2185":"#e99aff",i*TAU/9,85+i*12,30+i*3);
+      }
+      burst(p,"#9a49dc",185,24);
+    } else if(key==="f"){
+      for(let i=-3;i<=3;i++){
+        beam(forward(p,-100,i*15),forward(target,50,i*25),
+          "#a653f6",4,24+Math.abs(i)*3,35);
+      }
+      for(let i=0;i<5;i++){
+        fx("ring",p,"#642bc8",20+i*7,{radius:45+i*45});
+      }
+    } else {
+      for(let i=0;i<12;i++){
+        const a=i*TAU/12;
+        arc({
+          x:target.x+Math.cos(a)*115,
+          y:target.y+Math.sin(a)*115
+        },i%2?"#ff8bf9":"#7939dc",a,85,32+i*2);
+        beam({
+          x:target.x+Math.cos(a)*200,
+          y:target.y+Math.sin(a)*200
+        },target,"#b06bff",3,27+i,30);
+      }
+      burst(target,"#c078ff",260,36);
+    }
+  }
 }
 
-for(const side of [-15,0,15]){
-beam(forward(old,0,side),forward(player,0,side),it.color,side===0?5:2,17,23);
-}
+/* Version 1.4 — Revolver and Sniper special effects */
+function gunMagic(it,key,target,range){
+  const c=it.name==="Revolver"?"#ffd875":"#74d9ff";
+  const muzzle=forward(player,it.name==="Revolver"?70:105);
+  const shots=key==="f"?10:key==="z"?5:key==="x"?3:1;
 
-burst(player,it.color,95);
-}
+  for(let i=0;i<shots;i++){
+    const spread=it.name==="Sniper"?3:13;
+    const end={
+      x:target.x+rand(-spread,spread),
+      y:target.y+rand(-spread,spread)
+    };
+    beam(muzzle,end,c,it.name==="Sniper"?5:3,18+i*2,50);
+    if(it.name==="Sniper"){
+      beam(muzzle,end,"#ffffff",1.6,13+i*2,50);
+    }
+    sparks(end,c,key==="v"?7:3);
+  }
 
-// ===============================
-// VERSION 1.3 — KNIFE EFFECTS
-// ===============================
+  burst(muzzle,it.name==="Revolver"?"#ffbc53":"#a8efff",
+    it.name==="Sniper"?75:48,10);
 
-function knifeEffects(key,target,range,angle){
-if(key==="m1"){
-arc(forward(player,55),"#f1fbff",angle,80,24);
-sparks(forward(player,70),"#cceaff",6);
+  if(key==="v"){
+    for(let i=0;i<7;i++){
+      fx("ring",target,i%2?"#ffffff":c,28+i*5,{radius:55+i*45});
+    }
+    for(let i=-3;i<=3;i++){
+      beam(forward(player,0,i*12),forward(target,60,i*20),
+        c,5,28+Math.abs(i),40);
+    }
+    burst(target,c,260,35);
+  } else if(key==="c"){
+    for(let i=0;i<3;i++){
+      fx("ring",player,c,24+i*5,{radius:55+i*40});
+    }
+  } else if(key==="f"){
+    for(let i=0;i<7;i++){
+      arc(target,c,i*TAU/7,60+i*16,22+i*2);
+    }
+  }
 }
-
-if(key==="z"){
-for(let i=0;i<3;i++){
-arc(forward(player,60+i*20),i%2?"#ffffff":"#8ee4ff",angle+i*.8,90+i*15,23+i*5);
-}
-burst(target,"#c8f4ff",90,14);
-}
-
-if(key==="x"){
-for(let i=-2;i<=2;i++){
-beam(forward(player,20,i*14),
-{x:target.x-facing.y*i*16,y:target.y+facing.x*i*16},
-"#e9faff",4,25,40);
-}
-burst(target,"#a6eaff",100,18);
-}
-
-if(key==="c"){
-for(let i=0;i<5;i++){
-fx("ring",player,"#9a9dff",24+i*4,{radius:50+i*30});
-}
-sparks(player,"#d7d2ff",20);
-}
-
-if(key==="f"){
-for(let i=0;i<12;i++){
-arc(player,i%2?"#ffffff":"#98e9ff",angle+i*TAU/12,65+i*12,25+i);
-}
-burst(player,"#c4f5ff",180,20);
-}
-
-if(key==="v"){
-for(let i=0;i<10;i++){
-beam(forward(player,-50,i*14-70),
-forward(target,40,i*17-85),
-i%2?"#ffffff":"#69ddff",4,30+i,45);
-}
-for(let i=0;i<4;i++){
-fx("ring",target,"#c1f4ff",30+i*7,{radius:85+i*48});
-}
-burst(target,"#ffffff",230,35);
-}
-}
-
-// ===============================
-// VERSION 1.3 — KATANA EFFECTS
-// ===============================
-
-function katanaEffects(key,target,range,angle){
-if(key==="m1"){
-arc(forward(player,75),"#48d5ff",angle,115,28);
-arc(forward(player,85),"#ffffff",angle+.15,100,20);
-}
-
-if(key==="z"){
-for(let i=0;i<4;i++){
-arc(forward(player,80+i*35),
-i%2?"#ffffff":"#39c9ff",
-angle-.5+i*.35,100+i*22,30+i*4);
-}
-burst(target,"#60d9ff",150,24);
-}
-
-if(key==="x"){
-for(let i=0;i<5;i++){
-fx("ring",target,i%2?"#ffffff":"#4fcfff",32+i*7,{
-radius:75+i*55
-});
-}
-sparks(target,"#e5fbff",30);
-}
-
-if(key==="c"){
-arc(target,"#ffffff",angle+.7,150,35);
-arc(target,"#4ce0ff",angle-.7,150,35);
-beam(forward(player,-60,-30),forward(target,35,30),"#7de8ff",9,28,55);
-burst(target,"#b8f6ff",130,20);
-}
-
-if(key==="f"){
-for(let i=0;i<17;i++){
-const p=forward(player,rand(40,range*.75),rand(-100,100));
-arc(p,i%3?"#69d6ff":"#ffffff",angle+i*.8,rand(60,130),25+i);
-}
-burst(player,"#45cfff",240,30);
-}
-
-if(key==="v"){
-for(let i=-4;i<=4;i++){
-beam(forward(player,-40,i*22),
-forward(target,110,i*30),
-i%2?"#edffff":"#46caff",8,35+Math.abs(i),45);
-}
-
-for(let i=0;i<6;i++){
-fx("ring",target,"#78e2ff",30+i*6,{radius:80+i*48});
-}
-
-for(let i=0;i<8;i++){
-arc(target,i%2?"#ffffff":"#3fcaff",i*TAU/8,100+i*15,35+i*2);
-}
-
-burst(target,"#ffffff",260,40);
-}
-}
-
-// ===============================
-// VERSION 1.3 — SCYTHE EFFECTS
-// ===============================
-
-function scytheEffects(key,target,range,angle){
-if(key==="m1"){
-arc(forward(player,90),"#b36aff",angle,145,32);
-arc(forward(player,90),"#f1adff",angle+.3,115,23);
-}
-
-if(key==="z"){
-for(let i=0;i<4;i++){
-arc(forward(player,80+i*25),
-i%2?"#ff75f4":"#a56aff",
-angle+i*.65,145+i*18,30+i*5);
-}
-burst(target,"#b96aff",150,22);
-}
-
-if(key==="x"){
-for(let i=0;i<6;i++){
-fx("ring",target,i%2?"#ff76ed":"#713be2",35+i*7,{
-radius:75+i*46
-});
-}
-sparks(target,"#dd8cff",35);
-}
-
-if(key==="c"){
-for(let i=0;i<12;i++){
-arc(player,i%2?"#4a2185":"#e99aff",i*TAU/12,85+i*12,30+i*3);
-}
-burst(player,"#9a49dc",200,35);
-}
-
-if(key==="f"){
-for(let i=-4;i<=4;i++){
-beam(forward(player,-100,i*15),
-forward(target,70,i*25),
-"#a653f6",5,24+Math.abs(i)*3,40);
-}
-
-for(let i=0;i<6;i++){
-fx("ring",player,"#642bc8",20+i*7,{
-radius:45+i*45
-});
-}
-
-burst(target,"#b66dff",160,30);
-}
-
-if(key==="v"){
-for(let i=0;i<16;i++){
-const a=i*TAU/16;
-
-const p={
-x:target.x+Math.cos(a)*120,
-y:target.y+Math.sin(a)*120
-};
-
-arc(p,i%2?"#ff8bf9":"#7939dc",a,100,35+i*2);
-
-beam({
-x:target.x+Math.cos(a)*220,
-y:target.y+Math.sin(a)*220
-},target,"#b06bff",4,32+i,40);
-}
-
-for(let i=0;i<7;i++){
-fx("ring",target,
-i%2?"#e7a2ff":"#6522b4",35+i*7,
-{radius:65+i*48});
-}
-
-burst(target,"#c078ff",310,45);
-}
-}
-
-// ===============================
-// CAR AND GUN EFFECTS
-// ===============================
 
 function vehicleTrail(it,from,to){
-if(it.name==="Flyer"){
-for(const side of [-20,20]){
-beam(forward(from,-40,side),forward(to,-20,side),"#56ddff",4,18,20);
+  if(it.name==="Flyer"){
+    for(const side of [-19,19]){
+      beam(forward(from,-40,side),forward(to,-22,side),"#56ddff",4,16,20);
+    }
+  } else if(it.name==="Slap"){
+    for(const side of [-24,24]){
+      beam(forward(from,-18,side),forward(to,-18,side),"#983e32",5,50,1);
+    }
+  } else {
+    fx("dust",from,"#e8b94f",20,{radius:9});
+  }
 }
-}else if(it.name==="Slap"){
-for(const side of [-24,24]){
-beam(forward(from,-18,side),forward(to,-18,side),"#e67b57",5,30,1);
+function dash(target,range,it){
+  const old={x:player.x,y:player.y};
+  const place=island(), d=dist(player,target);
+  if(d>0){
+    const step=Math.min(310,range,Math.max(0,d-50));
+    player.x=clamp(player.x+(target.x-player.x)/d*step,place.start+50,place.start+SIZE-50);
+    player.y=clamp(player.y+(target.y-player.y)/d*step,50,SIZE-50);
+  }
+  if(it.type==="car") vehicleTrail(it,old,player);
+  for(const side of [-15,0,15]){
+    beam(forward(old,0,side),forward(player,0,side),it.color,
+      side===0?5:2,17,23);
+  }
+  burst(player,it.color,95);
 }
-}else{
-fx("dust",from,"#e8b94f",20,{radius:10});
-}
-}
-
 function ultimate(it,target,range){
-if(it.name==="Flyer"){
-for(const side of [-75,0,75]){
-const start=forward(target,-300,side);
-fx("dive",start,"#38baff",36,{
-tx:target.x,ty:target.y,z:140+Math.abs(side)
-});
+  const color=it.color;
+  if(it.name==="Flyer"){
+    for(const side of [-75,0,75]){
+      const start=forward(target,-300,side);
+      fx("dive",start,color,32,{
+        tx:target.x,ty:target.y,z:140+Math.abs(side)
+      });
+    }
+    burst(target,color,220,26);
+  } else if(it.name==="Rus"){
+    for(let i=0;i<3;i++){
+      fx("ring",player,i===1?"#fff1a3":color,
+        32+i*8,{radius:range*(.5+i*.22)});
+    }
+    sparks(player,color,34);
+  } else if(it.name==="Slap"){
+    for(const side of [-27,27]){
+      beam(forward(player,-65,side),forward(player,220,side),
+        "#ff6042",7,35,2);
+    }
+    for(let i=0;i<9;i++){
+      const a=i*TAU/9;
+      const end={
+        x:player.x+Math.cos(a)*220,
+        y:player.y+Math.sin(a)*220
+      };
+      beam(player,end,"#ff9960",3,25,3);
+    }
+    burst(player,color,260,32);
+  } else if(it.type==="sword"){
+    for(let i=0;i<6;i++){
+      arc(target,color,i*TAU/6,75+i*10,25+i*2);
+    }
+    burst(target,color,185,20);
+  } else {
+    for(const side of [-35,0,35]){
+      beam(forward(player,0,side),target,color,6,23,46);
+    }
+    burst(target,color,165,28);
+  }
+  if(!motion.matches) shake=5;
 }
-burst(target,it.color,230,30);
-}
-
-else if(it.name==="Rus"){
-for(let i=0;i<4;i++){
-fx("ring",player,i%2?"#fff1a3":"#ffcd35",32+i*8,{
-radius:range*(.5+i*.2)
-});
-}
-sparks(player,"#ffe26e",35);
-}
-
-else if(it.name==="Slap"){
-for(const side of [-27,27]){
-beam(forward(player,-65,side),forward(player,230,side),"#ff6042",8,35,3);
-}
-
-for(let i=0;i<12;i++){
-const a=i*TAU/12;
-beam(player,{
-x:player.x+Math.cos(a)*220,
-y:player.y+Math.sin(a)*220
-},"#ff9960",4,30,4);
-}
-burst(player,it.color,280,35);
-}
-
-else if(it.type==="gun"){
-for(const side of [-35,0,35]){
-beam(forward(player,0,side),target,it.color,7,25,46);
-}
-burst(target,it.color,180,30);
-}
-
-if(it.type==="sword"){
-for(let i=0;i<6;i++){
-arc(target,it.color,i*TAU/6,75+i*12,25+i*2);
-}
-}
-
-shake=6;
-}
-
-// ===============================
-// COMBAT
-// ===============================
 
 function attack(key){
-if(!playing||menu)return;
+  if(!playing || menu) return;
+  const it=gear(),index=keys.indexOf(key);
+  if(index<0 || index>=it.moves.length){
+    if(it.type==="style") notice("Karate has M1 only!");
+    return;
+  }
 
-const it=gear();
-const index=keys.indexOf(key);
+  const now=performance.now(),id=it.name+":"+key;
+  if((cooldowns.get(id)||0)>now) return;
+  if(player.energy<costs[index]){
+    notice("Not enough energy!");
+    return;
+  }
 
-if(index<0||index>=it.moves.length){
-if(it.type==="style")notice("Karate has M1 only!");
-return;
-}
+  cooldowns.set(id,now+cooldownMs[index]);
+  player.energy-=costs[index];
 
-const now=performance.now();
-const id=it.name+":"+key;
+  const kind=it.kinds[index];
+  const range=index===0?it.range:Math.max(it.range,180)+index*95;
+  const targets=enemies
+    .filter(e=>e.island===island().name && dist(e,player)<=range)
+    .sort((a,b)=>dist(a,player)-dist(b,player));
+  const target=targets[0]||forward(player,range);
+  const a=Math.atan2(facing.y,facing.x);
+  const color=it.color;
 
-if((abilityTimers.get(id)||0)>now)return;
+  if(index===0){
+    if(now-comboTime>1200) combo=0;
+    combo=combo%4+1;
+    comboTime=now;
 
-if(player.energy<costs[index]){
-notice("Not enough energy!");
-return;
-}
+    if(it.type==="gun"){
+      beam(player,target,color,3,10,45);
+      sparks(target,color,4);
+    } else if(it.type==="car"){
+      burst(forward(player,65),color,75,8);
+    } else {
+      arc(forward(player,45),combo===4?"#ffd45c":color,
+        a,combo===4?95:63);
+      if(combo===4){
+        burst(forward(player,70),"#ffd45c",65,8);
+      }
+    }
+  } else {
+    fx("label",player,color,42,{
+      text:it.moves[index].toUpperCase(),z:115
+    });
 
-abilityTimers.set(id,now+cooldowns[index]);
-player.energy-=costs[index];
+    if(kind==="dash") dash(target,range,it);
 
-const kind=it.kinds[index];
-const range=index===0?it.range:Math.max(it.range,180)+index*95;
+    if(kind==="spin"){
+      for(let i=0;i<5;i++){
+        arc(player,color,a+i*TAU/5,100+i*7,22);
+      }
+      burst(player,color,155,15);
+    }
 
-const targets=enemies.filter(e=>
-e.island===island().name&&dist(e,player)<=range
-).sort((a,b)=>dist(a,player)-dist(b,player));
+    if(kind==="wave"){
+      fx("ring",player,color,32,{radius:range});
+      fx("ring",player,"#fff4be",23,{radius:range*.58});
+      sparks(target,color,14);
+    }
 
-const target=targets[0]||forward(player,range);
-const angle=Math.atan2(facing.y,facing.x);
+    if(kind==="slash"){
+      arc(target,color,a,95,21);
+      arc(target,"#ffffff",a+Math.PI,76,16);
+    }
 
-if(index===0){
-if(now-comboTime>1200)combo=0;
-combo=combo%4+1;
-comboTime=now;
+    if(kind==="shot" || kind==="rapid"){
+      const rounds=kind==="rapid"?7:3;
+      for(let i=0;i<rounds;i++){
+        const aim=targets[i%Math.max(1,targets.length)]||target;
+        const end={
+          x:aim.x+rand(-15,15),
+          y:aim.y+rand(-15,15)
+        };
+        beam(forward(player,0,rand(-8,8)),end,
+          color,rand(2,4),10+i,45);
+      }
+      sparks(target,color,12);
+    }
 
-if(it.type==="gun"){
-beam(player,target,it.color,4,12,45);
-sparks(target,it.color,8);
-}else if(it.type==="car"){
-burst(forward(player,65),it.color,85,12);
-}else{
-arc(forward(player,45),combo===4?"#ffd45c":it.color,angle,combo===4?95:63);
-}
-}else{
-fx("label",player,it.color,45,{
-text:it.moves[index].toUpperCase(),z:115
-});
+    if(kind==="storm"){
+      for(let i=0;i<12;i++){
+        const angle=i*TAU/12;
+        const r=rand(50,range*.55);
+        const p={
+          x:player.x+Math.cos(angle)*r,
+          y:player.y+Math.sin(angle)*r
+        };
+        if(it.type==="gun"){
+          beam(player,p,color,2,14+i,40);
+        } else if(it.name==="Flyer"){
+          fx("dive",p,color,25+i,{
+            tx:p.x+40,ty:p.y+30,z:130
+          });
+        } else {
+          arc(p,color,angle,rand(35,70),18+i);
+        }
+      }
+      burst(player,color,range*.7,22);
+    }
 
-if(kind==="dash"){
-const old={x:player.x,y:player.y};
-dash(target,range,it);
-if(it.type==="car")vehicleTrail(it,old,player);
-}
+    if(kind==="ultimate") ultimate(it,target,range);
+  }
 
-if(kind==="spin"){
-for(let i=0;i<7;i++){
-arc(player,it.color,angle+i*TAU/7,100+i*10,25+i);
-}
-burst(player,it.color,170,18);
-}
+  if(it.type==="sword"){
+    swordMagic(it,key,target,range,a);
+    if(!motion.matches && index>=3){
+      shake=Math.max(shake,index===5?8:4);
+    }
+  }
 
-if(kind==="wave"){
-for(let i=0;i<3;i++){
-fx("ring",player,i%2?"#ffffff":it.color,30+i*6,{
-radius:range*(.4+i*.3)
-});
-}
-sparks(target,it.color,18);
-}
+  if(it.type==="gun"){
+    gunMagic(it,key,target,range);
+  }
 
-if(kind==="slash"){
-arc(target,it.color,angle,110,25);
-arc(target,"#ffffff",angle+Math.PI,90,20);
-}
+  const hits=index===0||kind==="shot"?1:kind==="rapid"?4:20;
+  const damage=Math.floor(
+    (it.damage*damageScale[index]+player.level*.8)*
+    (1+player.rebirths*.2)
+  )+(index===0 && combo===4?8:0);
 
-if(kind==="shot"||kind==="rapid"){
-const rounds=kind==="rapid"?7:3;
-
-for(let i=0;i<rounds;i++){
-const aim=targets[i%Math.max(1,targets.length)]||target;
-
-beam(
-forward(player,0,rand(-8,8)),
-{x:aim.x+rand(-15,15),y:aim.y+rand(-15,15)},
-it.color,rand(2,5),12+i,45
-);
-}
-sparks(target,it.color,15);
-}
-
-if(kind==="storm"){
-for(let i=0;i<14;i++){
-const a=i*TAU/14;
-const r=rand(50,range*.55);
-
-const p={
-x:player.x+Math.cos(a)*r,
-y:player.y+Math.sin(a)*r
-};
-
-if(it.type==="gun")beam(player,p,it.color,3,18+i,40);
-else arc(p,it.color,a,rand(35,80),20+i);
-}
-burst(player,it.color,range*.7,25);
-}
-
-if(kind==="ultimate")ultimate(it,target,range);
-}
-
-// Version 1.3 special effects
-
-if(it.name==="Knife")knifeEffects(key,target,range,angle);
-if(it.name==="Katana")katanaEffects(key,target,range,angle);
-if(it.name==="Scythe")scytheEffects(key,target,range,angle);
-
-if(it.type==="sword"&&index>=3){
-shake=Math.max(shake,index===5?9:5);
-}
-
-const hits=index===0||kind==="shot"?1:kind==="rapid"?4:20;
-
-const damage=Math.floor(
-(it.damage*scales[index]+player.level*.8)*
-(1+player.rebirths*.2)
-)+(index===0&&combo===4?8:0);
-
-for(const e of targets.slice(0,hits)){
-damageEnemy(e,damage);
-}
-
-updateHUD();
+  for(const e of targets.slice(0,hits)){
+    damageEnemy(e,damage);
+  }
+  updateHUD();
 }
 
 function gainXP(amount){
-player.xp+=amount;
-
-while(player.xp>=xpNeeded()){
-player.xp-=xpNeeded();
-player.level++;
-player.hp=maxHP();
-player.energy=maxEnergy();
-burst(player,"#ffe365",130,18);
-notice("⭐ LEVEL UP! "+player.level);
+  player.xp+=amount;
+  while(player.xp>=xpNeeded()){
+    player.xp-=xpNeeded();
+    player.level++;
+    player.hp=maxHP();
+    player.energy=maxEnergy();
+    burst(player,"#ffe365",130,16);
+    notice("⭐ LEVEL UP! "+player.level);
+  }
 }
-}
-
 function damageEnemy(e,amount){
-const index=enemies.indexOf(e);
-if(index<0)return;
+  const index=enemies.indexOf(e);
+  if(index<0) return;
+  e.hp-=amount;
+  fx("label",e,"#ffe06e",30,{
+    text:"−"+amount,z:e.boss?185:120
+  });
+  if(e.hp>0) return;
 
-e.hp-=amount;
-
-fx("label",e,"#ffe06e",30,{
-text:"−"+amount,z:e.boss?185:120
-});
-
-if(e.hp>0)return;
-
-enemies.splice(index,1);
-player.cash+=Math.floor(e.cash*(1+player.rebirths*.1));
-player.kills++;
-
-if(e.boss)player.bossKills++;
-
-gainXP(e.xp);
-
-burst(e,e.boss?"#ffd465":"#d9eeff",
-e.boss?170:75,e.boss?24:8);
-
-if(e.boss)notice("👑 Boss defeated: "+e.name);
-
-questKill(e);
-save();
+  enemies.splice(index,1);
+  player.cash+=Math.floor(e.cash*(1+player.rebirths*.1));
+  player.kills++;
+  if(e.boss) player.bossKills++;
+  gainXP(e.xp);
+  burst(e,e.boss?"#ffd465":"#d9eeff",
+    e.boss?170:75,e.boss?24:8);
+  if(e.boss) notice("👑 Boss defeated: "+e.name);
+  questKill(e);
+  save();
 }
 
-// ===============================
-// CANVAS DRAWING HELPERS
-// ===============================
-
+/* Drawing */
 function project(x,y,z=0){
-const dx=x-camera.x;
-const dy=y-camera.y;
-
-return{
-x:canvas.clientWidth/2+(dx-dy)*.64,
-y:canvas.clientHeight/2+(dx+dy)*.32-z
-};
+  const dx=x-camera.x,dy=y-camera.y;
+  return {
+    x:canvas.clientWidth/2+(dx-dy)*.64,
+    y:canvas.clientHeight/2+(dx+dy)*.32-z
+  };
 }
-
 function path(points,fill,stroke,width=1.5){
-ctx.beginPath();
-points.forEach(([x,y],i)=>{
-if(i)ctx.lineTo(x,y);
-else ctx.moveTo(x,y);
-});
-
-if(fill){
-ctx.closePath();
-ctx.fillStyle=fill;
-ctx.fill();
+  ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  if(fill){
+    ctx.closePath();
+    ctx.fillStyle=fill;
+    ctx.fill();
+  }
+  if(stroke){
+    ctx.strokeStyle=stroke;
+    ctx.lineWidth=width;
+    ctx.stroke();
+  }
 }
-
-if(stroke){
-ctx.strokeStyle=stroke;
-ctx.lineWidth=width;
-ctx.stroke();
-}
-}
-
 function oval(x,y,rx,ry,color){
-ctx.beginPath();
-ctx.ellipse(x,y,rx,ry,0,0,TAU);
-ctx.fillStyle=color;
-ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(x,y,rx,ry,0,0,TAU);
+  ctx.fillStyle=color;
+  ctx.fill();
 }
-
 function rect(x,y,w,h,color){
-ctx.fillStyle=color;
-ctx.fillRect(x,y,w,h);
+  ctx.fillStyle=color;
+  ctx.fillRect(x,y,w,h);
 }
-
-function text(value,x,y,color="white",size=12){
-ctx.font="bold "+size+"px Arial";
-ctx.textAlign="center";
-ctx.fillStyle=color;
-ctx.fillText(value,x,y);
+function text(value,x,y,color,size=12){
+  ctx.font="bold "+size+"px Arial";
+  ctx.textAlign="center";
+  ctx.fillStyle=color;
+  ctx.fillText(value,x,y);
 }
-
+function groundPoly(points,color){
+  path(points.map(p=>[p.x,p.y]),color);
+}
 function cube(x,y,w,d,h,side,top){
-const base=[
-project(x-w/2,y-d/2),
-project(x+w/2,y-d/2),
-project(x+w/2,y+d/2),
-project(x-w/2,y+d/2)
-];
-
-const roof=base.map(p=>({x:p.x,y:p.y-h}));
-
-path([
-[base[1].x,base[1].y],
-[base[2].x,base[2].y],
-[roof[2].x,roof[2].y],
-[roof[1].x,roof[1].y]
-],side);
-
-path([
-[base[2].x,base[2].y],
-[base[3].x,base[3].y],
-[roof[3].x,roof[3].y],
-[roof[2].x,roof[2].y]
-],side);
-
-path(roof.map(p=>[p.x,p.y]),top);
+  const base=[
+    project(x-w/2,y-d/2),
+    project(x+w/2,y-d/2),
+    project(x+w/2,y+d/2),
+    project(x-w/2,y+d/2)
+  ];
+  const roof=base.map(p=>({x:p.x,y:p.y-h}));
+  groundPoly([base[1],base[2],roof[2],roof[1]],side);
+  groundPoly([base[2],base[3],roof[3],roof[2]],side);
+  groundPoly(roof,top);
 }
-
-// ===============================
-// WORLD
-// ===============================
-
 function drawGround(){
-const place=island();
-const w=canvas.clientWidth;
-const h=canvas.clientHeight;
+  const place=island();
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  rect(0,0,w,h,place.sky);
+  groundPoly([
+    project(place.start,0),
+    project(place.start+SIZE,0),
+    project(place.start+SIZE,SIZE),
+    project(place.start,SIZE)
+  ],place.ground);
 
-rect(0,0,w,h,place.sky);
+  cube(place.start+10000,10000,SIZE,260,4,place.road,place.road);
 
-const corners=[
-project(place.start,0),
-project(place.start+SIZE,0),
-project(place.start+SIZE,SIZE),
-project(place.start,SIZE)
-];
+  for(let j=0;j<260;j++){
+    const x=place.start+200+j*431%19600;
+    const y=200+j*719%19600;
+    const p=project(x,y);
 
-path(corners.map(p=>[p.x,p.y]),place.ground);
+    if(p.x< -150 || p.x>w+150 ||
+       p.y< -150 || p.y>h+150 ||
+       Math.abs(y-10000)<220) continue;
 
-cube(place.start+10000,10000,SIZE,260,4,place.road,place.road);
+    if(place.name==="Jungle"){
+      cube(x,y,22,22,70,"#765334","#9c6b43");
+      cube(x,y,110,110,135,"#176238","#2b8c50");
+    } else if(place.name==="Benge"){
+      cube(x,y,95,90,65,"#896b4b","#b79462");
+    } else {
+      cube(x,y,65,65,130,"#7eb2cd","#e7faff");
+    }
+  }
 
-for(let j=0;j<260;j++){
-const x=place.start+200+j*431%19600;
-const y=200+j*719%19600;
-const p=project(x,y);
-
-if(p.x< -150||p.x>w+150||p.y< -150||p.y>h+150)continue;
-if(Math.abs(y-10000)<220)continue;
-
-if(place.name==="Jungle"){
-cube(x,y,22,22,70,"#765334","#9c6b43");
-cube(x,y,110,110,135,"#176238","#2b8c50");
-}else if(place.name==="Benge"){
-cube(x,y,95,90,65,"#896b4b","#b79462");
-}else{
-cube(x,y,65,65,130,"#7eb2cd","#e7faff");
+  cube(place.start+15000,7500,420,420,210,"#5e6b80","#a6b8c9");
+  cube(place.start+15000,7500,170,170,310,"#45667f","#d1e3ef");
 }
-}
-
-// Buildings
-cube(place.start+15000,7500,420,420,210,"#5e6b80","#a6b8c9");
-cube(place.start+15000,7500,170,170,310,"#45667f","#d1e3ef");
-}
-
 function person(x,y,color,boss=false){
-const p=project(x,y);
-ctx.save();
-ctx.translate(p.x,p.y);
+  const p=project(x,y);
+  ctx.save();
+  ctx.translate(p.x,p.y);
+  if(boss) ctx.scale(1.6,1.6);
 
-if(boss)ctx.scale(1.6,1.6);
+  oval(0,5,28,12,"#0005");
+  rect(-18,-34,14,34,"#28313d");
+  rect(4,-34,14,34,"#28313d");
+  rect(-21,-82,42,50,color);
+  rect(-33,-76,12,40,color);
+  rect(21,-76,12,40,color);
+  oval(0,-101,18,18,"#e3b78c");
+  rect(-9,-105,5,5,"#1c2330");
+  rect(4,-105,5,5,"#1c2330");
 
-oval(0,5,28,12,"#0005");
-rect(-18,-34,14,34,"#28313d");
-rect(4,-34,14,34,"#28313d");
-rect(-21,-82,42,50,color);
-rect(-33,-76,12,40,color);
-rect(21,-76,12,40,color);
-oval(0,-101,18,18,"#e3b78c");
-rect(-9,-105,5,5,"#1c2330");
-rect(4,-105,5,5,"#1c2330");
-
-if(boss){
-path([
-[-24,-121],[-16,-144],[0,-130],
-[16,-144],[24,-121]
-],"#ffd75d");
+  if(boss){
+    path([
+      [-24,-121],[-16,-144],[0,-130],
+      [16,-144],[24,-121]
+    ],"#ffd75d");
+  }
+  ctx.restore();
+  return p;
 }
-
-ctx.restore();
-return p;
-}
-
 function wheel(x,y,r){
-oval(x,y,r,r+1,"#181c22");
-oval(x,y,r*.68,r*.72,"#b1b7ba");
-oval(x,y,r*.46,r*.49,"#454e57");
-
-for(let i=0;i<5;i++){
-const a=i*TAU/5;
-path([
-[x,y],
-[x+Math.cos(a)*r*.56,y+Math.sin(a)*r*.56]
-],null,"#d7dad8",2);
+  oval(x,y,r,r+1,"#181c22");
+  oval(x,y,r*.68,r*.72,"#b1b7ba");
+  oval(x,y,r*.46,r*.49,"#454e57");
+  for(let i=0;i<5;i++){
+    const a=i*TAU/5;
+    path([
+      [x,y],
+      [x+Math.cos(a)*r*.56,y+Math.sin(a)*r*.56]
+    ],null,"#d7dad8",2);
+  }
 }
-}
 
-// ===============================
-// FLYER — BLUE AIRPLANE
-// ===============================
-
+/* Blue airplane */
 function flyer(){
-const edge="#14395b";
-
-path([
-[-17,-26],[13,-57],[29,-58],[17,-28]
-],"#428ee8",edge);
-
-path([
-[37,-28],[57,-46],[67,-45],[54,-26]
-],"#307bd2",edge);
-
-path([
-[-74,-23],[-61,-30],[-39,-34],
-[23,-33],[58,-29],[69,-23],
-[50,-18],[-38,-16],[-63,-18]
-],"#248dff",edge);
-
-path([
-[-67,-24],[-47,-29],[26,-28],
-[55,-25],[34,-23],[-48,-22]
-],"#91dcff");
-
-path([
-[-53,-30],[-42,-36],[-30,-37],
-[-23,-32],[-35,-29]
-],"#173550","#85dcff");
-
-path([
-[-20,-23],[5,-23],[32,5],
-[15,8],[-9,-8]
-],"#1476d6",edge);
-
-path([
-[39,-24],[54,-24],[68,-10],[56,-9]
-],"#3299f0",edge);
-
-oval(-6,-6,2,3,"#12263a");
-oval(22,5,2,1.5,"#ff6762");
+  const edge="#14395b";
+  path([[-17,-26],[13,-57],[29,-58],[17,-28]],"#428ee8",edge);
+  path([[37,-28],[57,-46],[67,-45],[54,-26]],"#307bd2",edge);
+  path([[35,-28],[48,-53],[58,-54],[54,-24]],"#1464c0",edge);
+  path([[-74,-23],[-61,-30],[-39,-34],[23,-33],[58,-29],[69,-23],[50,-18],[-38,-16],[-63,-18]],"#248dff",edge);
+  path([[-67,-24],[-47,-29],[26,-28],[55,-25],[34,-23],[-48,-22]],"#91dcff");
+  path([[-53,-30],[-42,-36],[-30,-37],[-23,-32],[-35,-29]],"#173550","#85dcff");
+  path([[-20,-23],[5,-23],[32,5],[15,8],[-9,-8]],"#1476d6",edge);
+  path([[-15,-21],[17,4],[26,3]],null,"#78d4ff",2);
+  path([[39,-24],[54,-24],[68,-10],[56,-9]],"#3299f0",edge);
+  path([[-6,-9],[9,-10],[15,-7],[10,-4],[-6,-4]],"#23527f",edge);
+  oval(-6,-6,2,3,"#12263a");
+  oval(22,5,2,1.5,"#ff6762");
 }
 
-// ===============================
-// RUS — YELLOW BUS
-// ===============================
-
+/* Yellow bus */
 function rus(){
-const edge="#664713";
+  const edge="#664713";
+  path([[-72,-47],[-59,-58],[65,-58],[75,-48],[62,-43]],"#ffe279",edge);
+  path([[-60,-44],[75,-48],[75,-12],[-59,-6]],"#ffc928",edge);
+  path([[-72,-47],[-60,-44],[-59,-6],[-73,-12]],"#dfa314",edge);
+  path([[-70,-43],[-62,-41],[-62,-24],[-70,-27]],"#294959",edge);
 
-path([
-[-72,-47],[-59,-58],[65,-58],
-[75,-48],[62,-43]
-],"#ffe279",edge);
+  for(let i=0;i<7;i++){
+    const x=-54+i*18,y=-41-i*.55;
+    path([[x,y],[x+14,y-.4],[x+14,y+13],[x,y+13.4]],"#294959",edge,1);
+    path([[x+2,y+3],[x+10,y+2.5]],null,"#82b5c7",1.5);
+  }
 
-path([
-[-60,-44],[75,-48],[75,-12],[-59,-6]
-],"#ffc928",edge);
-
-path([
-[-72,-47],[-60,-44],[-59,-6],[-73,-12]
-],"#dfa314",edge);
-
-for(let i=0;i<7;i++){
-const x=-54+i*18;
-const y=-41-i*.55;
-
-path([
-[x,y],[x+14,y-.4],
-[x+14,y+13],[x,y+13.4]
-],"#294959",edge,1);
-
-path([[x+2,y+3],[x+10,y+2.5]],null,"#82b5c7",1.5);
+  path([[-59,-23],[74,-28]],null,"#34383b",2.5);
+  path([[-59,-14],[74,-19]],null,"#4a4230",2);
+  path([[-36,-40],[-36,-10]],null,"#8d6816",1.5);
+  wheel(-39,-7,10);
+  wheel(50,-11,10);
+  rect(-74,-17,6,4,"#fff4be");
+  rect(70,-26,5,6,"#d74a35");
 }
 
-path([[-59,-23],[74,-28]],null,"#34383b",2.5);
-path([[-59,-14],[74,-19]],null,"#4a4230",2);
-
-wheel(-39,-7,10);
-wheel(50,-11,10);
-
-rect(-74,-17,6,4,"#fff4be");
-rect(70,-26,5,6,"#d74a35");
-}
-
-// ===============================
-// SLAP — CREAM PICKUP TRUCK
-// ===============================
-
+/* Cream pickup */
 function slap(){
-const edge="#665647";
-
-path([
-[-74,-26],[-65,-32],[-35,-34],[-25,-47],
-[2,-47],[7,-31],[72,-34],[76,-29],
-[73,-9],[-65,-4],[-75,-10]
-],"#cbb594",edge);
-
-path([
-[4,-32],[17,-45],[75,-47],
-[78,-30],[67,-21],[5,-20]
-],"#d9c7a8",edge);
-
-path([
-[9,-32],[19,-41],[71,-43],
-[73,-33],[65,-25],[10,-24]
-],"#242529",edge);
-
-path([
-[-36,-39],[-24,-56],[-13,-53],
-[-23,-31],[-29,-29]
-],"#354045",edge);
-
-path([
-[-24,-56],[-15,-60],[8,-58],
-[12,-51],[-13,-51]
-],"#e7d7be",edge);
-
-path([
-[-12,-48],[7,-49],[8,-33],[-20,-31]
-],"#24282a","#7c6c59");
-
-path([
-[-72,-23],[-46,-23],[-33,-18],
-[-10,-15],[10,-16]
-],null,"#b4482f",3);
-
-wheel(-48,-6,11);
-wheel(48,-9,11);
-
-rect(-74,-23,6,5,"#f7e6b9");
-rect(70,-21,5,7,"#a64432");
+  const edge="#665647";
+  path([[-74,-26],[-65,-32],[-35,-34],[-25,-47],[2,-47],[7,-31],[72,-34],[76,-29],[73,-9],[-65,-4],[-75,-10]],"#cbb594",edge);
+  path([[4,-32],[17,-45],[75,-47],[78,-30],[67,-21],[5,-20]],"#d9c7a8",edge);
+  path([[9,-32],[19,-41],[71,-43],[73,-33],[65,-25],[10,-24]],"#242529",edge);
+  for(let i=0;i<6;i++){
+    const x=17+8*i;
+    path([[x,-28],[x+6,-37]],null,"#424348",1.5);
+  }
+  path([[3,-21],[66,-24],[76,-30],[74,-10],[5,-5]],"#cfb997",edge);
+  path([[-74,-26],[-66,-37],[-36,-40],[-28,-29],[-36,-23]],"#e2d1b4",edge);
+  path([[-36,-39],[-24,-56],[-13,-53],[-23,-31],[-29,-29]],"#354045",edge);
+  path([[-24,-56],[-15,-60],[8,-58],[12,-51],[-13,-51]],"#e7d7be",edge);
+  path([[-14,-51],[11,-52],[13,-28],[-25,-25]],"#d7c1a1",edge);
+  path([[-12,-48],[7,-49],[8,-33],[-20,-31]],"#24282a","#7c6c59");
+  path([[-25,-25],[12,-28],[11,-7],[-25,-5]],"#d8c2a1",edge,1);
+  path([[-72,-23],[-46,-23],[-33,-18],[-10,-15],[10,-16]],null,"#b4482f",3);
+  path([[12,-19],[34,-21],[63,-23]],null,"#ad442a",2.5);
+  path([[16,-16],[36,-19],[54,-20]],null,"#d48a48",1.3);
+  path([[3,-27],[9,-27]],null,"#51483b",2);
+  wheel(-48,-6,11);
+  wheel(48,-9,11);
+  path([[-61,-7],[-57,-16],[-48,-19],[-39,-17],[-35,-11]],null,"#e0ccb0",4);
+  path([[35,-10],[39,-18],[48,-21],[57,-19],[61,-13]],null,"#dfc9ab",4);
+  rect(-74,-23,6,5,"#f7e6b9");
+  rect(70,-21,5,7,"#a64432");
+  path([[-75,-12],[-70,-10],[-63,-10]],null,"#a5a4a0",4);
 }
 
-// ===============================
-// VERSION 1.3 — HELD WEAPONS
-// ===============================
-
+/* Version 1.3 swords */
 function drawHeldSword(it,now){
-ctx.save();
+  const swing=motion.matches?0:Math.sin(now/180)*.055;
+  ctx.save();
+  ctx.translate(27,-39);
+  ctx.rotate(-.22+swing);
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
 
-// Position the weapon at the character's right hand
-ctx.translate(27,-39);
-
-const swing=Math.sin(now/180)*.055;
-ctx.rotate(-.22+swing);
-
-ctx.lineCap="round";
-ctx.lineJoin="round";
-
-// 🗡️ KNIFE
-if(it.name==="Knife"){
-
-// Dark wrapped grip
-path([[-3,14],[2,-6]],null,"#20283c",9);
-path([[-3,12],[2,12]],null,"#e0b35e",3);
-
-for(let i=0;i<4;i++){
-path([[-6,7-i*4],[5,4-i*4]],null,"#6d8da9",1.5);
+  if(it.name==="Knife"){
+    path([[-3,14],[2,-6]],null,"#20283c",9);
+    path([[-3,12],[2,12]],null,"#e0b35e",3);
+    for(let i=0;i<4;i++){
+      path([[-6,7-i*4],[5,4-i*4]],null,"#6d8da9",1.5);
+    }
+    path([[-12,-8],[12,-9]],null,"#d7ad58",4);
+    path([[-8,-10],[-9,-35],[0,-69],[10,-35],[8,-10]],"#d3e7f0","#6b889d",2);
+    path([[-2,-14],[-1,-56],[0,-65]],null,"#ffffff",2.4);
+  } else if(it.name==="Katana"){
+    path([[-5,22],[0,-12]],null,"#25213f",10);
+    for(let i=0;i<6;i++){
+      path([[-9,17-i*5],[5,13-i*5]],null,"#70c8dc",2);
+    }
+    oval(-2,23,5,4,"#d0a34d");
+    path([[-15,-12],[13,-14]],null,"#d9ae54",5);
+    path([[-9,-14],[-12,-83],[-6,-119],[3,-141],[10,-121],[9,-84],[7,-14]],"#c6eaff","#477d99",2);
+    path([[-3,-20],[-4,-91],[2,-130]],null,"#fffefe",2.5);
+    path([[4,-85],[4,-116],[3,-136]],null,"#3da7de",2);
+  } else {
+    path([[0,29],[-6,-122]],null,"#1c2131",11);
+    path([[-2,18],[-5,-116]],null,"#6d4984",3);
+    for(let i=0;i<7;i++){
+      path([[-7,10-i*17],[1,5-i*17]],null,"#b879cf",2);
+    }
+    path([[-17,-125],[10,-135],[43,-151],[75,-185],[70,-167],[45,-124],[13,-106],[-8,-109]],"#b37cef","#4d276e",3);
+    path([[-7,-125],[36,-143],[65,-173]],null,"#f1ccff",3);
+    path([[12,-107],[49,-124],[70,-166]],null,"#713bc8",4);
+    oval(-6,-119,8,8,"#ed9eff");
+  }
+  ctx.restore();
 }
 
-// Golden guard
-path([[-12,-8],[12,-9]],null,"#d7ad58",4);
+/* Version 1.4 RIVALS-inspired guns */
+function drawHeldGun(it,now){
+  ctx.save();
+  ctx.translate(27,-68);
+  ctx.rotate(-.12+(motion.matches?0:Math.sin(now/250)*.018));
+  ctx.lineJoin="round";
+  ctx.lineCap="round";
 
-// Short pointed silver blade
-path([
-[-8,-10],[-9,-35],[0,-69],
-[10,-35],[8,-10]
-],"#d3e7f0","#6b889d",2);
+  if(it.name==="Revolver"){
+    // Silver six-shooter with black grip and rotating cylinder.
+    path([[0,0],[18,-5],[18,11],[7,25],[-3,22],[-8,9]],"#242a35","#0e1522",2);
+    path([[-2,10],[8,10],[5,20],[-4,23]],"#545765","#1c2430",1.5);
+    path([[6,-13],[55,-15],[59,-8],[19,-4],[8,-4]],"#c6d4df","#354353",2);
+    path([[18,-12],[53,-13]],null,"#f9ffff",2);
+    path([[19,-7],[40,-7]],null,"#8299ab",2);
+    oval(13,-2,12,11,"#7b90a2");
+    oval(13,-2,9,8,"#dce8f0");
 
-// Blade shine
-path([[-2,-14],[-1,-56],[0,-65]],null,"#ffffff",2.4);
+    for(let i=0;i<6;i++){
+      const a=i*TAU/6;
+      oval(13+Math.cos(a)*5,-2+Math.sin(a)*5,1.5,1.5,"#4a6578");
+    }
+
+    path([[55,-15],[64,-15],[64,-6],[55,-7]],"#303c49","#c4d6df",1);
+    path([[4,-2],[2,10],[15,10]],null,"#252d38",3);
+    path([[3,0],[-6,0],[-7,11]],null,"#e1edf4",2);
+  } else {
+    // Scoped sniper with long barrel, stock, magazine and bolt.
+    path([[-24,-3],[0,-19],[23,-18],[29,1],[4,12],[-23,13]],"#273448","#101722",2);
+    path([[-20,-1],[6,-12],[14,-10],[2,5],[-21,7]],"#536881","#26374b",1);
+    path([[15,-14],[100,-18],[106,-10],[17,-5]],"#394957","#111923",2);
+    path([[22,-14],[97,-15]],null,"#8fa9bd",2);
+    path([[100,-17],[115,-17],[115,-11],[100,-10]],"#1a2735","#92a4b2",2);
+    path([[22,-22],[64,-25],[67,-19],[22,-17]],"#111c2b","#8cbdd4",2);
+    oval(22,-20,5,9,"#1b2735");
+    oval(22,-20,3,6,"#9ceaff");
+    path([[33,-9],[44,12],[27,13],[24,-8]],"#243345","#101922",2);
+    path([[31,-7],[36,-7],[36,0]],null,"#8bd9fa",2);
+    path([[43,-8],[48,-4],[59,-5]],null,"#a7c2d7",2);
+    path([[0,8],[-5,25],[12,26],[17,5]],"#283545","#121b27",2);
+    path([[57,-14],[72,-14]],null,"#60cfff",2);
+  }
+  ctx.restore();
 }
-
-// ⚔️ KATANA
-else if(it.name==="Katana"){
-
-// Long wrapped handle
-path([[-5,22],[0,-12]],null,"#25213f",10);
-
-for(let i=0;i<6;i++){
-path([[-9,17-i*5],[5,13-i*5]],null,"#70c8dc",2);
-}
-
-// Golden handle end and guard
-oval(-2,23,5,4,"#d0a34d");
-path([[-15,-12],[13,-14]],null,"#d9ae54",5);
-
-// Long curved steel blade
-path([
-[-9,-14],[-12,-83],[-6,-119],
-[3,-141],[10,-121],[9,-84],[7,-14]
-],"#c6eaff","#477d99",2);
-
-// White reflection
-path([
-[-3,-20],[-4,-91],[2,-130]
-],null,"#fffefe",2.5);
-
-// Blue blade edge
-path([
-[4,-85],[4,-116],[3,-136]
-],null,"#3da7de",2);
-}
-
-// 💜 SCYTHE
-else if(it.name==="Scythe"){
-
-// Long dark staff
-path([[0,29],[-6,-122]],null,"#1c2131",11);
-path([[-2,18],[-5,-116]],null,"#6d4984",3);
-
-// Purple wrapping
-for(let i=0;i<7;i++){
-path([[-7,10-i*17],[1,5-i*17]],null,"#b879cf",2);
-}
-
-// Huge curved reaper blade
-path([
-[-17,-125],[10,-135],[43,-151],
-[75,-185],[70,-167],[45,-124],
-[13,-106],[-8,-109]
-],"#b37cef","#4d276e",3);
-
-// Sharp bright edge
-path([
-[-7,-125],[36,-143],[65,-173]
-],null,"#f1ccff",3);
-
-// Dark inner metal
-path([
-[12,-107],[49,-124],[70,-166]
-],null,"#713bc8",4);
-
-// Magical jewel
-oval(-6,-119,8,8,"#ed9eff");
-}
-
-ctx.restore();
-}
-
-// ===============================
-// DRAW PLAYER
-// ===============================
 
 function drawPlayer(now){
-const it=gear();
-const p=project(player.x,player.y);
+  const it=gear(),p=project(player.x,player.y);
+  if(it.type==="car"){
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    oval(0,5,63,12,"#0004");
+    ctx.scale(facingRight?-1:1,1);
+    ctx.lineJoin="round";
+    ctx.lineCap="round";
+    if(it.name==="Flyer"){
+      ctx.translate(0,-10+(motion.matches?0:Math.sin(now/240)*2));
+      if(moving){
+        path([[62,-27],[87,-23],[62,-19]],"#8cefff");
+      }
+      flyer();
+    } else if(it.name==="Rus"){
+      rus();
+    } else {
+      slap();
+    }
+    ctx.restore();
+    text("YOU",p.x,p.y-82,"white");
+  } else {
+    person(player.x,player.y,"#46baff");
 
-if(it.type==="car"){
-ctx.save();
-ctx.translate(p.x,p.y);
-oval(0,5,63,12,"#0004");
+    if(it.type==="sword"){
+      ctx.save();
+      ctx.translate(p.x,p.y-42);
+      ctx.scale(facingRight?-1:1,1);
+      drawHeldSword(it,now);
+      ctx.restore();
+    }
 
-ctx.scale(facingRight?-1:1,1);
-ctx.lineJoin="round";
-ctx.lineCap="round";
+    if(it.type==="gun"){
+      ctx.save();
+      ctx.translate(p.x,p.y-16);
+      ctx.scale(facingRight?-1:1,1);
+      drawHeldGun(it,now);
+      ctx.restore();
+    }
 
-if(it.name==="Flyer"){
-ctx.translate(0,-10+Math.sin(now/240)*2);
-flyer();
-}else if(it.name==="Rus"){
-rus();
-}else{
-slap();
+    text("YOU",p.x,p.y-145,"white");
+  }
 }
-
-ctx.restore();
-text("YOU",p.x,p.y-82,"white");
-}
-else{
-person(player.x,player.y,"#46baff");
-
-if(it.type==="sword"){
-ctx.save();
-ctx.translate(p.x,p.y-42);
-ctx.scale(facingRight?-1:1,1);
-drawHeldSword(it,now);
-ctx.restore();
-}
-
-if(it.type==="gun"){
-ctx.save();
-ctx.translate(p.x,p.y-70);
-ctx.scale(facingRight?-1:1,1);
-
-path([[24,0],[65,-12]],null,"#202735",10);
-path([[44,-6],[65,-12]],null,it.color,4);
-path([[28,-1],[32,15]],null,"#4b5361",6);
-
-if(it.name==="Rifle"){
-path([[22,-2],[95,-15]],null,"#303942",12);
-path([[65,-12],[102,-17]],null,it.color,4);
-path([[47,-8],[49,8]],null,"#29313f",5);
-}
-
-ctx.restore();
-}
-
-text("YOU",p.x,p.y-145,"white");
-}
-}
-
 function drawEnemy(e){
-const p=person(e.x,e.y,e.color,e.boss);
-const y=p.y-(e.boss?235:155);
-const w=e.boss?110:75;
-
-text(e.name,p.x,y,"white");
-rect(p.x-w/2,y+8,w,8,"#542631");
-rect(p.x-w/2,y+8,w*clamp(e.hp/e.maxHp,0,1),
-8,e.boss?"#ffe06b":"#ff6478");
+  const p=person(e.x,e.y,e.color,e.boss);
+  const y=p.y-(e.boss?235:155);
+  const w=e.boss?110:75;
+  text(e.name,p.x,y,"white");
+  rect(p.x-w/2,y+8,w,8,"#542631");
+  rect(p.x-w/2,y+8,w*clamp(e.hp/e.maxHp,0,1),8,
+    e.boss?"#ffe06b":"#ff6478");
 }
-
 function drawMaster(){
-const p=person(master().x,master().y,"#368de0");
-text("!",p.x,p.y-145,"#ffdd66",29);
-text("QUEST MASTER",p.x,p.y-165,"white");
+  const npc=master();
+  const p=person(npc.x,npc.y,"#368de0");
+  text("!",p.x,p.y-145,"#ffdd66",29);
+  text("QUEST MASTER",p.x,p.y-165,"white");
 }
-
-// ===============================
-// RENDER ABILITY EFFECTS
-// ===============================
 
 function drawEffects(dt){
-for(let j=effects.length-1;j>=0;j--){
-const e=effects[j];
-const t=1-e.life/e.total;
-const p=project(e.x,e.y,e.z||0);
+  for(let j=effects.length-1;j>=0;j--){
+    const e=effects[j],t=1-e.life/e.total;
+    const p=project(e.x,e.y,e.z||0);
+    ctx.save();
+    ctx.globalAlpha=clamp(1-t,0,1);
+    ctx.lineCap="round";
+    ctx.strokeStyle=e.color;
+    ctx.fillStyle=e.color;
 
-ctx.save();
-ctx.globalAlpha=clamp(1-t,0,1);
-ctx.lineCap="round";
-ctx.strokeStyle=e.color;
-ctx.fillStyle=e.color;
-ctx.shadowColor=e.color;
-ctx.shadowBlur=12;
+    if(e.type!=="dust" && e.type!=="label" && !motion.matches){
+      ctx.shadowColor=e.color;
+      ctx.shadowBlur=10;
+    }
 
-if(e.type==="ring"){
-const r=Math.max(1,e.radius*(.08+.92*t));
+    if(e.type==="ring"){
+      const r=Math.max(1,e.radius*(.08+.92*t));
+      ctx.lineWidth=2+4*(1-t);
+      ctx.beginPath();
+      ctx.ellipse(p.x,p.y,r*.64,r*.32,0,0,TAU);
+      ctx.stroke();
+    }
+    if(e.type==="arc"){
+      ctx.translate(p.x,p.y-36);
+      ctx.scale(1,.58);
+      ctx.rotate(e.angle+t*1.4);
+      ctx.lineWidth=8*(1-t)+1;
+      ctx.beginPath();
+      ctx.arc(0,0,e.radius*(.7+t*.3),-1.15,1.05);
+      ctx.stroke();
+      ctx.shadowBlur=0;
+      ctx.strokeStyle="#ffffff";
+      ctx.lineWidth=1.6;
+      ctx.stroke();
+    }
+    if(e.type==="beam"){
+      const end=project(e.tx,e.ty,e.z||0);
+      path([[p.x,p.y],[end.x,end.y]],null,e.color,e.width);
+      if(e.z>5){
+        path([[p.x,p.y],[end.x,end.y]],null,"#fff6dc",1);
+      }
+    }
+    if(e.type==="dive"){
+      const at=q=>project(
+        e.x+(e.tx-e.x)*q,
+        e.y+(e.ty-e.y)*q,
+        e.z*(1-q)
+      );
+      const head=at(t);
+      const tail=at(Math.max(0,t-.34));
+      path([[tail.x,tail.y],[head.x,head.y]],null,e.color,5);
+      oval(head.x,head.y,3,3,"#eafdff");
+    }
+    if(e.type==="spark"){
+      const old=project(
+        e.x-e.vx*1.5,
+        e.y-e.vy*1.5,
+        e.z-e.vz
+      );
+      path([[old.x,old.y],[p.x,p.y]],null,e.color,2);
+      e.x+=e.vx*dt;
+      e.y+=e.vy*dt;
+      e.z+=e.vz*dt;
+      e.vz-=.12*dt;
+    }
+    if(e.type==="dust"){
+      ctx.globalAlpha*=.35;
+      oval(p.x,p.y,e.radius*(1+t),e.radius*.6*(1+t),e.color);
+    }
+    if(e.type==="label"){
+      text(e.text,p.x,p.y-t*22,e.color,14);
+    }
 
-ctx.lineWidth=2+4*(1-t);
-ctx.beginPath();
-ctx.ellipse(p.x,p.y,r*.64,r*.32,0,0,TAU);
-ctx.stroke();
+    ctx.restore();
+    e.life-=dt;
+    if(e.life<=0) effects.splice(j,1);
+  }
 }
-
-if(e.type==="arc"){
-ctx.translate(p.x,p.y-36);
-ctx.scale(1,.58);
-ctx.rotate(e.angle+t*1.4);
-ctx.lineWidth=8*(1-t)+1;
-
-ctx.beginPath();
-ctx.arc(0,0,e.radius*(.7+t*.3),-1.15,1.05);
-ctx.stroke();
-
-ctx.shadowBlur=0;
-ctx.strokeStyle="#ffffff";
-ctx.lineWidth=1.6;
-ctx.stroke();
-}
-
-if(e.type==="beam"){
-const end=project(e.tx,e.ty,e.z||0);
-
-path([
-[p.x,p.y],
-[end.x,end.y]
-],null,e.color,e.width);
-
-if(e.z>5){
-path([
-[p.x,p.y],
-[end.x,end.y]
-],null,"#fff6dc",1);
-}
-}
-
-if(e.type==="dive"){
-const at=q=>project(
-e.x+(e.tx-e.x)*q,
-e.y+(e.ty-e.y)*q,
-e.z*(1-q)
-);
-
-const head=at(t);
-const tail=at(Math.max(0,t-.34));
-
-path([
-[tail.x,tail.y],
-[head.x,head.y]
-],null,e.color,5);
-
-oval(head.x,head.y,3,3,"#eafdff");
-}
-
-if(e.type==="spark"){
-const old=project(
-e.x-e.vx*1.5,
-e.y-e.vy*1.5,
-e.z-e.vz
-);
-
-path([
-[old.x,old.y],
-[p.x,p.y]
-],null,e.color,2);
-
-e.x+=e.vx*dt;
-e.y+=e.vy*dt;
-e.z+=e.vz*dt;
-e.vz-=.12*dt;
-}
-
-if(e.type==="dust"){
-ctx.globalAlpha*=.35;
-oval(p.x,p.y,e.radius*(1+t),e.radius*.6*(1+t),e.color);
-}
-
-if(e.type==="label"){
-text(e.text,p.x,p.y-t*22,e.color,14);
-}
-
-ctx.restore();
-
-e.life-=dt;
-if(e.life<=0)effects.splice(j,1);
-}
-}
-
-// ===============================
-// MINIMAP
-// ===============================
-
 function drawMap(){
-const size=Math.min(125,canvas.clientWidth*.36);
-const x=canvas.clientWidth-size-10;
-const y=10;
-const place=island();
+  const size=Math.min(125,canvas.clientWidth*.36);
+  const x=canvas.clientWidth-size-10,y=10;
+  const place=island();
+  const left=x+6,top=y+19,w=size-12,h=size-26;
 
-const left=x+6;
-const top=y+19;
-const w=size-12;
-const h=size-26;
+  rect(x,y,size,size,"#0c1b30ee");
+  text(place.name.toUpperCase(),x+size/2,y+13,"white",10);
+  rect(left,top,w,h,place.ground);
 
-rect(x,y,size,size,"#0c1b30ee");
-text(place.name.toUpperCase(),x+size/2,y+13,"white",10);
-rect(left,top,w,h,place.ground);
+  if(place.name==="Jungle"){
+    rect(left,top,w,h*.42,"#277c38");
+    rect(left,top+h*.58,w,h*.42,"#73604d");
+    text("MONKEYS",left+w/2,top+12,"white",9);
+    text("GORILLAS",left+w/2,top+h*.75,"white",9);
+    if(player.quest?.target==="Gorilla King"){
+      const king=enemies.find(e=>e.island==="Jungle"&&e.boss);
+      if(king){
+        oval(
+          left+(king.x-place.start)/SIZE*w,
+          top+king.y/SIZE*h,
+          4,4,"#ffdc56"
+        );
+      }
+    }
+  }
 
-if(place.name==="Jungle"){
-rect(left,top,w,h*.42,"#277c38");
-rect(left,top+h*.58,w,h*.42,"#73604d");
-
-text("MONKEYS",left+w/2,top+12,"white",9);
-text("GORILLAS",left+w/2,top+h*.75,"white",9);
-
-if(player.quest?.target==="Gorilla King"){
-const king=enemies.find(e=>e.island==="Jungle"&&e.boss);
-
-if(king){
-oval(
-left+(king.x-place.start)/SIZE*w,
-top+king.y/SIZE*h,
-4,4,"#ffdc56"
-);
-}
-}
-}
-
-oval(
-left+(player.x-place.start)/SIZE*w,
-top+player.y/SIZE*h,
-3.6,3.6,"#ff5369"
-);
+  oval(
+    left+(player.x-place.start)/SIZE*w,
+    top+player.y/SIZE*h,
+    3.6,3.6,"#ff5369"
+  );
 }
 
-// ===============================
-// HUD
-// ===============================
-
+/* HUD and controls */
 function updateHUD(){
-const it=gear();
+  const it=gear();
+  $("topStats").textContent=
+    "⭐ Lv "+player.level+
+    "   💰 $"+player.cash.toLocaleString()+
+    "   🏝 "+island().name+
+    "   🔄 "+player.rebirths+"/5";
 
-$("stats").textContent=
-"⭐ Lv "+player.level+
-"   💰 $"+player.cash.toLocaleString()+
-"   🏝 "+island().name+
-"   🔄 "+player.rebirths+"/5";
+  for(const [prefix,value,max] of [
+    ["hp",player.hp,maxHP()],
+    ["energy",player.energy,maxEnergy()],
+    ["xp",player.xp,xpNeeded()]
+  ]){
+    $(prefix+"Text").textContent=Math.floor(value)+"/"+max;
+    $(prefix+"Bar").style.width=clamp(value/max*100,0,100)+"%";
+  }
 
-for(const [prefix,value,max] of [
-["hp",player.hp,maxHP()],
-["en",player.energy,maxEnergy()],
-["xp",player.xp,xpNeeded()]
-]){
-$(prefix+"Text").textContent=Math.floor(value)+"/"+max;
-$(prefix+"Bar").style.width=clamp(value/max*100,0,100)+"%";
+  const q=player.quest,d=questDef(q);
+  $("questInfo").textContent=d
+    ?q.target+" "+q.progress+"/"+d.count+" · "+d.area+
+      (q.target==="Gorilla King"?" · Gold dot on map":"")
+    :"Press E near the Quest Master to choose a quest.";
+
+  const select=$("equipment");
+  if(select.options.length!==player.owned.length){
+    select.replaceChildren(...player.owned.map(n=>new Option(n,n)));
+  }
+  select.value=player.equipped;
+
+  if(shownEquipment!==it.name){
+    const root=$("abilities");
+    root.replaceChildren();
+    shownEquipment=it.name;
+    it.moves.forEach((name,i)=>{
+      const b=node("button","","move");
+      b.style.setProperty("--accent",it.color);
+      b.append(
+        node("b",keys[i].toUpperCase()),
+        node("span",name),
+        node("small")
+      );
+      b.onclick=()=>attack(keys[i]);
+      root.append(b);
+    });
+  }
+
+  const now=performance.now();
+  Array.from($("abilities").children).forEach((b,i)=>{
+    const remaining=Math.max(
+      0,(cooldowns.get(it.name+":"+keys[i])||0)-now
+    );
+    b.disabled=remaining>0 || player.energy<costs[i];
+    b.style.setProperty(
+      "--cooldown",
+      clamp(remaining/cooldownMs[i]*100,0,100)+"%"
+    );
+    b.lastElementChild.textContent=remaining>0
+      ?(remaining/1000).toFixed(1)+"s"
+      :costs[i]?"⚡ "+costs[i]:"Ready";
+  });
 }
-
-const q=player.quest;
-const def=questDef(q);
-
-$("questInfo").textContent=def
-?q.target+" "+q.progress+"/"+def.count+" · "+def.area
-:"Press E near the Quest Master to choose a quest.";
-
-const select=$("equipment");
-
-if(select.options.length!==player.owned.length){
-select.replaceChildren(
-...player.owned.map(n=>new Option(n,n))
-);
-}
-
-select.value=player.equipped;
-
-if(shownEquipment!==it.name){
-const root=$("abilities");
-root.replaceChildren();
-shownEquipment=it.name;
-
-it.moves.forEach((name,i)=>{
-const b=node("button");
-b.style.borderColor=it.color;
-b.append(
-node("b",keys[i].toUpperCase()),
-node("span",name),
-node("small")
-);
-b.onclick=()=>attack(keys[i]);
-root.append(b);
-});
-}
-
-const now=performance.now();
-
-Array.from($("abilities").children).forEach((b,i)=>{
-const remaining=Math.max(
-0,(abilityTimers.get(it.name+":"+keys[i])||0)-now
-);
-
-b.disabled=remaining>0||player.energy<costs[i];
-
-b.lastElementChild.textContent=
-remaining>0
-?(remaining/1000).toFixed(1)+"s"
-:costs[i]?"⚡ "+costs[i]:"Ready";
-});
-}
-
-// ===============================
-// PLAYER MOVEMENT
-// ===============================
 
 function updatePlayer(dt){
-const dx=
-Number(pressed.has("d")||pressed.has("arrowright"))-
-Number(pressed.has("a")||pressed.has("arrowleft"));
+  const dx=
+    Number(pressed.has("d")||pressed.has("arrowright"))-
+    Number(pressed.has("a")||pressed.has("arrowleft"));
+  const dy=
+    Number(pressed.has("s")||pressed.has("arrowdown"))-
+    Number(pressed.has("w")||pressed.has("arrowup"));
 
-const dy=
-Number(pressed.has("s")||pressed.has("arrowdown"))-
-Number(pressed.has("w")||pressed.has("arrowup"));
+  moving=Boolean(dx||dy);
+  if(moving){
+    const len=Math.hypot(dx,dy);
+    const place=island(),it=gear();
+    facing={x:dx/len,y:dy/len};
+    if(dx!==dy) facingRight=dx-dy>0;
 
-moving=Boolean(dx||dy);
+    const old={x:player.x,y:player.y};
+    player.x=clamp(
+      player.x+facing.x*(it.speed||8)*dt,
+      place.start+50,place.start+SIZE-50
+    );
+    player.y=clamp(
+      player.y+facing.y*(it.speed||8)*dt,
+      50,SIZE-50
+    );
 
-if(moving){
-const len=Math.hypot(dx,dy);
-const place=island();
-const it=gear();
+    trailTime+=dt;
+    if(trailTime>=5 && it.type==="car" && !motion.matches){
+      vehicleTrail(it,forward(old,-20),player);
+      trailTime=0;
+    }
+  }
 
-facing={x:dx/len,y:dy/len};
-if(dx!==dy)facingRight=dx-dy>0;
-
-const old={x:player.x,y:player.y};
-
-player.x=clamp(
-player.x+facing.x*(it.speed||8)*dt,
-place.start+50,place.start+SIZE-50
-);
-
-player.y=clamp(
-player.y+facing.y*(it.speed||8)*dt,
-50,SIZE-50
-);
-
-if(it.type==="car"&&Math.random()<.16){
-vehicleTrail(it,old,player);
+  player.energy=Math.min(maxEnergy(),player.energy+.2*dt);
+  camera.x+=(player.x-camera.x)*.15;
+  camera.y+=(player.y-camera.y)*.15;
 }
-}
-
-player.energy=Math.min(maxEnergy(),player.energy+.2*dt);
-
-camera.x+=(player.x-camera.x)*.15;
-camera.y+=(player.y-camera.y)*.15;
-}
-
-// ===============================
-// MAIN GAME LOOP
-// ===============================
 
 function resize(){
-const dpr=Math.min(devicePixelRatio||1,2);
-const box=canvas.getBoundingClientRect();
-
-canvas.width=Math.max(1,Math.round(box.width*dpr));
-canvas.height=Math.max(1,Math.round(box.height*dpr));
-
-ctx.setTransform(dpr,0,0,dpr,0,0);
+  const box=canvas.getBoundingClientRect();
+  const dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.max(1,Math.round(box.width*dpr));
+  canvas.height=Math.max(1,Math.round(box.height*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);
 }
 
 function frame(now){
-const dt=Math.min((now-lastFrame)/16.67||1,2);
-lastFrame=now;
+  const dt=Math.min((now-lastFrame)/16.67||1,2);
+  lastFrame=now;
+  const active=playing&&!menu;
 
-const active=playing&&!menu;
+  if(active){
+    updatePlayer(dt);
+    updateEnemies(dt,now);
+    spawnTimer+=dt;
+    saveTimer+=dt;
+    hudTimer+=dt;
 
-if(active){
-updatePlayer(dt);
-updateEnemies(dt,now);
+    if(spawnTimer>120){
+      spawnTimer=0;
+      maintainSpawns();
+    }
+    if(saveTimer>600){
+      saveTimer=0;
+      save();
+    }
+    if(hudTimer>7){
+      hudTimer=0;
+      updateHUD();
+    }
+  }
 
-spawnTimer+=dt;
-saveTimer+=dt;
-hudTimer+=dt;
+  ctx.save();
+  if(active && shake>.2 && !motion.matches){
+    ctx.translate(rand(-shake,shake),rand(-shake,shake));
+    shake*=.83;
+  }
 
-if(spawnTimer>120){
-spawnTimer=0;
-maintainSpawns();
+  drawGround();
+  const npc=master();
+  const visible=enemies
+    .filter(e=>e.island===island().name && dist(e,player)<1700)
+    .map(e=>({
+      depth:e.x+e.y,
+      draw:()=>drawEnemy(e)
+    }));
+
+  visible.push(
+    {depth:npc.x+npc.y,draw:drawMaster},
+    {depth:player.x+player.y,draw:()=>drawPlayer(now)}
+  );
+  visible.sort((a,b)=>a.depth-b.depth);
+
+  for(const entry of visible) entry.draw();
+  drawEffects(active?dt:0);
+  ctx.restore();
+  drawMap();
+  requestAnimationFrame(frame);
 }
 
-if(saveTimer>600){
-saveTimer=0;
-save();
-}
-
-if(hudTimer>7){
-hudTimer=0;
-updateHUD();
-}
-}
-
-ctx.save();
-
-if(active&&shake>.2){
-ctx.translate(rand(-shake,shake),rand(-shake,shake));
-shake*=.83;
-}
-
-drawGround();
-
-const npc=master();
-
-const visible=enemies
-.filter(e=>e.island===island().name&&dist(e,player)<1700)
-.map(e=>({
-depth:e.x+e.y,
-draw:()=>drawEnemy(e)
-}));
-
-visible.push(
-{depth:npc.x+npc.y,draw:drawMaster},
-{depth:player.x+player.y,draw:()=>drawPlayer(now)}
-);
-
-visible.sort((a,b)=>a.depth-b.depth);
-
-for(const entry of visible){
-entry.draw();
-}
-
-drawEffects(active?dt:0);
-
-ctx.restore();
-
-drawMap();
-
-requestAnimationFrame(frame);
-}
-
-// ===============================
-// BUTTONS AND CONTROLS
-// ===============================
-
+/* Buttons */
 $("start").onclick=()=>{
-playing=true;
-$("overlay").hidden=true;
-resize();
-notice("Welcome to Blox Cars Version 1.3!");
+  playing=true;
+  $("overlay").hidden=true;
+  resize();
+  notice("Press E near the Quest Master to choose a quest!");
 };
-
 $("close").onclick=closeMenu;
 $("save").onclick=()=>save(false);
 $("questButton").onclick=interact;
 $("equipment").onchange=e=>equip(e.target.value);
 
 document.querySelectorAll("[data-menu]").forEach(b=>{
-b.onclick=()=>openMenu(b.dataset.menu);
+  b.onclick=()=>openMenu(b.dataset.menu);
 });
-
 document.querySelectorAll("[data-travel]").forEach(b=>{
-b.onclick=()=>travel(b.dataset.travel);
+  b.onclick=()=>travel(b.dataset.travel);
 });
-
 document.querySelectorAll("[data-attack]").forEach(b=>{
-b.onclick=()=>attack(b.dataset.attack);
+  b.onclick=()=>attack(b.dataset.attack);
 });
-
 document.querySelectorAll("[data-move]").forEach(b=>{
-const stop=()=>pressed.delete(b.dataset.move);
-
-b.onpointerdown=e=>{
-e.preventDefault();
-pressed.add(b.dataset.move);
-b.setPointerCapture(e.pointerId);
-};
-
-b.onpointerup=stop;
-b.onpointercancel=stop;
-b.onlostpointercapture=stop;
+  const stop=()=>pressed.delete(b.dataset.move);
+  b.onpointerdown=e=>{
+    e.preventDefault();
+    pressed.add(b.dataset.move);
+    b.setPointerCapture(e.pointerId);
+  };
+  b.onpointerup=stop;
+  b.onpointercancel=stop;
+  b.onlostpointercapture=stop;
 });
 
 window.addEventListener("keydown",e=>{
-const key=e.key.toLowerCase();
+  const key=e.key.toLowerCase();
 
-if(menu){
-if(key==="escape")closeMenu();
-return;
-}
+  if(menu){
+    if(key==="escape") closeMenu();
+    return;
+  }
+  if(!playing) return;
 
-if(!playing)return;
+  const controlled=[
+    "w","a","s","d",
+    "arrowup","arrowdown","arrowleft","arrowright",
+    "j","z","x","c","f","v","e"
+  ];
+  if(!controlled.includes(key)) return;
 
-const controlled=[
-"w","a","s","d",
-"arrowup","arrowdown","arrowleft","arrowright",
-"j","z","x","c","f","v","e"
-];
+  e.preventDefault();
+  pressed.add(key);
+  if(e.repeat) return;
 
-if(!controlled.includes(key))return;
-
-e.preventDefault();
-pressed.add(key);
-
-if(e.repeat)return;
-
-if(key==="e")interact();
-else if(key==="j")attack("m1");
-else if(keys.includes(key))attack(key);
+  if(key==="e") interact();
+  else if(key==="j") attack("m1");
+  else if(keys.includes(key)) attack(key);
 });
 
 window.addEventListener("keyup",e=>{
-pressed.delete(e.key.toLowerCase());
+  pressed.delete(e.key.toLowerCase());
 });
-
-window.addEventListener("blur",()=>{
-pressed.clear();
-});
-
-window.addEventListener("pagehide",()=>{
-save();
-});
-
+window.addEventListener("blur",()=>pressed.clear());
+window.addEventListener("pagehide",()=>save());
 window.addEventListener("resize",resize);
 
-canvas.onpointerdown=()=>{
-attack("m1");
-};
-
-// ===============================
-// GAME STARTUP
-// ===============================
+canvas.onpointerdown=()=>attack("m1");
 
 player.hp=clamp(Number(player.hp)||maxHP(),1,maxHP());
-player.energy=clamp(Number(player.energy)||maxEnergy(),0,maxEnergy());
-
-if(player.quest){
-const def=questDef(player.quest);
-if(!def||player.level<def.level){
-player.quest=null;
-}
-}
+player.energy=clamp(Number(player.energy)||0,0,maxEnergy());
 
 resize();
 spawnInitial();
 updateHUD();
 requestAnimationFrame(frame);
-
 </script>
 </body>
 </html>
