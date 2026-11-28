@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blox Cars — Update 1</title>
+<title>Blox Cars — Version 1.1</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;color:white;font:13px Arial,sans-serif}
@@ -100,7 +100,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
       <div id="overlay">
         <div>
           <h1>🚗 BLOX CARS</h1>
-          <h2>UPDATE 1</h2>
+          <h2>Version 1.1</h2>
           <p>Three islands • Five rebirths • Cars, swords and guns</p>
           <p>WASD = Move • J/Click = M1 • Z X C F V = Abilities • E = Quest</p>
           <button class="gold" onclick="startGame()">▶ START ADVENTURE</button>
@@ -181,7 +181,10 @@ const MIN_NPC_DISTANCE = 450;
 const MIN_PLAYER_SPAWN_DISTANCE = 550;
 const MAX_PLAYER_SPAWN_DISTANCE = 2500;
 const QUEST_CLEARANCE = 600;
+
+// Existing players' progress is stored under this key.
 const SAVE_KEY = "blox_cars_update1_north_south";
+
 const rand = (a,b) => a + Math.random() * (b-a);
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
@@ -385,7 +388,7 @@ function openModal(type){
 
   if(type==="home"){
     $("modalContent").innerHTML = `
-      <h1>BLOX CARS — UPDATE 1</h1>
+      <h1>BLOX CARS — Version 1.1</h1>
       <p>Developed by Blox Studios.</p>
       <p>Explore Jungle, Benge and Ice. Each island is 20,000 × 20,000 units.</p>
       <p>🐒 Monkeys: NORTH of Jungle.</p>
