@@ -1079,5 +1079,196 @@ function initialize() {
 initialize();
 
 </script>
+  <script>
+(() => {
+  const walletKey = "bloxStudios.coinWallet";
+  const rewards = {
+    jungleMonkey: 2,
+    academy100: 3,
+    academy1000: 5
+  };
+
+  function readWallet() {
+    const saved = localStorage.getItem(walletKey);
+    return saved ? JSON.parse(saved) : { coins: 0, claimed: [] };
+  }
+
+  const counter = document.createElement("output");
+  counter.style.cssText = `
+    position: fixed; bottom: 16px; right: 16px; z-index: 1000;
+    padding: 10px 16px; border-radius: 20px;
+    background: #162540; color: #ffd46a; font: bold 16px Arial;
+  `;
+  document.body.appendChild(counter);
+
+  function showBalance() {
+    counter.textContent = `🪙 ${readWallet().coins} Blox Coins`;
+  }
+
+  function saveWallet(wallet) {
+    localStorage.setItem(walletKey, JSON.stringify(wallet));
+    showBalance();
+  }
+
+  window.BloxCoins = {
+    reward(quest) {
+      const wallet = readWallet();
+      if (!Object.hasOwn(rewards, quest) || wallet.claimed.includes(quest)) {
+        return false;
+      }
+      wallet.claimed.push(quest);
+      wallet.coins += rewards[quest];
+      saveWallet(wallet);
+      return true;
+    },
+
+    spend(price) {
+      const wallet = readWallet();
+      if (!Number.isSafeInteger(price) || price < 1 || wallet.coins < price) {
+        return false;
+      }
+      wallet.coins -= price;
+      saveWallet(wallet);
+      return true;
+    }
+  };
+
+  showBalance();
+  window.addEventListener("storage", showBalance);
+})();
+</script>
+  <script>
+(() => {
+  const projects = [
+    ["Blox Cars", "blox cars.html"],
+    ["Blox Academy", "blox accademy.html"],
+    ["Blox Meetings", "blox meetings.html"],
+    ["Blox News", "blox news.html"],
+    ["Blox Chat", "blox_chat.html"],
+    ["Blox Tube", "blox tube.html"],
+    ["Blox Market", "blox market.html"],
+    ["Blox AI", "blox ai.html"],
+    ["Blox Games", "blox games.html"],
+    ["Blox Tuition", "blox tuition.html"],
+    ["Blox Learning", "blox learning.html"]
+  ];
+
+  const walletKey = "bloxStudios.coinWallet";
+
+  function readWallet() {
+    const saved = localStorage.getItem(walletKey);
+    return saved ? JSON.parse(saved) : { coins: 0, claimed: [] };
+  }
+
+  const board = document.createElement("section");
+  board.id = "visitQuests";
+  board.innerHTML = `
+    <h2>🪙 Blox Quests</h2>
+    <p>Visit a project using its quest button to earn 1 Blox Coin.</p>
+    <div class="projectGrid"></div>
+  `;
+  document.getElementById("projects").after(board);
+  const grid = board.querySelector(".projectGrid");
+
+  function showQuests() {
+    const wallet = readWallet();
+    grid.replaceChildren();
+
+    for (const [name, file] of projects) {
+      const questId = "visit:" + file;
+      const completed = wallet.claimed.includes(questId);
+
+      const card = document.createElement("article");
+      card.className = "projectCard";
+
+      const title = document.createElement("h3");
+      title.textContent = "Visit " + name;
+
+      const reward = document.createElement("p");
+      reward.textContent = completed ? "✅ Completed · 1 coin earned" : "🪙 Reward: 1 coin";
+
+      const link = document.createElement("a");
+      link.className = "button primary";
+      link.href = file;
+      link.textContent = completed ? "Visit again" : "Visit " + name;
+
+      link.addEventListener("click", () => {
+        const current = readWallet();
+        if (current.claimed.includes(questId)) return;
+
+        current.coins += 1;
+        current.claimed.push(questId);
+        localStorage.setItem(walletKey, JSON.stringify(current));
+        window.dispatchEvent(new Event("storage"));
+      });
+
+      card.append(title, reward, link);
+      grid.append(card);
+    }
+  }
+
+  showQuests();
+  window.addEventListener("pageshow", showQuests);
+  window.addEventListener("storage", showQuests);
+})();
+</script>
+  <section id="proShop" class="projectCard">
+  <h2>⭐ Blox Studios Pro</h2>
+  <p>Price: 🪙 10 Blox Coins</p>
+  <button type="button" class="button primary" id="buyPro">Buy Pro</button>
+  <p id="proStatus" role="status"></p>
+</section>
+
+<script>
+(() => {
+  const walletKey = "bloxStudios.coinWallet";
+  const price = 10;
+  const button = document.getElementById("buyPro");
+  const status = document.getElementById("proStatus");
+
+  function readWallet() {
+    const saved = localStorage.getItem(walletKey);
+    return saved ? JSON.parse(saved) : { coins: 0, claimed: [] };
+  }
+
+  function updateShop() {
+    const wallet = readWallet();
+    button.disabled = wallet.proPurchased === true || wallet.coins < price;
+
+    if (wallet.proPurchased) {
+      button.textContent = "✓ Purchased";
+      status.textContent = "You own Blox Studios Pro.";
+    } else {
+      button.textContent = "Buy Pro · 10 coins";
+      status.textContent = wallet.coins < price
+        ? `You need ${price - wallet.coins} more coins.`
+        : "You have enough coins to buy Pro.";
+    }
+  }
+
+  button.addEventListener("click", () => {
+    const wallet = readWallet();
+
+    if (wallet.proPurchased || wallet.coins < price) {
+      updateShop();
+      return;
+    }
+
+    wallet.coins -= price;
+    wallet.proPurchased = true;
+
+    // Save the deduction and purchase together, keeping completed quests.
+    localStorage.setItem(walletKey, JSON.stringify(wallet));
+
+    // Refresh the existing coin counter and shop on this page.
+    window.dispatchEvent(new Event("storage"));
+    status.textContent = `Purchased! You have ${wallet.coins} coins left.`;
+  });
+
+  window.addEventListener("storage", updateShop);
+  window.addEventListener("pageshow", updateShop);
+  updateShop();
+})();
+</script>
 </body>
 </html>
