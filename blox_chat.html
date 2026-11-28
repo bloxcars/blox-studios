@@ -1,32 +1,902 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blox Chat | Blox Studios</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blox Chat 1.1 | Blox Studios</title>
 <style>
-:root{font-family:Inter,system-ui,Arial,sans-serif;color:#eaf3f4;background:#0b141a}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}.auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at top,#153f40,#0b141a 65%)}.auth-card{width:min(420px,100%);background:#202c33;border:1px solid #35454c;padding:32px;border-radius:20px;box-shadow:0 18px 70px #0006}.logo{font-size:34px;font-weight:900;color:#25d366}.subtitle{color:#aebac1;line-height:1.5}.field{display:block;margin:18px 0 7px;font-size:14px;color:#d1e3e4}input{width:100%;background:#111b21;color:#fff;border:1px solid #43555b;border-radius:10px;padding:13px;outline:none}input:focus{border-color:#25d366}.primary{background:#25d366;color:#052016;border-radius:10px;padding:13px 16px;font-weight:800;width:100%;margin-top:22px}.note{font-size:12px;color:#aebac1;line-height:1.5}.app{height:100dvh;display:grid;grid-template-columns:340px minmax(0,1fr);max-width:1500px;margin:auto;background:#111b21}.sidebar{border-right:1px solid #2b3940;display:flex;flex-direction:column;min-height:0}.side-head{padding:20px 18px 12px;background:#202c33;display:flex;align-items:center;justify-content:space-between}.side-head h1{margin:0;font-size:23px}.side-head button,.chat-head button{background:transparent;color:#aebac1;font-size:22px}.me{font-size:12px;color:#aebac1;margin-top:4px}.search{padding:12px}.search input{background:#202c33;border:0}.contacts{overflow:auto;flex:1}.contact{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;color:#fff;padding:14px 16px;border-bottom:1px solid #202c33}.contact:hover,.contact.active{background:#2a3942}.avatar{width:45px;height:45px;border-radius:50%;display:grid;place-items:center;background:#126b5e;color:#fff;font-weight:800;flex-shrink:0}.contact-title{font-weight:700}.preview{font-size:13px;color:#aebac1;margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:220px}.side-foot{padding:10px 16px;color:#9eafb7;font-size:12px;border-top:1px solid #2b3940}.chat{display:flex;flex-direction:column;min-width:0;min-height:0}.chat-head{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#202c33;min-height:70px}.chat-head .name{font-weight:750}.chat-head .status{color:#aebac1;font-size:12px;margin-top:4px}.messages{flex:1;overflow:auto;padding:22px clamp(12px,5%,75px);display:flex;flex-direction:column;gap:10px;background-color:#0b141a;background-image:radial-gradient(#23343a 1px,transparent 1px);background-size:30px 30px}.bubble{max-width:min(78%,480px);padding:10px 12px 7px;border-radius:11px;line-height:1.45;overflow-wrap:anywhere;background:#202c33;align-self:flex-start;box-shadow:0 1px 2px #0004}.bubble.mine{background:#005c4b;align-self:flex-end}.time{font-size:10px;color:#b8c8ca;text-align:right;margin-top:5px}.composer{display:flex;gap:10px;padding:12px 18px;background:#202c33}.composer input{background:#2a3942;border:0;border-radius:22px}.send{background:#25d366;color:#063327;border-radius:50%;width:46px;height:46px;flex-shrink:0;font-size:20px}.empty{margin:auto;text-align:center;color:#aebac1;padding:24px}.empty h2{color:#eaf3f4}.back{display:none}@media(max-width:680px){.app{display:block}.sidebar,.chat{height:100dvh}.chat{display:none}.app.show-chat .sidebar{display:none}.app.show-chat .chat{display:flex}.back{display:block}.messages{padding:15px}.bubble{max-width:85%}}
+:root{
+  --bg:#0b141a;
+  --side:#111b21;
+  --panel:#202c33;
+  --panel2:#2a3942;
+  --text:#eaf3f4;
+  --muted:#aebac1;
+  --line:#35454c;
+  --accent:#25d366;
+  --mine:#005c4b;
+}
+body.light{
+  --bg:#edf4f7;
+  --side:#fff;
+  --panel:#e8eff3;
+  --panel2:#d9e5eb;
+  --text:#17282e;
+  --muted:#5b737e;
+  --line:#c6d7df;
+  --accent:#159c67;
+  --mine:#b1e9cc;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%}
+body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+.auth{min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at top,#154942,var(--bg) 65%)}
+.auth-card{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);padding:30px;border-radius:20px;box-shadow:0 18px 65px #0005}
+.logo{font-size:32px;font-weight:900;color:var(--accent)}
+.subtitle,.note{color:var(--muted);line-height:1.6}
+.note{font-size:12px}
+.field{display:block;margin:18px 0 7px;font-size:14px}
+input,textarea{width:100%;background:var(--side);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+.primary{background:var(--accent);color:#06251a;border-radius:10px;padding:13px 16px;font-weight:800}
+.auth .primary{width:100%;margin-top:20px}
+.app{height:100dvh;display:grid;grid-template-columns:350px minmax(0,1fr);max-width:1600px;margin:auto;background:var(--side)}
+.sidebar{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.side-head{background:var(--panel);padding:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.side-head h1{margin:0;font-size:22px}
+.me{color:var(--muted);font-size:12px;margin-top:5px}
+.icon-btn{background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 11px;font-size:17px}
+.side-actions{display:flex;gap:6px}
+.search{padding:12px}
+.search input{background:var(--panel);border:0}
+.contact-list{flex:1;min-height:0;overflow:auto}
+.contact{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:var(--text);padding:13px 15px;border-bottom:1px solid var(--line)}
+.contact:hover,.contact.active{background:var(--panel2)}
+.avatar{width:45px;height:45px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:#126b5e;color:white;font-size:20px;font-weight:900;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.contact-info{flex:1;min-width:0}
+.contact-title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview{font-size:12px;color:var(--muted);margin-top:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.unread{background:var(--accent);color:#06251a;font-weight:bold;font-size:11px;border-radius:20px;padding:4px 7px}
+.side-foot{padding:11px 15px;font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
+.chat{display:flex;flex-direction:column;min-height:0;min-width:0}
+.chat-head{display:flex;align-items:center;gap:12px;background:var(--panel);padding:12px 16px;min-height:72px;border-bottom:1px solid var(--line)}
+.chat-person{flex:1;min-width:0}
+.chat-name{font-weight:800}
+.chat-status{font-size:12px;color:var(--muted);margin-top:4px}
+.messages{flex:1;min-height:0;overflow:auto;padding:20px clamp(12px,5%,75px);display:flex;flex-direction:column;gap:10px;background-color:var(--bg);background-image:radial-gradient(#60717b22 1px,transparent 1px);background-size:30px 30px}
+.bubble{max-width:min(82%,530px);align-self:flex-start;background:var(--panel);border-radius:12px;padding:10px 12px;line-height:1.55;overflow-wrap:anywhere;box-shadow:0 1px 3px #0002}
+.bubble.mine{align-self:flex-end;background:var(--mine)}
+.bubble .sender{font-size:11px;font-weight:bold;color:var(--accent);margin-bottom:5px}
+.message-image{display:block;max-width:280px;width:100%;max-height:280px;object-fit:contain;border-radius:9px;margin-bottom:7px}
+.message-text{white-space:pre-wrap}
+.message-meta{font-size:10px;color:var(--muted);text-align:right;margin-top:5px}
+.message-actions{display:flex;justify-content:flex-end;gap:5px;margin-top:5px}
+.message-actions button{background:transparent;color:var(--muted);font-size:13px;padding:4px;border-radius:6px}
+.reactions{font-size:13px;margin-top:6px}
+.composer{display:flex;align-items:end;gap:9px;padding:12px;background:var(--panel)}
+.composer textarea{flex:1;min-width:0;min-height:43px;max-height:130px;resize:vertical;background:var(--panel2);border:0;border-radius:20px}
+.send{background:var(--accent);color:#073025;border-radius:50%;height:45px;width:45px;flex-shrink:0;font-size:20px}
+.empty{margin:auto;text-align:center;color:var(--muted);padding:25px}
+.modal-backdrop{position:fixed;inset:0;background:#0009;z-index:20;display:grid;place-items:center;padding:18px}
+.modal{width:min(440px,100%);max-height:90dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.modal h2{margin-top:0}
+.modal .row{display:flex;gap:8px;margin-top:12px}
+.modal .row button{flex:1}
+.modal label{display:block;margin:15px 0 6px;font-size:13px}
+.modal small{color:var(--muted)}
+.back{display:none}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:40;padding:12px 18px;background:#146e60;color:white;border-radius:10px;display:none;text-align:center}
+@media(max-width:700px){
+  .app{display:block}
+  .sidebar,.chat{height:100dvh}
+  .chat{display:none}
+  .app.show-chat .sidebar{display:none}
+  .app.show-chat .chat{display:flex}
+  .back{display:block}
+  .messages{padding:12px}
+  .bubble{max-width:88%}
+  .side-head h1{font-size:19px}
+}
 </style>
 </head>
 <body>
-<section id="auth" class="auth"><div class="auth-card"><div class="logo">◉ Blox Chat</div><h2>Create your account</h2><p class="subtitle">A messaging demo by Blox Studios. Enter a display name and phone number to get started.</p><form id="signup"><label class="field" for="username">Your name</label><input id="username" maxlength="35" autocomplete="nickname" placeholder="e.g. Khaled" required><label class="field" for="phone">Phone number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="e.g. +966 5X XXX XXXX" required><button class="primary" type="submit">Create account</button></form><p class="note">Demo only: no SMS verification, online accounts, or real message delivery. Data stays in this browser.</p></div></section>
-<main id="app" class="app hidden"><aside class="sidebar"><div class="side-head"><div><h1>◉ Blox Chat</h1><div id="my-info" class="me"></div></div><button id="logout" title="Reset demo">⎋</button></div><div class="search"><input id="search" placeholder="Search chats" aria-label="Search chats"></div><div id="contacts" class="contacts"></div><div class="side-foot">Blox Studios · Local demo · Not connected to real users</div></aside><section class="chat"><header class="chat-head"><button id="back" class="back" aria-label="Back to chats">‹</button><div class="avatar" id="chat-avatar">B</div><div><div id="chat-name" class="name">Blox Chat</div><div id="chat-status" class="status">Demo conversation</div></div></header><div id="messages" class="messages"></div><form id="composer" class="composer"><input id="message" maxlength="2000" autocomplete="off" placeholder="Type a message" aria-label="Message" required><button class="send" type="submit" aria-label="Send message">➤</button></form></section></main>
+
+<!-- SIGNUP -->
+<section id="auth" class="auth">
+  <div class="auth-card">
+    <div class="logo">◉ Blox Chat</div>
+    <h2>Create Your Profile</h2>
+    <p class="subtitle">Welcome to Blox Chat Version 1.1!</p>
+    <form id="signup">
+      <label class="field" for="username">Display Name</label>
+      <input id="username" maxlength="35" placeholder="e.g. Khaled" required>
+      <label class="field" for="phone">Phone Number (Optional)</label>
+      <input id="phone" type="tel" maxlength="20" placeholder="Optional — not used for messaging">
+      <button class="primary" type="submit">🚀 Start Blox Chat</button>
+    </form>
+    <p class="note">
+      This is a local demo. No real accounts, SMS verification,
+      online friends, or message delivery. You don't need to enter
+      a real phone number.
+    </p>
+  </div>
+</section>
+
+<!-- CHAT APP -->
+<main id="app" class="app hidden">
+
+  <aside class="sidebar">
+    <div class="side-head">
+      <div>
+        <h1>◉ Blox Chat</h1>
+        <div class="me" id="my-info"></div>
+      </div>
+      <div class="side-actions">
+        <button class="icon-btn" id="newGroup" title="New group">👥</button>
+        <button class="icon-btn" id="settings" title="Settings">⚙️</button>
+      </div>
+    </div>
+
+    <div class="search">
+      <input id="search" placeholder="🔎 Search conversations or messages">
+    </div>
+
+    <div id="contacts" class="contact-list"></div>
+
+    <div class="side-foot">
+      Blox Studios • Local Messaging Demo • Version 1.1
+    </div>
+  </aside>
+
+  <section class="chat">
+    <header class="chat-head">
+      <button class="icon-btn back" id="back">‹</button>
+      <div class="avatar" id="chat-avatar">B</div>
+      <div class="chat-person">
+        <div id="chat-name" class="chat-name">Blox Chat</div>
+        <div id="chat-status" class="chat-status">Local demo</div>
+      </div>
+      <button class="icon-btn" id="chatInfo" title="Conversation info">ⓘ</button>
+    </header>
+
+    <div id="messages" class="messages"></div>
+
+    <form id="composer" class="composer">
+      <button type="button" class="icon-btn" id="attach" title="Attach image">📎</button>
+      <input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden">
+      <textarea id="message" maxlength="2000" placeholder="Type a message..." rows="1"></textarea>
+      <button class="send" type="submit" aria-label="Send">➤</button>
+    </form>
+  </section>
+
+</main>
+
+<!-- SETTINGS MODAL -->
+<div id="settingsModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h2>⚙️ Blox Chat Settings</h2>
+    <label for="editName">Display Name</label>
+    <input id="editName" maxlength="35">
+    <label for="avatarFile">Profile Picture</label>
+    <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp">
+    <small>Small images only, saved locally in this browser.</small>
+    <div class="row">
+      <button class="primary" id="saveSettings">💾 Save</button>
+      <button class="icon-btn" id="closeSettings">Cancel</button>
+    </div>
+    <div class="row">
+      <button class="icon-btn" id="themeButton">🌙 / ☀️ Theme</button>
+    </div>
+    <div class="row">
+      <button class="icon-btn" id="resetAccount">🗑️ Reset Demo</button>
+    </div>
+  </div>
+</div>
+
+<!-- GROUP MODAL -->
+<div id="groupModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h2>👥 Create Group Chat</h2>
+    <label for="groupName">Group Name</label>
+    <input id="groupName" maxlength="40" placeholder="Blox Developers">
+    <p class="note">This creates a local group demo. It cannot invite real users yet.</p>
+    <div class="row">
+      <button class="primary" id="saveGroup">Create Group</button>
+      <button class="icon-btn" id="cancelGroup">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
 <script>
-'use strict';
-const $=id=>document.getElementById(id);
-const demoContacts=[{id:'welcome',name:'Blox Studios',initial:'B',intro:'Welcome to Blox Chat! This is a demo conversation.'},{id:'helper',name:'Demo Friend',initial:'D',intro:'Hi! Messages here are only saved in your browser.'},{id:'team',name:'Blox Team',initial:'T',intro:'Ready to build something awesome?'}];
-let profile=null,selected='welcome',chats={};
-const storeKey='blox-chat-demo-v1';
-function save(){try{localStorage.setItem(storeKey,JSON.stringify({profile,chats}));}catch(e){console.warn('Browser storage unavailable');}}
-function load(){try{const raw=JSON.parse(localStorage.getItem(storeKey)||'null');if(raw&&raw.profile&&typeof raw.profile.name==='string'&&typeof raw.profile.phone==='string'){profile=raw.profile;chats=raw.chats&&typeof raw.chats==='object'?raw.chats:{};}}catch(e){}}
-function messagesFor(id){if(!Array.isArray(chats[id]))chats[id]=[{text:demoContacts.find(c=>c.id===id).intro,mine:false,time:'Welcome'}];return chats[id];}
-function renderContacts(){const q=$('search').value.trim().toLowerCase();$('contacts').replaceChildren();for(const c of demoContacts.filter(c=>c.name.toLowerCase().includes(q))){const button=document.createElement('button');button.className='contact'+(selected===c.id?' active':'');const av=document.createElement('div');av.className='avatar';av.textContent=c.initial;const info=document.createElement('div');info.style.minWidth='0';const name=document.createElement('div');name.className='contact-title';name.textContent=c.name;const preview=document.createElement('div');preview.className='preview';preview.textContent=messagesFor(c.id).at(-1)?.text||'';info.append(name,preview);button.append(av,info);button.addEventListener('click',()=>{selected=c.id;$('app').classList.add('show-chat');render();});$('contacts').append(button);}}
-function renderMessages(){const c=demoContacts.find(c=>c.id===selected);$('chat-name').textContent=c.name;$('chat-avatar').textContent=c.initial;$('messages').replaceChildren();for(const m of messagesFor(selected)){if(!m||typeof m.text!=='string')continue;const b=document.createElement('div');b.className='bubble'+(m.mine?' mine':'');const t=document.createElement('div');t.textContent=m.text;const stamp=document.createElement('div');stamp.className='time';stamp.textContent=typeof m.time==='string'?m.time:'';b.append(t,stamp);$('messages').append(b);}$('messages').scrollTop=$('messages').scrollHeight;}
-function render(){if(!profile){$('auth').classList.remove('hidden');$('app').classList.add('hidden');return;}$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('my-info').textContent=profile.name+' · '+profile.phone;renderContacts();renderMessages();}
-$('signup').addEventListener('submit',e=>{e.preventDefault();const name=$('username').value.trim();const phone=$('phone').value.trim();if(!name||!/^\+?[0-9\s()-]{7,20}$/.test(phone)){alert('Enter a name and a valid-looking phone number.');return;}profile={name,phone};save();render();});
-$('composer').addEventListener('submit',e=>{e.preventDefault();const text=$('message').value.trim();if(!text)return;messagesFor(selected).push({text,mine:true,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});$('message').value='';save();renderContacts();renderMessages();$('message').focus();});
-$('search').addEventListener('input',renderContacts);
-$('back').addEventListener('click',()=>$('app').classList.remove('show-chat'));
-$('logout').addEventListener('click',()=>{if(confirm('Reset this demo account and delete its local messages?')){localStorage.removeItem(storeKey);profile=null;chats={};$('app').classList.remove('show-chat');render();}});
-load();render();
+"use strict";
+
+/* ======================================
+             BLOX CHAT V1.1
+====================================== */
+
+const $ = id => document.getElementById(id);
+
+const STORAGE_KEY = "blox-chat-demo-v1";
+const THEME_KEY = "blox-chat-theme-v11";
+
+const demoContacts = [
+  {
+    id:"welcome",
+    name:"Blox Studios",
+    initial:"B",
+    intro:"Welcome to Blox Chat! This is a demo conversation.",
+    group:false
+  },
+  {
+    id:"helper",
+    name:"Demo Friend",
+    initial:"D",
+    intro:"Hi! Messages here are only saved in your browser.",
+    group:false
+  },
+  {
+    id:"team",
+    name:"Blox Team",
+    initial:"T",
+    intro:"Ready to build something awesome?",
+    group:true
+  }
+];
+
+let profile = null;
+let selected = "welcome";
+let chats = {};
+let groups = [];
+let unread = {};
+let notificationPermissionAsked = false;
+
+/* ======================================
+               STORAGE
+====================================== */
+
+function save() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        profile,
+        chats,
+        groups,
+        unread
+      })
+    );
+  } catch (error) {
+    toast("Storage is full. Try removing large images.");
+  }
+}
+
+function load() {
+  try {
+    const raw = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "null"
+    );
+
+    if (raw && raw.profile && typeof raw.profile.name === "string") {
+      profile = raw.profile;
+      chats = raw.chats && typeof raw.chats === "object"
+        ? raw.chats : {};
+      groups = Array.isArray(raw.groups)
+        ? raw.groups : [];
+      unread = raw.unread && typeof raw.unread === "object"
+        ? raw.unread : {};
+    }
+  } catch (error) {
+    console.warn("Could not load messages.", error);
+  }
+}
+
+function contactsList() {
+  return [...demoContacts,...groups];
+}
+
+function findContact(id) {
+  return contactsList().find(contact => contact.id === id);
+}
+
+function messagesFor(id) {
+  if (!Array.isArray(chats[id])) {
+    const contact = findContact(id);
+
+    chats[id] = contact
+      ? [{
+          id:makeId(),
+          text:contact.intro || "Group created!",
+          mine:false,
+          sender:contact.name,
+          time:"Welcome",
+          reactions:{}
+        }]
+      : [];
+  }
+
+  return chats[id];
+}
+
+function makeId() {
+  return Date.now().toString(36) +
+    Math.random().toString(36).slice(2,9);
+}
+
+function nowTime() {
+  return new Date().toLocaleTimeString([],{
+    hour:"2-digit",
+    minute:"2-digit"
+  });
+}
+
+/* ======================================
+               NOTIFICATIONS
+====================================== */
+
+function toast(message) {
+  const box = $("toast");
+
+  box.textContent = message;
+  box.style.display = "block";
+
+  clearTimeout(toast.timer);
+
+  toast.timer = setTimeout(()=>{
+    box.style.display = "none";
+  },2800);
+}
+
+function notifyLocal(message) {
+  /*
+  Only notifications inside this browser.
+  Real remote push notifications need a server.
+  */
+  toast(message);
+}
+
+/* ======================================
+               PROFILE
+====================================== */
+
+$("signup").addEventListener("submit",event=>{
+  event.preventDefault();
+
+  const name = $("username").value.trim();
+  const phone = $("phone").value.trim();
+
+  if (!name) {
+    toast("Please enter a display name.");
+    return;
+  }
+
+  profile = {
+    name,
+    phone,
+    avatar:""
+  };
+
+  save();
+  render();
+});
+
+function resetDemo() {
+  if (!confirm("Delete your local profile, groups, and messages?")) {
+    return;
+  }
+
+  localStorage.removeItem(STORAGE_KEY);
+
+  profile = null;
+  chats = {};
+  groups = [];
+  unread = {};
+  selected = "welcome";
+
+  $("settingsModal").classList.add("hidden");
+  $("app").classList.remove("show-chat");
+
+  render();
+}
+
+/* ======================================
+               AVATARS
+====================================== */
+
+function createAvatar(contact) {
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+
+  if (contact.avatar) {
+    const image = document.createElement("img");
+    image.src = contact.avatar;
+    image.alt = "";
+    avatar.appendChild(image);
+  } else {
+    avatar.textContent = contact.initial ||
+      contact.name.charAt(0).toUpperCase();
+  }
+
+  return avatar;
+}
+
+function setAvatar(element,contact) {
+  element.replaceChildren();
+
+  if (contact.avatar) {
+    const image = document.createElement("img");
+    image.src = contact.avatar;
+    image.alt = "";
+    element.appendChild(image);
+  } else {
+    element.textContent = contact.initial ||
+      contact.name.charAt(0).toUpperCase();
+  }
+}
+
+/* ======================================
+               CONTACTS
+====================================== */
+
+function renderContacts() {
+  const root = $("contacts");
+  const query = $("search").value.trim().toLowerCase();
+
+  root.replaceChildren();
+
+  const results = contactsList().filter(contact=>{
+    const nameMatch = contact.name.toLowerCase().includes(query);
+
+    const messageMatch = messagesFor(contact.id).some(message=>
+      typeof message.text === "string" &&
+      message.text.toLowerCase().includes(query)
+    );
+
+    return nameMatch || messageMatch;
+  });
+
+  if (!results.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "No matching conversations.";
+    root.appendChild(empty);
+    return;
+  }
+
+  for (const contact of results) {
+    const button = document.createElement("button");
+
+    button.className = "contact" +
+      (selected === contact.id ? " active" : "");
+
+    const avatar = createAvatar(contact);
+
+    const info = document.createElement("div");
+    info.className = "contact-info";
+
+    const name = document.createElement("div");
+    name.className = "contact-title";
+    name.textContent = contact.name;
+
+    const preview = document.createElement("div");
+    preview.className = "preview";
+
+    const messages = messagesFor(contact.id);
+    const latest = messages[messages.length-1];
+
+    preview.textContent = latest
+      ? latest.image ? "🖼️ Image" : latest.text
+      : "Start chatting";
+
+    info.append(name,preview);
+
+    button.append(avatar,info);
+
+    if (unread[contact.id] > 0) {
+      const badge = document.createElement("span");
+      badge.className = "unread";
+      badge.textContent = unread[contact.id];
+      button.appendChild(badge);
+    }
+
+    button.onclick = ()=>{
+      selected = contact.id;
+      unread[selected] = 0;
+      save();
+
+      $("app").classList.add("show-chat");
+
+      render();
+    };
+
+    root.appendChild(button);
+  }
+}
+
+/* ======================================
+               MESSAGES
+====================================== */
+
+function renderMessages() {
+  const contact = findContact(selected);
+
+  if (!contact) return;
+
+  $("chat-name").textContent = contact.name;
+  $("chat-status").textContent = contact.group
+    ? "Local group demo • No real members connected"
+    : "Demo contact • Not connected to a real user";
+
+  setAvatar($("chat-avatar"),contact);
+
+  const root = $("messages");
+  root.replaceChildren();
+
+  const messages = messagesFor(selected);
+
+  for (const message of messages) {
+    if (!message || typeof message.text !== "string") {
+      continue;
+    }
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble" +
+      (message.mine ? " mine" : "");
+
+    if (contact.group && !message.mine && message.sender) {
+      const sender = document.createElement("div");
+      sender.className = "sender";
+      sender.textContent = message.sender;
+      bubble.appendChild(sender);
+    }
+
+    if (message.image) {
+      const image = document.createElement("img");
+      image.className = "message-image";
+      image.src = message.image;
+      image.alt = "Shared image";
+      bubble.appendChild(image);
+    }
+
+    if (message.text) {
+      const text = document.createElement("div");
+      text.className = "message-text";
+      text.textContent = message.text;
+      bubble.appendChild(text);
+    }
+
+    const stamp = document.createElement("div");
+    stamp.className = "message-meta";
+    stamp.textContent = message.time || "";
+    bubble.appendChild(stamp);
+
+    if (message.reactions && Object.keys(message.reactions).length) {
+      const reactions = document.createElement("div");
+      reactions.className = "reactions";
+      reactions.textContent = Object.keys(message.reactions)
+        .filter(emoji=>message.reactions[emoji])
+        .join(" ");
+      bubble.appendChild(reactions);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "message-actions";
+
+    ["👍","❤️","😂"].forEach(emoji=>{
+      const button = document.createElement("button");
+      button.textContent = emoji;
+      button.title = "React "+emoji;
+
+      button.onclick = ()=>{
+        if (!message.reactions) message.reactions = {};
+
+        message.reactions[emoji] = !message.reactions[emoji];
+
+        save();
+        renderMessages();
+      };
+
+      actions.appendChild(button);
+    });
+
+    if (message.mine) {
+      const del = document.createElement("button");
+      del.textContent = "🗑️";
+      del.title = "Delete message";
+
+      del.onclick = ()=>{
+        if (!confirm("Delete this local message?")) return;
+
+        chats[selected] = messagesFor(selected).filter(
+          item=>item!==message
+        );
+
+        save();
+        render();
+      };
+
+      actions.appendChild(del);
+    }
+
+    bubble.appendChild(actions);
+    root.appendChild(bubble);
+  }
+
+  root.scrollTop = root.scrollHeight;
+}
+
+/* ======================================
+               SEND MESSAGES
+====================================== */
+
+$("composer").addEventListener("submit",event=>{
+  event.preventDefault();
+
+  const input = $("message");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  messagesFor(selected).push({
+    id:makeId(),
+    text,
+    mine:true,
+    sender:profile.name,
+    time:nowTime(),
+    reactions:{}
+  });
+
+  input.value = "";
+
+  save();
+  renderContacts();
+  renderMessages();
+
+  input.focus();
+});
+
+$("message").addEventListener("keydown",event=>{
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    $("composer").requestSubmit();
+  }
+});
+
+/* ======================================
+               IMAGE SHARING
+====================================== */
+
+$("attach").onclick = ()=>{
+  $("imageFile").click();
+};
+
+$("imageFile").addEventListener("change",event=>{
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const types = [
+    "image/png",
+    "image/jpeg",
+    "image/webp",
+    "image/gif"
+  ];
+
+  if (!types.includes(file.type)) {
+    toast("Choose a PNG, JPG, WEBP, or GIF.");
+    event.target.value = "";
+    return;
+  }
+
+  if (file.size > 300000) {
+    toast("Use an image smaller than 300 KB.");
+    event.target.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = ()=>{
+    messagesFor(selected).push({
+      id:makeId(),
+      text:"",
+      image:reader.result,
+      mine:true,
+      sender:profile.name,
+      time:nowTime(),
+      reactions:{}
+    });
+
+    save();
+    render();
+    toast("🖼️ Image added to this local conversation.");
+  };
+
+  reader.readAsDataURL(file);
+  event.target.value = "";
+});
+
+/* ======================================
+               GROUP CHATS
+====================================== */
+
+$("newGroup").onclick = ()=>{
+  $("groupModal").classList.remove("hidden");
+  $("groupName").focus();
+};
+
+$("cancelGroup").onclick = ()=>{
+  $("groupModal").classList.add("hidden");
+};
+
+$("saveGroup").onclick = ()=>{
+  const name = $("groupName").value.trim();
+
+  if (!name) {
+    toast("Enter a group name.");
+    return;
+  }
+
+  const id = "group-"+makeId();
+
+  groups.push({
+    id,
+    name,
+    initial:"👥",
+    intro:"Welcome to "+name+"! This is a local group demo.",
+    group:true
+  });
+
+  selected = id;
+
+  messagesFor(id);
+
+  $("groupName").value = "";
+  $("groupModal").classList.add("hidden");
+  $("app").classList.add("show-chat");
+
+  save();
+  render();
+
+  notifyLocal("👥 Group created!");
+};
+
+/* ======================================
+               SETTINGS
+====================================== */
+
+$("settings").onclick = ()=>{
+  $("editName").value = profile.name;
+  $("avatarFile").value = "";
+  $("settingsModal").classList.remove("hidden");
+};
+
+$("closeSettings").onclick = ()=>{
+  $("settingsModal").classList.add("hidden");
+};
+
+$("themeButton").onclick = ()=>{
+  document.body.classList.toggle("light");
+
+  localStorage.setItem(
+    THEME_KEY,
+    document.body.classList.contains("light")
+      ? "light"
+      : "dark"
+  );
+};
+
+$("saveSettings").onclick = ()=>{
+  const name = $("editName").value.trim();
+
+  if (!name) {
+    toast("Enter a display name.");
+    return;
+  }
+
+  profile.name = name;
+
+  const file = $("avatarFile").files[0];
+
+  if (!file) {
+    save();
+    $("settingsModal").classList.add("hidden");
+    render();
+    toast("✅ Profile saved!");
+    return;
+  }
+
+  if (
+    !["image/png","image/jpeg","image/webp"].includes(file.type) ||
+    file.size > 200000
+  ) {
+    toast("Choose a PNG, JPG, or WEBP under 200 KB.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = ()=>{
+    profile.avatar = reader.result;
+    save();
+    $("settingsModal").classList.add("hidden");
+    render();
+    toast("✅ Profile picture saved!");
+  };
+
+  reader.readAsDataURL(file);
+};
+
+$("resetAccount").onclick = resetDemo;
+
+/* ======================================
+               CHAT INFO
+====================================== */
+
+$("chatInfo").onclick = ()=>{
+  const contact = findContact(selected);
+  const count = messagesFor(selected).length;
+
+  alert(
+    "💬 "+contact.name+"\n\n"+
+    "Messages: "+count+"\n"+
+    "Type: "+(contact.group?"Group":"Direct Chat")+"\n\n"+
+    "This is a local demo conversation.\n"+
+    "No messages are being delivered to real users."
+  );
+};
+
+/* ======================================
+               SEARCH AND MOBILE
+====================================== */
+
+$("search").addEventListener("input",renderContacts);
+
+$("back").onclick = ()=>{
+  $("app").classList.remove("show-chat");
+  renderContacts();
+};
+
+/* ======================================
+               MAIN RENDER
+====================================== */
+
+function render() {
+  if (!profile) {
+    $("auth").classList.remove("hidden");
+    $("app").classList.add("hidden");
+    return;
+  }
+
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  $("my-info").textContent = "👤 "+profile.name;
+
+  renderContacts();
+  renderMessages();
+}
+
+/* ======================================
+               STARTUP
+====================================== */
+
+if (localStorage.getItem(THEME_KEY) === "light") {
+  document.body.classList.add("light");
+}
+
+load();
+render();
+
+/* ======================================
+          BLOX CHAT VERSION 1.1
+               BLOX STUDIOS
+====================================== */
+
 </script>
-</body></html>
+</body>
+</html>
