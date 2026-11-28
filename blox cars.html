@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blox Cars — Version 1.1</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;color:white;font:13px Arial,sans-serif}
 button,select{font:inherit;color:white;background:#233e63;border:1px solid #46648a;border-radius:7px;padding:7px 10px;cursor:pointer}
 button:hover{background:#345981}
-button:disabled{opacity:.4;cursor:default}
-.gold{background:#d99b26;color:#191307}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible{outline:2px solid #ffd36b;outline-offset:2px}
+.gold{background:#d99b26;color:#191307;font-weight:bold}
 .gold:hover{background:#ffbd3b}
 #app{display:flex;flex-direction:column;width:100vw;height:100dvh;overflow:hidden}
 header{height:46px;flex-shrink:0;background:#101d31;display:flex;align-items:center;gap:7px;padding:5px 10px}
@@ -29,11 +30,11 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 #enFill{background:#53caff}
 #xpFill{background:#ffd15c}
 #sidebar button,#sidebar select{width:100%;padding:6px}
-#questInfo{font-size:11px;line-height:1.4;color:#d3e2f5}
+#questInfo{font-size:12px;line-height:1.4;color:#d3e2f5;margin-bottom:5px}
 #abilities,#travelButtons{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 #abilities button,#travelButtons button{font-size:10px;padding:7px 2px;min-width:0}
 #bottom{height:50px;flex-shrink:0;background:#101d31;border-top:1px solid #334b6b;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px}
-#bottom button{min-width:47px}
+#bottom button{min-width:47px;touch-action:none}
 #overlay{position:absolute;inset:0;background:#061226e8;display:flex;align-items:center;justify-content:center;z-index:2;text-align:center;padding:15px}
 #overlay.hidden{display:none}
 #overlay h1{font-size:clamp(28px,5vw,60px);color:#ffd36b;margin:0 0 10px}
@@ -102,7 +103,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
           <h1>🚗 BLOX CARS</h1>
           <h2>Version 1.1</h2>
           <p>Three islands • Five rebirths • Cars, swords and guns</p>
-          <p>WASD = Move • J/Click = M1 • Z X C F V = Abilities • E = Quest</p>
+          <p>WASD = Move • J/Click = M1 • Z X C F V = Abilities • E = Choose quest</p>
           <button class="gold" onclick="startGame()">▶ START ADVENTURE</button>
         </div>
       </div>
@@ -132,7 +133,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
       <div>
         <div class="sectionTitle">📜 QUEST</div>
         <div id="questInfo"></div>
-        <button onclick="interact()">E — Talk to Quest Master</button>
+        <button onclick="interact()">E — Choose quest</button>
       </div>
       <div>
         <div class="sectionTitle">🌍 TRAVEL</div>
@@ -145,11 +146,11 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
       <button onclick="save()">💾 Save Game</button>
     </aside>
 
-    <div id="modal">
+    <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div id="modalBox">
         <div id="modalHead">
           <h2 id="modalTitle"></h2>
-          <button onclick="closeModal()">✕ Close</button>
+          <button id="closeButton" onclick="closeModal()">✕ Close</button>
         </div>
         <div id="modalContent"></div>
       </div>
@@ -182,45 +183,38 @@ const MIN_PLAYER_SPAWN_DISTANCE = 550;
 const MAX_PLAYER_SPAWN_DISTANCE = 2500;
 const QUEST_CLEARANCE = 600;
 const SAVE_KEY = "blox_cars_update1_north_south";
-
 const rand = (a,b) => a + Math.random() * (b-a);
-const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
 
 const ISLANDS = [
   {
-    name:"Jungle", start:0, level:1,
-    color:"#45945b", sky:"#8dcdea", road:"#817455",
+    name:"Jungle",start:0,level:1,color:"#45945b",sky:"#8dcdea",road:"#817455",
     enemies:[
       {name:"Monkey",hp:65,damage:6,xp:25,cash:45,color:"#a46b43"},
       {name:"Gorilla",hp:135,damage:11,xp:60,cash:95,color:"#67566b"}
     ],
     boss:{name:"Gorilla King",hp:550,damage:22,xp:550,cash:800,color:"#483d55"},
     quests:[
-      {target:"Monkey",count:5,cash:450,xp:350,area:"North Jungle"},
-      {target:"Gorilla",count:5,cash:750,xp:500,area:"South Jungle"},
-      // The boss pays its own cash and XP when defeated.
-      {target:"Gorilla King",count:1,cash:0,xp:0,area:"Far south Jungle"}
+      {target:"Monkey",level:1,count:5,cash:450,xp:350,area:"North Jungle"},
+      {target:"Gorilla",level:15,count:5,cash:750,xp:500,area:"South Jungle"},
+      {target:"Gorilla King",level:25,count:1,cash:0,xp:0,area:"Far south Jungle"}
     ]
   },
   {
-    name:"Benge", start:21800, level:8,
-    color:"#c3a45d", sky:"#efc38e", road:"#8d7556",
+    name:"Benge",start:21800,level:8,color:"#c3a45d",sky:"#efc38e",road:"#8d7556",
     enemies:[
       {name:"Noob",hp:170,damage:15,xp:85,cash:125,color:"#e7d344"},
       {name:"Bacon",hp:245,damage:20,xp:135,cash:210,color:"#a26043"}
     ],
     boss:{name:"Bacon King",hp:1000,damage:33,xp:1200,cash:2200,color:"#713b31"},
-    quests:[{target:"Bacon",count:5,cash:1600,xp:1000}]
+    quests:[{target:"Bacon",level:8,count:5,cash:1600,xp:1000,area:"Benge"}]
   },
   {
-    name:"Ice", start:43600, level:18,
-    color:"#cde9f5", sky:"#a8d7f3", road:"#9ab6c7",
-    enemies:[
-      {name:"Snow Man",hp:350,damage:27,xp:220,cash:330,color:"#f0fbff"}
-    ],
+    name:"Ice",start:43600,level:18,color:"#cde9f5",sky:"#a8d7f3",road:"#9ab6c7",
+    enemies:[{name:"Snow Man",hp:350,damage:27,xp:220,cash:330,color:"#f0fbff"}],
     boss:{name:"Yeti",hp:1700,damage:45,xp:3000,cash:5000,color:"#bdd5f1"},
-    quests:[{target:"Snow Man",count:6,cash:3200,xp:2200}]
+    quests:[{target:"Snow Man",level:18,count:6,cash:3200,xp:2200,area:"Ice Island"}]
   }
 ];
 
@@ -282,9 +276,14 @@ const DAMAGE_MULT=[1,1.5,2,2.5,3.3,5.5];
 function freshPlayer(){
   return {
     level:1,xp:0,cash:0,rebirths:0,hp:120,energy:100,x:10000,y:10000,
-    equipped:"Karate",owned:["Karate"],kills:0,bossKills:0,questsDone:0,
-    quest:null,jungleMonkeyDone:false,jungleGorillaDone:false
+    equipped:"Karate",owned:["Karate"],kills:0,bossKills:0,questsDone:0,quest:null
   };
+}
+
+function questDefinition(q){
+  if(!q) return null;
+  const island=ISLANDS.find(i=>i.name===q.island);
+  return island?.quests.find(def=>def.target===q.target) || null;
 }
 
 let player=freshPlayer();
@@ -300,13 +299,20 @@ player.level=Math.max(1,Number(player.level)||1);
 player.rebirths=clamp(Number(player.rebirths)||0,0,5);
 player.cash=Math.max(0,Number(player.cash)||0);
 
+// Keep eligible quests from previous saves, including their kill counts.
+if(player.quest){
+  const def=questDefinition(player.quest);
+  if(!def || player.level<def.level) player.quest=null;
+  else player.quest.progress=clamp(Math.floor(Number(player.quest.progress)||0),0,def.count-1);
+}
+
 let enemies=[];
 let effects=[];
 let projectiles=[];
 let pressed={};
 let cooldowns={};
 let playing=false;
-let modalOpen=false;
+let activeModal="";
 let camera={x:player.x,y:player.y};
 let facing={x:1,y:0};
 let lastTime=0;
@@ -325,15 +331,16 @@ function resizeCanvas(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
 }
 window.addEventListener("resize",resizeCanvas);
-
 function W(){return canvas.clientWidth;}
 function H(){return canvas.clientHeight;}
+
 function currentIsland(){
   for(let j=ISLANDS.length-1;j>=0;j--){
     if(player.x>=ISLANDS[j].start) return ISLANDS[j];
   }
   return ISLANDS[0];
 }
+
 function maxHP(){return 120+(player.level-1)*15+player.rebirths*40;}
 function maxEnergy(){return 100+player.rebirths*15;}
 function xpRequired(){return Math.floor(100+player.level*45);}
@@ -345,6 +352,13 @@ function equipment(){
     if(found) return {...found,type};
   }
   return {...ITEMS.style[0],type:"style"};
+}
+
+function element(tag,text,className=""){
+  const node=document.createElement(tag);
+  node.textContent=text;
+  if(className) node.className=className;
+  return node;
 }
 
 function notice(message){
@@ -368,16 +382,16 @@ function startGame(){
   playing=true;
   $("overlay").classList.add("hidden");
   resizeCanvas();
-  notice("Welcome! Monkeys north, Gorillas south, Gorilla King far south.");
+  notice("Press E near the Quest Master to choose your quest!");
 }
 
 function openModal(type){
-  modalOpen=true;
-  $("modal").classList.add("open");
+  activeModal=type;
   pressed={};
+  $("modal").classList.add("open");
   const titles={
     home:"🚗 Blox Cars",shop:"🛒 Equipment Shop",rebirth:"🔄 Rebirth Shop",
-    story:"📖 Bulletins",stats:"📊 Statistics"
+    story:"📖 Bulletins",stats:"📊 Statistics",quests:"📜 "+currentIsland().name+" Quest Master"
   };
   $("modalTitle").textContent=titles[type];
   $("modalContent").replaceChildren();
@@ -386,33 +400,31 @@ function openModal(type){
       <h1>BLOX CARS — Version 1.1</h1>
       <p>Developed by Blox Studios.</p>
       <p>Explore Jungle, Benge and Ice. Each island is 20,000 × 20,000 units.</p>
-      <p>🐒 First quest: defeat 5 Monkeys in North Jungle.</p>
-      <p>🦍 Second quest: defeat 5 Gorillas in South Jungle.</p>
-      <p>👑 Final Jungle quest: defeat 1 Gorilla King in the far south.</p>
+      <p>Press E near the Quest Master to choose a repeatable quest.</p>
+      <p>🐒 Level 1: defeat 5 Monkeys in North Jungle.</p>
+      <p>🦍 Level 15: defeat 5 Gorillas in South Jungle.</p>
+      <p>👑 Level 25: defeat 1 Gorilla King in the far south.</p>
       <p>Minimum NPC spacing: 450 units.</p>
-      <p>Cars: Flyer, Rus, Slap.</p>
-      <p>Swords: Knife, Katana, Scythe.</p>
-      <p>Guns: Revolver, Rifle.</p>
-      <p>Fighting style: Karate (M1 only).</p>`;
+      <p>Cars: Flyer, Rus, Slap.</p><p>Swords: Knife, Katana, Scythe.</p>
+      <p>Guns: Revolver, Rifle.</p><p>Fighting style: Karate (M1 only).</p>`;
   }
   if(type==="shop") renderShop();
   if(type==="rebirth") renderRebirths();
   if(type==="story") renderStory();
   if(type==="stats") renderStats();
+  if(type==="quests") renderQuests();
+  $("closeButton").focus();
 }
 
 function closeModal(){
-  modalOpen=false;
+  activeModal="";
   $("modal").classList.remove("open");
 }
 
 function travel(name){
   const island=ISLANDS.find(i=>i.name===name);
   if(!island) return;
-  if(player.level<island.level){
-    notice("Level "+island.level+" required!");
-    return;
-  }
+  if(player.level<island.level){notice("Level "+island.level+" required!");return;}
   player.x=island.start+10000;
   player.y=10000;
   camera={x:player.x,y:player.y};
@@ -424,7 +436,95 @@ function travel(name){
   save(true);
 }
 
-/* NPC spawning */
+/* Quest selection and completion */
+
+function questMaster(){
+  return {x:currentIsland().start+10150,y:10000};
+}
+
+function interact(){
+  if(!playing || activeModal) return;
+  if(distance(player,questMaster())>200){
+    notice("Get closer to the Quest Master!");
+    return;
+  }
+  openModal("quests");
+}
+
+function renderQuests(){
+  const island=currentIsland();
+  const root=$("modalContent");
+  root.replaceChildren();
+  root.append(element("p","Your level: "+player.level+" · Choose a quest. You can repeat completed quests."));
+  const grid=element("div","","cards");
+
+  for(const def of island.quests){
+    const card=element("article","","card");
+    const locked=player.level<def.level;
+    const current=player.quest?.island===island.name && player.quest.target===def.target;
+    const button=element("button","Accept quest","gold");
+
+    if(locked) button.textContent="🔒 Requires level "+def.level;
+    else if(current) button.textContent="Active · "+player.quest.progress+"/"+def.count;
+    else if(player.quest) button.textContent="Switch to this quest";
+
+    button.disabled=locked || current;
+    button.onclick=()=>acceptQuest(island.name,def.target);
+
+    const reward=def.target===island.boss.name
+      ? "Boss defeat: $"+Math.floor(island.boss.cash*(1+player.rebirths*.1))+" + "+island.boss.xp+" XP"
+      : "Quest bonus: $"+def.cash+" + "+def.xp+" XP";
+
+    card.append(
+      element("h3",def.target),
+      element("p","Required level: "+def.level),
+      element("p","Defeat "+def.count+" × "+def.target+" · "+def.area),
+      element("p",reward),button
+    );
+    grid.append(card);
+  }
+  root.append(grid);
+}
+
+function acceptQuest(islandName,target){
+  if(!playing || activeModal!=="quests") return;
+  const island=currentIsland();
+  if(island.name!==islandName || distance(player,questMaster())>200) return;
+  const def=island.quests.find(q=>q.target===target);
+  if(!def || player.level<def.level) return;
+
+  if(player.quest){
+    if(player.quest.island===island.name && player.quest.target===target) return;
+    if(!confirm("Switch quests? Your current quest's kill count will reset.")) return;
+  }
+  player.quest={island:island.name,target:def.target,progress:0};
+  closeModal();
+  save(true);
+  updateHUD();
+  notice("Quest accepted: "+def.target+" 0/"+def.count+" · "+def.area);
+}
+
+function questKill(enemy){
+  const q=player.quest;
+  if(!q || q.island!==enemy.island || q.target!==enemy.name) return;
+  const def=questDefinition(q);
+  if(!def || player.level<def.level) return;
+  q.progress++;
+  if(q.progress<def.count) return;
+
+  player.quest=null;
+  player.questsDone++;
+  player.cash+=def.cash;
+  if(def.xp>0) gainXP(def.xp);
+  if(enemy.boss){
+    notice("👑 "+enemy.name+" quest complete! Visit the Quest Master to play again.");
+  } else {
+    notice("🏆 "+def.target+" quest complete! +$"+def.cash+" and +"+def.xp+" XP!");
+  }
+  updateHUD();
+}
+
+/* NPC spawning and movement */
 
 function npcPositionValid(x,y,ignore=null){
   for(const other of enemies){
@@ -489,9 +589,7 @@ function spawnInitial(){
 }
 
 function ensureNearbyEnemies(island,count=4){
-  let near=enemies.filter(e=>
-    e.island===island.name && !e.boss && distance(e,player)<3000
-  ).length;
+  let near=enemies.filter(e=>e.island===island.name && !e.boss && distance(e,player)<3000).length;
   let choices=island.enemies;
   if(island.name==="Jungle"){
     if(player.y<=8500) choices=choices.filter(e=>e.name==="Monkey");
@@ -548,14 +646,7 @@ function updateEnemies(dt,now){
   }
 }
 
-/* Shop and rebirths */
-
-function element(tag,text,className=""){
-  const node=document.createElement(tag);
-  node.textContent=text;
-  if(className) node.className=className;
-  return node;
-}
+/* Equipment shop and rebirths */
 
 function renderShop(){
   const root=$("modalContent");
@@ -654,81 +745,7 @@ function rebirth(){
   updateHUD();
 }
 
-/* Quests */
-
-function questMaster(){
-  return {x:currentIsland().start+10150,y:10000};
-}
-
-function questDefinition(q){
-  const island=ISLANDS.find(i=>i.name===q.island);
-  return island?.quests.find(def=>def.target===q.target);
-}
-
-function startQuest(island,def){
-  player.quest={island:island.name,target:def.target,progress:0};
-}
-
-function interact(){
-  if(!playing || modalOpen) return;
-  if(distance(player,questMaster())>200){
-    notice("Get closer to the Quest Master!");
-    return;
-  }
-  if(player.quest){
-    notice("Finish your current quest!");
-    return;
-  }
-
-  const island=currentIsland();
-  let stage=0;
-  if(island.name==="Jungle"){
-    if(player.jungleGorillaDone) stage=2;
-    else if(player.jungleMonkeyDone) stage=1;
-  }
-  const def=island.quests[stage];
-  startQuest(island,def);
-  notice("Defeat "+def.count+" "+def.target+"!");
-  save(true);
-  updateHUD();
-}
-
-function questKill(enemy){
-  const q=player.quest;
-  if(!q || q.island!==enemy.island || q.target!==enemy.name) return;
-  const island=ISLANDS.find(i=>i.name===q.island);
-  const index=island.quests.findIndex(def=>def.target===q.target);
-  if(index<0) return;
-  const def=island.quests[index];
-
-  q.progress++;
-  if(q.progress<def.count) return;
-
-  player.questsDone++;
-  player.cash+=def.cash;
-  if(def.xp>0) gainXP(def.xp);
-
-  if(q.island==="Jungle"){
-    if(q.target==="Monkey") player.jungleMonkeyDone=true;
-    if(q.target==="Gorilla") player.jungleGorillaDone=true;
-  }
-
-  const next=island.quests[index+1];
-  if(next){
-    startQuest(island,next);
-    notice("🏆 +$"+def.cash+" and +"+def.xp+" XP! Next: defeat "+
-      next.count+" "+next.target+" · "+next.area+".");
-  } else {
-    player.quest=null;
-    if(q.target==="Gorilla King"){
-      notice("👑 Gorilla King defeated! Jungle boss quest complete!");
-    } else {
-      notice("🏆 Quest complete! +$"+def.cash+" and +"+def.xp+" XP!");
-    }
-  }
-  save(true);
-  updateHUD();
-}
+/* Combat */
 
 function gainXP(amount){
   player.xp+=amount;
@@ -742,8 +759,6 @@ function gainXP(amount){
   }
 }
 
-/* Combat */
-
 function nearbyEnemies(range){
   return enemies.filter(e=>e.island===currentIsland().name && distance(e,player)<=range)
     .sort((a,b)=>distance(a,player)-distance(b,player));
@@ -754,7 +769,6 @@ function damageEnemy(e,amount){
   e.hp-=amount;
   effects.push({type:"text",x:e.x,y:e.y,text:"-"+amount,color:"#ffe16e",life:50,max:50});
   if(e.hp>0) return;
-
   enemies.splice(enemies.indexOf(e),1);
   player.cash+=Math.floor(e.cash*(1+player.rebirths*.1));
   player.kills++;
@@ -785,9 +799,7 @@ function slash(x,y,color,angle,radius){
 
 function projectile(x,y,target,color,size=10,speed=25){
   const angle=Math.atan2(target.y-y,target.x-x);
-  projectiles.push({
-    x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,color,size,life:55
-  });
+  projectiles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,color,size,life:55});
 }
 
 function forward(range){
@@ -817,12 +829,11 @@ function dashMove(target,amount){
 }
 
 function attack(key){
-  if(!playing || modalOpen) return;
+  if(!playing || activeModal) return;
   const it=equipment();
   const index=ABILITY_KEYS.indexOf(key);
   if(index<0) return;
   if(it.type==="style" && key!=="m1"){notice("Karate has M1 only!");return;}
-
   const now=performance.now();
   const id=it.name+key;
   if((cooldowns[id]||0)>now) return;
@@ -855,7 +866,6 @@ function attack(key){
     }
   } else {
     effects.push({type:"text",x:player.x,y:player.y-60,text:name.toUpperCase(),color,life:65,max:65});
-
     if(kind==="hit"){
       slash(player.x,player.y,color,angle,150);
       explosion(target.x,target.y,color,90,15);
@@ -961,7 +971,6 @@ function drawGround(){
       cube(x,y,65,65,130,"#7eb2cd","#e7faff");
     }
   }
-
   const bx=island.start+15000;
   const by=7500;
   const p=project(bx,by);
@@ -978,7 +987,6 @@ function drawPerson(x,y,color,boss=false){
   ctx.beginPath();
   ctx.ellipse(p.x,p.y+5,28*s,12*s,0,0,Math.PI*2);
   ctx.fill();
-
   ctx.fillStyle="#28313d";
   ctx.fillRect(p.x-18*s,p.y-34*s,14*s,34*s);
   ctx.fillRect(p.x+4*s,p.y-34*s,14*s,34*s);
@@ -1154,7 +1162,6 @@ function drawMinimap(){
   ctx.fillText(island.name.toUpperCase(),x+7,y+14);
   ctx.fillStyle=island.color;
   ctx.fillRect(x+10,y+23,105,95);
-
   if(island.name==="Jungle"){
     ctx.fillStyle="#277c38";
     ctx.fillRect(x+10,y+23,105,38);
@@ -1164,15 +1171,12 @@ function drawMinimap(){
     ctx.font="9px Arial";
     ctx.fillText("MONKEYS",x+15,y+35);
     ctx.fillText("GORILLAS",x+15,y+96);
-
     if(player.quest?.target==="Gorilla King"){
       const king=enemies.find(e=>e.island==="Jungle" && e.name==="Gorilla King");
       if(king){
-        const markerX=x+10+(king.x-island.start)/SIZE*105;
-        const markerY=y+23+king.y/SIZE*95;
         ctx.fillStyle="#ffdc56";
         ctx.beginPath();
-        ctx.arc(markerX,markerY,4,0,Math.PI*2);
+        ctx.arc(x+10+(king.x-island.start)/SIZE*105,y+23+king.y/SIZE*95,4,0,Math.PI*2);
         ctx.fill();
       }
     }
@@ -1220,13 +1224,12 @@ function updateHUD(){
   $("xpFill").style.width=clamp(player.xp/xpRequired()*100,0,100)+"%";
 
   const q=player.quest;
-  const def=q && questDefinition(q);
+  const def=questDefinition(q);
   if(def){
-    const area=def.area?" · "+def.area:"";
     const marker=q.target==="Gorilla King"?" · Gold dot on map":"";
-    $("questInfo").textContent=q.target+" "+q.progress+"/"+def.count+area+marker;
+    $("questInfo").textContent=q.target+" "+q.progress+"/"+def.count+" · "+def.area+marker;
   } else {
-    $("questInfo").textContent="Talk to the Quest Master near the island center.";
+    $("questInfo").textContent="Press E near the Quest Master to choose a quest.";
   }
 
   const select=$("equipSelect");
@@ -1311,8 +1314,7 @@ function resetGame(){
 function gameLoop(now){
   const dt=Math.min((now-lastTime)/16.67||1,2);
   lastTime=now;
-
-  if(playing && !modalOpen){
+  if(playing && !activeModal){
     updatePlayer(dt);
     updateEnemies(dt,now);
     spawnTimer+=dt;
@@ -1356,7 +1358,7 @@ function gameLoop(now){
     if(obj.type==="npc") drawQuestMaster();
     if(obj.type==="player") drawPlayer();
   }
-  const effectTime=playing && !modalOpen?dt:0;
+  const effectTime=playing && !activeModal?dt:0;
   drawEffects(effectTime);
   drawProjectiles(effectTime);
   ctx.restore();
@@ -1368,10 +1370,14 @@ function gameLoop(now){
   requestAnimationFrame(gameLoop);
 }
 
-/* Keyboard, mouse, and touch controls */
+/* Controls */
 
 window.addEventListener("keydown",event=>{
-  if(modalOpen || !playing) return;
+  if(activeModal){
+    if(event.key==="Escape") closeModal();
+    return;
+  }
+  if(!playing) return;
   const key=event.key.toLowerCase();
   const controlled=[
     "w","a","s","d","arrowup","arrowdown","arrowleft","arrowright",
@@ -1385,9 +1391,7 @@ window.addEventListener("keydown",event=>{
   if(key==="e") interact();
 });
 
-window.addEventListener("keyup",event=>{
-  pressed[event.key.toLowerCase()]=false;
-});
+window.addEventListener("keyup",event=>{pressed[event.key.toLowerCase()]=false;});
 window.addEventListener("blur",()=>{pressed={};});
 canvas.addEventListener("pointerdown",()=>attack("m1"));
 
