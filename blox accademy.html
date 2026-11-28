@@ -1,1162 +1,2055 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blox Academy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blox Academy 1.1 | Blox Studios</title>
+
 <style>
+:root{
+  --bg:#f3f0ff;
+  --panel:#ffffff;
+  --panel2:#ede9fe;
+  --text:#292447;
+  --muted:#64748b;
+  --line:#ddd6fe;
+  --accent:#7c3aed;
+  --green:#059669;
+  --gold:#facc15;
+}
+body.dark{
+  --bg:#110f21;
+  --panel:#211d38;
+  --panel2:#30294d;
+  --text:#f7f3ff;
+  --muted:#b6b0cf;
+  --line:#50476d;
+  --accent:#a78bfa;
+  --green:#34d399;
+  --gold:#fbbf24;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;color:#292447;background:linear-gradient(120deg,#fce7f3,#dbeafe,#ccfbf1);min-height:100vh}
-h1,h2,h3{color:#673ab7}
-button{background:linear-gradient(100deg,#4f46e5,#a855f7);border:0;color:white;padding:11px 17px;border-radius:10px;cursor:pointer;font-weight:bold;margin:4px}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:Arial,sans-serif;
+  color:var(--text);
+  background:var(--bg);
+}
+h1,h2,h3{color:var(--accent)}
+button{
+  background:linear-gradient(100deg,#4f46e5,#a855f7);
+  border:0;
+  color:white;
+  padding:11px 17px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:bold;
+  margin:4px;
+}
 button:hover{filter:brightness(1.1)}
 button:disabled{opacity:.5;cursor:not-allowed}
-.red{background:#e11d48}.green{background:#059669}.light{background:#e0e7ff;color:#4338ca}
-input,textarea,select{display:block;width:100%;padding:11px;border:2px solid #ddd6fe;border-radius:10px;margin:8px 0 15px;background:#fafaff;font:inherit}
-input[type=radio]{display:inline;width:auto}
-textarea{min-height:85px}
+.red{background:#e11d48}
+.green{background:#059669}
+.light{
+  background:var(--panel2);
+  color:var(--text);
+}
+input,textarea,select{
+  display:block;
+  width:100%;
+  padding:11px;
+  border:2px solid var(--line);
+  border-radius:10px;
+  margin:8px 0 15px;
+  background:var(--panel);
+  color:var(--text);
+  font:inherit;
+}
+textarea{min-height:90px;resize:vertical}
 label{font-weight:bold}
-.card{background:#ffffffed;border:2px solid #ddd6fe;border-radius:18px;padding:22px;margin:15px 0;box-shadow:0 5px 20px #6d28d914}
-.item{background:#f0f4ff;padding:14px;border-radius:12px;margin:10px 0;border:1px solid #c7d2fe}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{
+  background:var(--panel);
+  border:2px solid var(--line);
+  border-radius:18px;
+  padding:22px;
+  margin:15px 0;
+  box-shadow:0 5px 20px #0001;
+}
+.item{
+  background:var(--panel2);
+  padding:14px;
+  border-radius:12px;
+  margin:10px 0;
+}
+.row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:14px;
+}
 .hidden{display:none!important}
-.small{color:#64748b;font-size:13px}
-.badge{background:#e9d5ff;color:#6b21a8;border-radius:20px;padding:7px 12px;font-weight:bold}
-.auth{max-width:550px;margin:30px auto;padding:12px}
-.role{background:#e9d5ff;text-align:center;padding:25px;border-radius:15px;cursor:pointer}
-.role:hover{outline:3px solid #8b5cf6}
-header{background:linear-gradient(110deg,#4f46e5,#9333ea,#ec4899);color:white;padding:17px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.small{color:var(--muted);font-size:13px}
+.badge{
+  background:#e9d5ff;
+  color:#6b21a8;
+  border-radius:20px;
+  padding:7px 12px;
+  font-weight:bold;
+}
+.auth{
+  max-width:550px;
+  margin:30px auto;
+  padding:12px;
+}
+.role{
+  background:var(--panel2);
+  text-align:center;
+  padding:25px;
+  border-radius:15px;
+  cursor:pointer;
+}
+.role:hover{outline:3px solid var(--accent)}
+header{
+  background:linear-gradient(110deg,#4f46e5,#9333ea,#ec4899);
+  color:white;
+  padding:17px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
 header h2{color:white;margin:0}
-.layout{display:grid;grid-template-columns:235px minmax(0,1fr)}
-aside{background:linear-gradient(180deg,#312e81,#6d28d9);min-height:calc(100vh - 75px);padding:12px}
-aside button{display:block;width:100%;text-align:left;background:transparent}
-aside button.active{background:#fbbf24;color:#422006}
+.layout{
+  display:grid;
+  grid-template-columns:235px minmax(0,1fr);
+}
+aside{
+  background:linear-gradient(180deg,#312e81,#6d28d9);
+  min-height:calc(100vh - 75px);
+  padding:12px;
+}
+aside button{
+  display:block;
+  width:100%;
+  text-align:left;
+  background:transparent;
+}
+aside button.active{
+  background:#fbbf24;
+  color:#422006;
+}
 main{padding:20px;min-width:0}
-.hero{background:linear-gradient(110deg,#2563eb,#7c3aed,#ec4899);padding:27px;border-radius:20px;color:white}
+.hero{
+  background:linear-gradient(110deg,#2563eb,#7c3aed,#ec4899);
+  padding:27px;
+  border-radius:20px;
+  color:white;
+}
 .hero h1{color:white}
-.points{background:linear-gradient(110deg,#facc15,#fb923c,#f472b6);padding:25px;border-radius:20px}
+.points{
+  background:linear-gradient(110deg,#facc15,#fb923c,#f472b6);
+  padding:25px;
+  border-radius:20px;
+  color:#713f12;
+}
 .points h2{color:#713f12}
-.total{font-size:43px;font-weight:900;color:#713f12}
-.progress{height:16px;background:#ffffff99;border-radius:20px;overflow:hidden}
-.progress div{height:100%;background:#7c3aed}
-.reward{display:flex;justify-content:space-between;padding:10px;margin:7px 0;background:#ffffff99;border-radius:9px}
-.code-box{background:linear-gradient(110deg,#312e81,#7c3aed);color:white;text-align:center;padding:30px;border-radius:18px}
-.code-box h1{color:#fef08a;font-size:clamp(30px,6vw,58px);letter-spacing:5px;overflow-wrap:anywhere}
-.modal-bg{position:fixed;inset:0;background:#17134ba8;display:flex;align-items:center;justify-content:center;padding:12px;z-index:20}
-.modal{background:#f8f5ff;border-radius:20px;padding:22px;width:100%;max-width:850px;max-height:92vh;overflow:auto}
-img.attachment{max-width:100%;max-height:350px}
-video{width:100%;max-height:380px;background:#111}
-pre{white-space:pre-wrap;font-family:inherit;overflow-wrap:anywhere}
+.total{
+  font-size:43px;
+  font-weight:900;
+}
+.progress{
+  height:16px;
+  background:#ffffff80;
+  border-radius:20px;
+  overflow:hidden;
+}
+.progress div{
+  height:100%;
+  width:0%;
+  background:#7c3aed;
+}
+.reward{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:12px;
+  margin:8px 0;
+  background:var(--panel2);
+  border-radius:10px;
+}
+.modal-bg{
+  position:fixed;
+  inset:0;
+  background:#17134ba8;
+  display:grid;
+  place-items:center;
+  padding:12px;
+  z-index:20;
+}
+.modal{
+  background:var(--panel);
+  border-radius:20px;
+  padding:22px;
+  width:100%;
+  max-width:850px;
+  max-height:92vh;
+  overflow:auto;
+}
 table{border-collapse:collapse;width:100%}
-th,td{border:1px solid #c4b5fd;padding:9px;text-align:left}
+th,td{
+  border:1px solid var(--line);
+  padding:10px;
+  text-align:left;
+}
 th{background:#7c3aed;color:white}
-.answer{display:block;background:white;padding:10px;border-radius:8px;margin:6px 0}
-.match-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:720px){.layout{display:block}aside{display:flex;overflow:auto;min-height:0}aside button{width:auto;white-space:nowrap}main{padding:12px}}
-@media print{header,aside,button{display:none!important}.layout{display:block}}
+.stat{
+  background:var(--panel);
+  padding:20px;
+  border-radius:14px;
+  border:1px solid var(--line);
+}
+.stat strong{
+  display:block;
+  font-size:30px;
+  color:var(--accent);
+  margin:10px 0;
+}
+.achievement{
+  text-align:center;
+  padding:24px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  border-radius:15px;
+}
+.achievement.locked{opacity:.45}
+.achievementIcon{font-size:45px}
+.certificate{
+  background:#fffdf3;
+  border:10px double #d5a535;
+  color:#3c3052;
+  padding:45px 20px;
+  text-align:center;
+  margin:20px auto;
+  max-width:850px;
+}
+.certificate h1{
+  font-size:clamp(30px,5vw,50px);
+  color:#a77b1b;
+}
+.certificate h2{color:#432c87}
+.certificate p{line-height:1.8}
+.option{
+  display:block;
+  width:100%;
+  text-align:left;
+  margin:9px 0;
+  background:var(--panel2);
+  color:var(--text);
+}
+.option.selected{
+  background:#7c3aed;
+  color:white;
+}
+@media(max-width:720px){
+  .layout{display:block}
+  aside{
+    display:flex;
+    overflow:auto;
+    min-height:0;
+    gap:4px;
+  }
+  aside button{
+    width:auto;
+    white-space:nowrap;
+  }
+  main{padding:12px}
+}
+@media print{
+  header,aside,button,.noPrint{display:none!important}
+  .layout{display:block}
+  main{padding:0}
+  .certificate{page-break-inside:avoid}
+}
 </style>
 </head>
+
 <body>
 
+<!-- ACCOUNT SCREEN -->
+
 <section id="auth" class="auth">
- <div id="roles" class="card">
-  <h1>🎓 Blox Academy</h1>
-  <p>Choose your account type.</p>
-  <div class="grid">
-   <div class="role" onclick="chooseRole('teacher')">
-    <h1>👨‍🏫</h1><h2>Teacher</h2><p>Teacher or Principal</p>
-   </div>
-   <div class="role" onclick="chooseRole('student')">
-    <h1>🎒</h1><h2>Student</h2><p>Learn and earn points</p>
-   </div>
+
+  <div id="roles" class="card">
+
+    <h1>🎓 BLOX ACADEMY</h1>
+    <h2>Version 1.1</h2>
+
+    <p>Choose your account type.</p>
+
+    <div class="grid">
+
+      <div class="role" onclick="chooseRole('teacher')">
+        <h1>👨‍🏫</h1>
+        <h2>Teacher</h2>
+        <p>Teacher or Principal</p>
+      </div>
+
+      <div class="role" onclick="chooseRole('student')">
+        <h1>🎒</h1>
+        <h2>Student</h2>
+        <p>Learn and earn points!</p>
+      </div>
+
+    </div>
+
   </div>
- </div>
- <div id="login" class="card hidden">
-  <h1>🎓 Blox Academy</h1>
-  <h2 id="authTitle">Sign In</h2>
-  <div id="registerFields" class="hidden">
-   <label>Full Name</label><input id="fullName">
-   <label>School Name</label><input id="schoolName">
-   <label>School Code</label><input id="schoolCode" placeholder="Use the same code as your school">
-   <p class="small">Use the same school name and code as your teacher.</p>
-   <label>Grade</label>
-   <select id="accountGrade">
-    <option value="">Select Grade</option>
-    <option>1</option><option>2</option><option>3</option>
-    <option>4</option><option>5</option><option>6</option>
-    <option>7</option><option>8</option><option>9</option>
-    <option>10</option><option>11</option><option>12</option>
-   </select>
-   <div id="positionField">
-    <label>Position</label>
-    <select id="position">
-     <option value="teacher">Teacher</option>
-     <option value="principal">Principal</option>
-    </select>
-   </div>
+
+  <div id="login" class="card hidden">
+
+    <h1>🎓 Blox Academy</h1>
+    <h2 id="authTitle">Sign In</h2>
+
+    <div id="registerFields" class="hidden">
+
+      <label>Full Name</label>
+      <input id="fullName">
+
+      <label>School Name</label>
+      <input id="schoolName">
+
+      <label>School Code</label>
+      <input id="schoolCode">
+
+      <label>Grade</label>
+
+      <select id="accountGrade">
+        <option value="">Select Grade</option>
+        <option>1</option><option>2</option>
+        <option>3</option><option>4</option>
+        <option>5</option><option>6</option>
+        <option>7</option><option>8</option>
+        <option>9</option><option>10</option>
+        <option>11</option><option>12</option>
+      </select>
+
+      <div id="positionField">
+
+        <label>Position</label>
+
+        <select id="position">
+          <option value="teacher">Teacher</option>
+          <option value="principal">Principal</option>
+        </select>
+
+      </div>
+
+    </div>
+
+    <label>Username</label>
+    <input id="username">
+
+    <label>Password</label>
+    <input id="password" type="password">
+
+    <p id="authError" style="color:#e11d48"></p>
+
+    <button onclick="submitAuth()" id="authButton">
+      Sign In
+    </button>
+
+    <button class="light" onclick="toggleRegister()" id="switchButton">
+      Create Account
+    </button>
+
+    <button class="light" onclick="backToRoles()">
+      Back
+    </button>
+
+    <p class="small">
+      Browser-local demonstration accounts.
+      Don't use a real password or private school information.
+      Real school accounts require a secure backend.
+    </p>
+
   </div>
-  <label>Username</label><input id="username">
-  <label>Password</label><input id="password" type="password">
-  <p id="authError" style="color:red"></p>
-  <button onclick="submitAuth()" id="authButton">Sign In</button>
-  <button class="light" onclick="toggleRegister()" id="switchButton">Create Account</button>
-  <button class="light" onclick="backToRoles()">Back</button>
- </div>
+
 </section>
 
+<!-- ACADEMY APPLICATION -->
+
 <div id="app" class="hidden">
- <header>
-  <h2>🎓 Blox Academy</h2>
-  <div class="row">
-   <span id="accountLabel"></span>
-   <span id="headerPoints" class="badge"></span>
-   <button class="light" onclick="logout()">Log Out</button>
+
+  <header>
+
+    <h2>🎓 BLOX ACADEMY 1.1</h2>
+
+    <div class="row">
+      <span id="accountLabel"></span>
+      <span id="headerPoints" class="badge"></span>
+      <button class="light" onclick="toggleTheme()">🌙 / ☀️</button>
+      <button class="light" onclick="logout()">Log Out</button>
+    </div>
+
+  </header>
+
+  <div class="layout">
+
+    <aside id="nav"></aside>
+
+    <main id="content"></main>
+
   </div>
- </header>
- <div class="layout">
-  <aside id="nav"></aside>
-  <main id="content"></main>
- </div>
+
 </div>
+
 <div id="modalRoot"></div>
 
 <script>
 "use strict";
 
-const KEY="blox_academy_data_v1";
-const SESSION="blox_academy_session_v1";
-const $=id=>document.getElementById(id);
-const uid=()=>crypto.randomUUID?.()||Date.now()+"-"+Math.random();
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+/* =========================================
+            BLOX ACADEMY 1.1
+========================================= */
 
-const initial=()=>({
- users:[],classes:[],lessons:[],assignments:[],submissions:[],
- exams:[],attempts:[],grades:[],meetings:[],announcements:[],pointEvents:[]
-});
+const KEY = "blox_academy_data_v1";
+const SESSION = "blox_academy_session_v1";
+const THEME = "blox_academy_theme_v11";
 
-function load(){
- try{
-  let d=JSON.parse(localStorage.getItem(KEY));
-  if(d&&Array.isArray(d.users)){
-   for(let k of Object.keys(initial()))if(!Array.isArray(d[k]))d[k]=[];
-   return d;
-  }
- }catch(e){}
- return initial();
-}
+const $ = id => document.getElementById(id);
 
-let db=load(),user=null,role="student",registering=false,page="dashboard";
-let examPlan=[],examDraft=[],examIndex=0,examInfo=null;
-let recorder=null,recordedBlob=null,recordStream=null;
+const uid = () =>
+  crypto.randomUUID?.() ||
+  Date.now()+"-"+Math.random().toString(36).slice(2);
 
-function save(){
- try{localStorage.setItem(KEY,JSON.stringify(db));return true}
- catch(e){alert("Storage is full. Use smaller files.");return false}
-}
-const teacher=()=>user?.role==="teacher";
-const principal=()=>user?.position==="principal";
-const cls=id=>db.classes.find(c=>c.id===id);
-const nameOf=id=>db.users.find(u=>u.id===id)?.name||"Unknown";
-const myClasses=()=>db.classes.filter(c=>teacher()?c.teacherId===user.id:c.students.includes(user.id));
-const canTeach=id=>teacher()&&cls(id)?.teacherId===user.id;
-const canAccess=id=>myClasses().some(c=>c.id===id);
-const options=()=>myClasses().map(c=>`<option value="${c.id}">${esc(c.name)} — Grade ${esc(c.grade)}</option>`).join("");
-const sameSchool=(a,b)=>a&&b&&a.schoolCode===b.schoolCode&&a.schoolName.toLowerCase()===b.schoolName.toLowerCase();
-const section=(title,button="")=>`<div class="row"><h1>${title}</h1>${button}</div>`;
-const empty=text=>`<div class="card">${esc(text)}</div>`;
-const content=html=>$("content").innerHTML=html;
+const esc = value =>
+  String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
 
-function chooseRole(r){
- role=r;registering=false;
- $("roles").classList.add("hidden");
- $("login").classList.remove("hidden");
- $("registerFields").classList.add("hidden");
- $("positionField").classList.toggle("hidden",r!=="teacher");
- $("authTitle").textContent="Sign In";
- $("authButton").textContent="Sign In";
- $("switchButton").textContent="Create Account";
-}
-function backToRoles(){
- $("login").classList.add("hidden");
- $("roles").classList.remove("hidden");
-}
-function toggleRegister(){
- registering=!registering;
- $("registerFields").classList.toggle("hidden",!registering);
- $("authTitle").textContent=registering?"Create Account":"Sign In";
- $("authButton").textContent=registering?"Register":"Sign In";
- $("switchButton").textContent=registering?"Sign In Instead":"Create Account";
-}
-function submitAuth(){
- let username=$("username").value.trim().toLowerCase();
- let password=$("password").value;
- if(!username||!password){$("authError").textContent="Enter username and password.";return}
- if(registering){
-  let name=$("fullName").value.trim();
-  let schoolName=$("schoolName").value.trim();
-  let schoolCode=$("schoolCode").value.trim().toUpperCase();
-  let grade=$("accountGrade").value;
-  if(!name||!schoolName||!schoolCode||!grade){
-   $("authError").textContent="Complete all fields.";return;
-  }
-  if(db.users.some(u=>u.username===username)){
-   $("authError").textContent="Username already exists.";return;
-  }
-  let a={id:uid(),name,schoolName,schoolCode,grade,username,password,role,
-   position:role==="teacher"?$("position").value:"student"};
-  db.users.push(a);
-  if(!save()){db.users.pop();return}
-  loginUser(a);
- }else{
-  let a=db.users.find(u=>u.username===username&&u.password===password&&u.role===role);
-  if(!a){$("authError").textContent="Incorrect login.";return}
-  loginUser(a);
- }
-}
-function loginUser(a){
- user=a;localStorage.setItem(SESSION,a.id);
- $("auth").classList.add("hidden");
- $("app").classList.remove("hidden");
- showPage("dashboard");
-}
-function logout(){
- if(recorder?.state==="recording"){alert("Stop recording first.");return}
- user=null;localStorage.removeItem(SESSION);closeModal();
- $("app").classList.add("hidden");$("auth").classList.remove("hidden");
-}
-function modal(html){
- $("modalRoot").innerHTML=`<div class="modal-bg"><div class="modal">
- <div class="row"><h2>Blox Academy</h2><button class="light" onclick="closeModal()">✕</button></div>
- ${html}</div></div>`;
-}
-function closeModal(){
- if(recorder?.state==="recording"){alert("Stop recording first.");return}
- $("modalRoot").innerHTML="";
-}
-function showPage(p){page=p;render()}
-function render(){
- $("accountLabel").textContent=user.name+" · "+(principal()?"Principal":teacher()?"Teacher":"Student");
- $("headerPoints").textContent=teacher()?"👨‍🏫 Teacher":"🏆 "+pointsFor(user.id)+" Points";
- let pages=[
- ["dashboard","🏠 Dashboard"],
- ["schoolInfo","🏫 School Information"],
- ["classes","📚 Classrooms"],
- ["lessons","🎥 Lessons & Videos"],
- ["assignments","📝 Homework"],
- ["exams","📋 Exams"],
- ["grades","🏆 Grades"],
- ["reports","📊 Report Cards"],
- ["meetings","📹 Meetings"],
- ["announcements","📢 Announcements"]
- ];
- if(principal())pages.push(["school","🏢 School Overview"]);
- $("nav").innerHTML=pages.map(([id,t])=>
- `<button class="${page===id?"active":""}" onclick="showPage('${id}')">${t}</button>`).join("");
- ({dashboard,schoolInfo,classes,lessons,assignments,exams,grades,reports,meetings,announcements,school})[page]();
-}
-function needClass(){
- if(myClasses().length)return true;
- alert("Create or join a classroom first.");return false;
-}
+/* =========================================
+                 DATABASE
+========================================= */
 
-/* SCHOOL INFORMATION AND CODE */
-
-function schoolInfo(){
- content(section("🏫 School Information")+`
- <div class="card">
-  <h2>${esc(user.schoolName)}</h2>
-  <div class="code-box">
-   <h2 style="color:white">🔐 Your School Code</h2>
-   <h1>${esc(user.schoolCode)}</h1>
-   <button class="green" onclick="copySchoolCode()">📋 Copy School Code</button>
-  </div>
-  <div class="grid">
-   <div class="item"><h3>🏫 School</h3>${esc(user.schoolName)}</div>
-   <div class="item"><h3>🎓 Your Grade</h3>Grade ${esc(user.grade)}</div>
-   <div class="item"><h3>👤 Account</h3>${esc(user.name)}</div>
-   <div class="item"><h3>📚 Classrooms</h3>${myClasses().length}</div>
-  </div>
-  <p class="small">Your school code identifies your school. Your classroom join codes are different.</p>
- </div>`);
-}
-async function copySchoolCode(){
- try{
-  await navigator.clipboard.writeText(user.schoolCode);
-  alert("School code copied!");
- }catch(e){
-  prompt("Copy your school code:",user.schoolCode);
- }
-}
-function school(){
- if(!principal())return;
- let members=db.users.filter(u=>sameSchool(u,user));
- content(section("🏢 School Overview")+`
- <div class="card"><h2>${esc(user.schoolName)}</h2>
- <p>School Code: <b>${esc(user.schoolCode)}</b></p>
- ${members.map(u=>`<div class="item">${esc(u.name)} — ${esc(u.position)} — Grade ${esc(u.grade)}</div>`).join("")}
- </div>`);
-}
-
-/* POINTS */
-
-const REWARDS={video:100,homework:150,exam:500,report:1000,meeting:50};
-function pointsFor(id){
- return db.pointEvents.filter(e=>e.studentId===id).reduce((n,e)=>n+e.points,0);
-}
-function hasReward(id,type,activityId){
- return db.pointEvents.some(e=>e.studentId===id&&e.type===type&&e.activityId===activityId);
-}
-function award(type,id){
- if(teacher()||hasReward(user.id,type,id))return;
- let event={id:uid(),studentId:user.id,type,activityId:id,points:REWARDS[type]};
- db.pointEvents.push(event);
- if(!save()){db.pointEvents.pop();return}
- $("headerPoints").textContent="🏆 "+pointsFor(user.id)+" Points";
- alert("🏆 +"+REWARDS[type]+" Academy Points!");
-}
-function pointsHTML(){
- let p=pointsFor(user.id),level=Math.floor(p/1000)+1;
- return `<div class="points">
- <h2>🏆 My Academy Points</h2>
- <div class="total">${p.toLocaleString()} ⭐</div>
- <h3>Level ${level}</h3>
- <div class="progress"><div style="width:${p%1000/10}%"></div></div>
- <p>${p%1000}/1000 points to next level</p>
- ${[
- ["🎥 Complete a video",100],
- ["📝 Submit homework",150],
- ["📋 Complete an exam",500],
- ["🌟 Full marks on report card",1000],
- ["📹 Join a meeting",50]
- ].map(([t,n])=>`<div class="reward"><span>${t}</span><b>+${n}</b></div>`).join("")}
- </div>`;
-}
-function dashboard(){
- content(`${teacher()?"":pointsHTML()}
- <div class="hero">
- <h1>Welcome, ${esc(user.name)}! 👋</h1>
- <p>${esc(user.schoolName)} · Grade ${esc(user.grade)}</p>
- <button onclick="showPage('schoolInfo')">🏫 View School Code</button>
- </div>
- <div class="grid">
- <div class="card"><h2>${myClasses().length}</h2>Classrooms</div>
- <div class="card"><h2>${db.lessons.filter(x=>canAccess(x.classId)).length}</h2>Lessons</div>
- <div class="card"><h2>${db.assignments.filter(x=>canAccess(x.classId)).length}</h2>Homework</div>
- <div class="card"><h2>${db.exams.filter(x=>canAccess(x.classId)).length}</h2>Exams</div>
- </div>`);
-}
-
-/* GRADE-SEPARATED CLASSROOMS */
-
-function newCode(){
- let code;
- do{code=Math.random().toString(36).slice(2,8).toUpperCase()}
- while(db.classes.some(c=>c.code===code));
- return code;
-}
-function classes(){
- content(section("📚 Classrooms",
- `<button onclick="${teacher()?"newClass()":"joinClassForm()"}">+ ${teacher()?"Create":"Join"} Classroom</button>`)+
- (myClasses().length?myClasses().map(c=>`<div class="card">
- <span class="badge">Grade ${esc(c.grade)}</span>
- <h2>${esc(c.name)}</h2><p>${esc(c.subject)}</p>
- <p>${c.students.length} students</p>
- ${canTeach(c.id)?`
- <p>Classroom Code: <b>${esc(c.code)}</b></p>
- <button onclick="viewStudents('${c.id}')">View Students</button>
- <button class="red" onclick="deleteClass('${c.id}')">Delete</button>`:""}
- </div>`).join(""):empty("No classrooms yet.")));
-}
-function newClass(){
- if(!teacher())return;
- modal(`<h3>Create Classroom</h3>
- <label>Class Name</label><input id="cName" placeholder="Grade 5 Mathematics">
- <label>Subject</label><input id="cSubject">
- <label>Grade</label>
- <select id="cGrade">${Array.from({length:12},(_,i)=>
- `<option value="${i+1}" ${String(i+1)===String(user.grade)?"selected":""}>Grade ${i+1}</option>`).join("")}</select>
- <button onclick="createClass()">Create Classroom</button>`);
-}
-function createClass(){
- let name=$("cName").value.trim(),subject=$("cSubject").value.trim(),grade=$("cGrade").value;
- if(!teacher()||!name||!subject)return alert("Complete all fields.");
- let c={id:uid(),name,subject,grade,teacherId:user.id,students:[],code:newCode()};
- db.classes.push(c);
- if(!save()){db.classes.pop();return}
- closeModal();classes();alert("Classroom Code: "+c.code);
-}
-function joinClassForm(){
- modal(`<h3>Join Classroom</h3>
- <p>Your Grade: <b>${esc(user.grade)}</b></p>
- <input id="joinCode" placeholder="Enter classroom code">
- <button onclick="joinClass()">Join Classroom</button>`);
-}
-function joinClass(){
- if(teacher())return;
- let c=db.classes.find(x=>x.code===$("joinCode").value.trim().toUpperCase());
- if(!c)return alert("Invalid classroom code.");
- let owner=db.users.find(u=>u.id===c.teacherId);
- if(!sameSchool(owner,user))return alert("This classroom belongs to a different school.");
- if(String(c.grade)!==String(user.grade))
- return alert("You are in Grade "+user.grade+". This classroom is for Grade "+c.grade+". You cannot join.");
- if(!c.students.includes(user.id))c.students.push(user.id);
- save();closeModal();classes();
-}
-function viewStudents(id){
- if(!canTeach(id))return;
- modal(`<h3>${esc(cls(id).name)} — Students</h3>
- ${cls(id).students.map(id=>`<div class="item">${esc(nameOf(id))}</div>`).join("")||"No students."}`);
-}
-function deleteClass(id){
- if(!canTeach(id)||!confirm("Delete this classroom and its content?"))return;
- let aids=db.assignments.filter(x=>x.classId===id).map(x=>x.id);
- let eids=db.exams.filter(x=>x.classId===id).map(x=>x.id);
- db.classes=db.classes.filter(x=>x.id!==id);
- for(let k of ["lessons","assignments","exams","grades","meetings","announcements"])
- db[k]=db[k].filter(x=>x.classId!==id);
- db.submissions=db.submissions.filter(x=>!aids.includes(x.assignmentId));
- db.attempts=db.attempts.filter(x=>!eids.includes(x.examId));
- save();classes();
-}
-
-/* LESSONS AND VIDEOS */
-
-function lessons(){
- let items=db.lessons.filter(l=>canAccess(l.classId));
- content(section("🎥 Lessons & Videos",
- teacher()?`<button onclick="newLesson()">+ Create Lesson</button>`:"")+
- (items.length?items.map(l=>`<div class="card">
- <span class="badge">${esc(cls(l.classId)?.name)}</span>
- <h2>${esc(l.title)}</h2><pre>${esc(l.description)}</pre>
- ${(l.videos||[]).map((v,i)=>{
- let key=v.id||l.id+":"+i;
- let done=hasReward(user.id,"video",key);
- return `<div class="item"><h3>🎥 Video ${i+1}</h3>
- ${v.type==="youtube"?`<a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">▶ Watch YouTube Video</a>`:
- `<button onclick="watchVideo('${v.id}')">▶ Watch Recording</button>`}
- ${teacher()?"":`<button ${done?"disabled":""} onclick="completeVideo('${l.id}',${i})">${done?"✅ Completed":"Complete Video (+100)"}</button>`}
- ${canTeach(l.classId)?`<button class="red" onclick="deleteVideo('${l.id}',${i})">Delete Video</button>`:""}
- </div>`;
- }).join("")}
- ${canTeach(l.classId)?`<button class="red" onclick="deleteLesson('${l.id}')">Delete Lesson</button>`:""}
- </div>`).join(""):empty("No lessons yet.")));
-}
-function newLesson(){
- if(!teacher()||!needClass())return;
- recordedBlob=null;
- modal(`<h3>Create Lesson</h3>
- <label>Classroom</label><select id="lClass">${options()}</select>
- <label>Lesson Title</label><input id="lTitle">
- <label>Explanation</label><textarea id="lDescription"></textarea>
- <label>YouTube Video 1</label><input id="yt1" placeholder="https://youtube.com/...">
- <label>YouTube Video 2</label><input id="yt2">
- <label>YouTube Video 3</label><input id="yt3">
- <h3>🎥 Record a Lesson</h3>
- <select id="recordSource">
- <option value="screen">Record Screen</option>
- <option value="camera">Record Camera</option>
- </select>
- <button onclick="startRecording()">● Start Recording</button>
- <button class="red" onclick="stopRecording()">■ Stop Recording</button>
- <p id="recordStatus">Ready</p>
- <video id="recordPreview" controls></video>
- <button class="green" onclick="saveLesson()">Save Lesson</button>`);
-}
-async function startRecording(){
- if(!navigator.mediaDevices||!window.MediaRecorder)
- return alert("Recording requires HTTPS or localhost and a supported browser.");
- try{
-  recordedBlob=null;
-  recordStream=$("recordSource").value==="screen"
-  ?await navigator.mediaDevices.getDisplayMedia({video:true,audio:true})
-  :await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-  let chunks=[];
-  recorder=new MediaRecorder(recordStream);
-  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  recorder.onstop=()=>{
-   recordedBlob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
-   $("recordPreview").src=URL.createObjectURL(recordedBlob);
-   recordStream.getTracks().forEach(t=>t.stop());
+function initial() {
+  return {
+    users:[],
+    classes:[],
+    lessons:[],
+    assignments:[],
+    submissions:[],
+    exams:[],
+    attempts:[],
+    grades:[],
+    meetings:[],
+    announcements:[],
+    pointEvents:[],
+    timetable:[],
+    certificates:[]
   };
-  recorder.start();
-  $("recordStatus").textContent="🔴 Recording...";
- }catch(e){alert("Recording failed: "+e.message)}
-}
-function stopRecording(){
- if(recorder?.state!=="recording")return;
- recorder.stop();
- $("recordStatus").textContent="Recording saved for this lesson.";
-}
-function videoDB(){
- return new Promise((resolve,reject)=>{
-  let r=indexedDB.open("BloxAcademyRecordings",1);
-  r.onupgradeneeded=()=>{
-   if(!r.result.objectStoreNames.contains("videos"))
-   r.result.createObjectStore("videos",{keyPath:"id"});
-  };
-  r.onsuccess=()=>resolve(r.result);
-  r.onerror=()=>reject(r.error);
- });
-}
-async function storeVideo(id,blob){
- let d=await videoDB();
- return new Promise((resolve,reject)=>{
-  let t=d.transaction("videos","readwrite");
-  t.objectStore("videos").put({id,blob});
-  t.oncomplete=resolve;t.onerror=()=>reject(t.error);
- });
-}
-async function getVideo(id){
- let d=await videoDB();
- return new Promise((resolve,reject)=>{
-  let r=d.transaction("videos","readonly").objectStore("videos").get(id);
-  r.onsuccess=()=>resolve(r.result);
-  r.onerror=()=>reject(r.error);
- });
-}
-async function deleteStoredVideo(id){
- try{
-  let d=await videoDB();
-  await new Promise(resolve=>{
-   let t=d.transaction("videos","readwrite");
-   t.objectStore("videos").delete(id);
-   t.oncomplete=resolve;t.onerror=resolve;
-  });
- }catch(e){}
-}
-function validYoutube(url){
- try{
-  let u=new URL(url);
-  return u.protocol==="https:"&&["youtube.com","www.youtube.com","m.youtube.com","youtu.be"].includes(u.hostname);
- }catch(e){return false}
-}
-async function saveLesson(){
- if(!teacher()||recorder?.state==="recording")return alert("Stop recording first.");
- let classId=$("lClass").value,title=$("lTitle").value.trim();
- if(!canTeach(classId)||!title)return alert("Enter lesson title.");
- let videos=[];
- for(let i=1;i<=3;i++){
-  let url=$("yt"+i).value.trim();
-  if(!url)continue;
-  if(!validYoutube(url))return alert("Invalid YouTube URL.");
-  videos.push({id:uid(),type:"youtube",url});
- }
- if(recordedBlob){
-  let id=uid();
-  try{await storeVideo(id,recordedBlob)}
-  catch(e){return alert("Recording could not be saved.");}
-  videos.push({id,type:"recording"});
- }
- db.lessons.push({id:uid(),classId,title,description:$("lDescription").value,videos});
- if(!save()){db.lessons.pop();return}
- closeModal();lessons();
-}
-async function watchVideo(id){
- try{
-  let v=await getVideo(id);
-  if(!v?.blob)return alert("Recording not available on this device.");
-  let url=URL.createObjectURL(v.blob);
-  modal(`<h3>Recorded Lesson</h3><video id="watchPlayer" controls autoplay></video>`);
-  $("watchPlayer").src=url;
- }catch(e){alert("Unable to open recording.")}
-}
-function completeVideo(id,i){
- let l=db.lessons.find(x=>x.id===id);
- if(!l||teacher()||!canAccess(l.classId)||!l.videos?.[i])return;
- award("video",l.videos[i].id||id+":"+i);lessons();
-}
-async function deleteVideo(id,i){
- let l=db.lessons.find(x=>x.id===id);
- if(!l||!canTeach(l.classId)||!confirm("Delete video?"))return;
- let v=l.videos.splice(i,1)[0];
- save();lessons();
- if(v.type==="recording")await deleteStoredVideo(v.id);
-}
-async function deleteLesson(id){
- let l=db.lessons.find(x=>x.id===id);
- if(!l||!canTeach(l.classId)||!confirm("Delete lesson?"))return;
- db.lessons=db.lessons.filter(x=>x.id!==id);
- save();lessons();
- for(let v of l.videos||[])if(v.type==="recording")await deleteStoredVideo(v.id);
 }
 
-/* HOMEWORK */
+function load() {
+  try {
+    const data = JSON.parse(localStorage.getItem(KEY));
 
-const IMAGE_TYPES=["image/png","image/jpeg","image/webp"];
-const DOC_EXT=["pdf","doc","docx","ppt","pptx","xls","xlsx","txt"];
-function readFile(file){
- return new Promise((resolve,reject)=>{
-  let r=new FileReader();
-  r.onload=()=>resolve(r.result);
-  r.onerror=reject;
-  r.readAsDataURL(file);
- });
-}
-function attachmentHTML(a){
- return `${a.photo?`<h3>📸 Photo</h3><img class="attachment" src="${a.photo}">`:""}
- ${a.documentData?`<p>📄 ${esc(a.documentName)}</p>
- <a href="${a.documentData}" download="${esc(a.documentName)}">Download Document</a>`:""}`;
-}
-function assignments(){
- let items=db.assignments.filter(a=>canAccess(a.classId));
- content(section("📝 Homework",
- teacher()?`<button onclick="newAssignment()">+ Post Homework</button>`:"")+
- (items.length?items.map(a=>{
- let sub=db.submissions.find(s=>s.assignmentId===a.id&&s.studentId===user.id);
- return `<div class="card">
- <span class="badge">${esc(cls(a.classId)?.name)}</span>
- <h2>${esc(a.title)}</h2><pre>${esc(a.instructions)}</pre>
- ${attachmentHTML(a)}
- <p>Due: ${esc(a.due||"No deadline")}</p>
- ${canTeach(a.classId)?`
- <button onclick="viewSubmissions('${a.id}')">View Submissions</button>
- <button class="red" onclick="deleteAssignment('${a.id}')">Delete</button>`:
- sub?`<p>✅ Submitted</p><pre>${esc(sub.answer)}</pre>`:
- `<button onclick="homeworkForm('${a.id}')">Submit Homework (+150)</button>`}
- </div>`;
- }).join(""):empty("No homework yet.")));
-}
-function newAssignment(){
- if(!teacher()||!needClass())return;
- modal(`<h3>Post Homework</h3>
- <label>Classroom</label><select id="aClass">${options()}</select>
- <label>Title</label><input id="aTitle">
- <label>Instructions</label><textarea id="aInstructions"></textarea>
- <label>Photo</label><input id="aPhoto" type="file" accept="image/png,image/jpeg,image/webp">
- <label>Document</label><input id="aDocument" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt">
- <p class="small">Maximum 2 MB per file.</p>
- <label>Due Date</label><input id="aDue" type="date">
- <button onclick="createAssignment()">Post Homework</button>`);
-}
-async function createAssignment(){
- let classId=$("aClass").value,title=$("aTitle").value.trim();
- if(!canTeach(classId)||!title)return alert("Enter title.");
- let photoFile=$("aPhoto").files[0],docFile=$("aDocument").files[0];
- if(photoFile&&(!IMAGE_TYPES.includes(photoFile.type)||photoFile.size>2097152))
- return alert("Invalid photo or over 2 MB.");
- if(docFile&&(!DOC_EXT.includes(docFile.name.split(".").pop().toLowerCase())||docFile.size>2097152))
- return alert("Invalid document or over 2 MB.");
- let photo="",documentData="";
- try{
-  if(photoFile)photo=await readFile(photoFile);
-  if(docFile)documentData=await readFile(docFile);
- }catch(e){return alert("File read failed.");}
- db.assignments.push({
-  id:uid(),classId,title,instructions:$("aInstructions").value,
-  due:$("aDue").value,photo,documentData,documentName:docFile?.name||""
- });
- if(!save()){db.assignments.pop();return}
- closeModal();assignments();
-}
-function homeworkForm(id){
- let a=db.assignments.find(x=>x.id===id);
- if(!a||teacher()||!canAccess(a.classId))return;
- modal(`<h3>${esc(a.title)}</h3>${attachmentHTML(a)}
- <label>Your Answer</label><textarea id="homeworkAnswer"></textarea>
- <button onclick="submitHomework('${id}')">Submit (+150)</button>`);
-}
-function submitHomework(id){
- let a=db.assignments.find(x=>x.id===id);
- if(!a||teacher()||!canAccess(a.classId)||db.submissions.some(s=>s.assignmentId===id&&s.studentId===user.id))return;
- let answer=$("homeworkAnswer").value.trim();
- if(!answer)return alert("Write an answer.");
- db.submissions.push({id:uid(),assignmentId:id,studentId:user.id,answer});
- if(!save()){db.submissions.pop();return}
- closeModal();award("homework",id);assignments();
-}
-function viewSubmissions(id){
- let a=db.assignments.find(x=>x.id===id);
- if(!a||!canTeach(a.classId))return;
- modal(`<h3>Homework Submissions</h3>
- ${db.submissions.filter(s=>s.assignmentId===id).map(s=>
- `<div class="item"><b>${esc(nameOf(s.studentId))}</b><pre>${esc(s.answer)}</pre></div>`).join("")||"No submissions."}`);
-}
-function deleteAssignment(id){
- let a=db.assignments.find(x=>x.id===id);
- if(!a||!canTeach(a.classId)||!confirm("Delete homework?"))return;
- db.assignments=db.assignments.filter(x=>x.id!==id);
- db.submissions=db.submissions.filter(x=>x.assignmentId!==id);
- save();assignments();
+    if (data && Array.isArray(data.users)) {
+      const defaults = initial();
+
+      for (const key of Object.keys(defaults)) {
+        if (!Array.isArray(data[key])) {
+          data[key] = [];
+        }
+      }
+
+      return data;
+    }
+  } catch (error) {
+    console.warn("Could not load academy data.",error);
+  }
+
+  return initial();
 }
 
-/* CUSTOM EXAMS */
+let db = load();
 
-const EXAM_TYPES=[
- {id:"mcq",name:"Multiple Choice"},
- {id:"tf",name:"True or False"},
- {id:"short",name:"Answer the Question"},
- {id:"blank",name:"Fill in the Blanks"},
- {id:"matching",name:"Matching"}
+let user = null;
+let role = "student";
+let registering = false;
+let page = "dashboard";
+
+let activeExam = null;
+let examIndex = 0;
+let examAnswers = [];
+
+function save() {
+  try {
+    localStorage.setItem(KEY,JSON.stringify(db));
+    return true;
+  } catch (error) {
+    alert("Storage is full.");
+    return false;
+  }
+}
+
+const isTeacher = () => user?.role === "teacher";
+
+const isPrincipal = () => user?.position === "principal";
+
+const getClass = id => db.classes.find(c=>c.id===id);
+
+const nameOf = id =>
+  db.users.find(u=>u.id===id)?.name || "Unknown";
+
+const myClasses = () =>
+  db.classes.filter(c=>
+    isTeacher()
+      ? c.teacherId===user.id
+      : Array.isArray(c.students) && c.students.includes(user.id)
+  );
+
+const canTeach = id =>
+  isTeacher() && getClass(id)?.teacherId===user.id;
+
+const canAccess = id =>
+  myClasses().some(c=>c.id===id);
+
+const classOptions = () =>
+  myClasses().map(c=>
+    `<option value="${esc(c.id)}">${esc(c.name)} — Grade ${esc(c.grade)}</option>`
+  ).join("");
+
+const content = html => {
+  $("content").innerHTML = html;
+};
+
+const section = (title,button="") =>
+  `<div class="row"><h1>${title}</h1>${button}</div>`;
+
+const empty = text =>
+  `<div class="card">${esc(text)}</div>`;
+
+function modal(html) {
+  $("modalRoot").innerHTML = `
+    <div class="modal-bg">
+      <div class="modal">
+        <div class="row">
+          <h2>Blox Academy</h2>
+          <button class="light" onclick="closeModal()">✕</button>
+        </div>
+        ${html}
+      </div>
+    </div>
+  `;
+}
+
+function closeModal() {
+  $("modalRoot").innerHTML = "";
+}
+
+/* =========================================
+                 ACCOUNTS
+========================================= */
+
+function chooseRole(selectedRole) {
+  role = selectedRole;
+  registering = false;
+
+  $("roles").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("registerFields").classList.add("hidden");
+
+  $("positionField").classList.toggle(
+    "hidden",
+    role !== "teacher"
+  );
+
+  $("authTitle").textContent = "Sign In";
+  $("authButton").textContent = "Sign In";
+  $("switchButton").textContent = "Create Account";
+  $("authError").textContent = "";
+}
+
+function backToRoles() {
+  $("login").classList.add("hidden");
+  $("roles").classList.remove("hidden");
+}
+
+function toggleRegister() {
+  registering = !registering;
+
+  $("registerFields").classList.toggle(
+    "hidden",
+    !registering
+  );
+
+  $("authTitle").textContent =
+    registering ? "Create Account" : "Sign In";
+
+  $("authButton").textContent =
+    registering ? "Register" : "Sign In";
+
+  $("switchButton").textContent =
+    registering ? "Sign In Instead" : "Create Account";
+}
+
+function submitAuth() {
+  const username = $("username").value.trim().toLowerCase();
+  const password = $("password").value;
+
+  if (!username || !password) {
+    $("authError").textContent = "Enter username and password.";
+    return;
+  }
+
+  if (registering) {
+    const name = $("fullName").value.trim();
+    const schoolName = $("schoolName").value.trim();
+    const schoolCode = $("schoolCode").value.trim().toUpperCase();
+    const grade = $("accountGrade").value;
+
+    if (!name || !schoolName || !schoolCode || !grade) {
+      $("authError").textContent = "Complete all fields.";
+      return;
+    }
+
+    if (db.users.some(u=>u.username===username)) {
+      $("authError").textContent = "Username already exists.";
+      return;
+    }
+
+    const account = {
+      id:uid(),
+      name,
+      schoolName,
+      schoolCode,
+      grade,
+      username,
+      password,
+      role,
+      position:role==="teacher"
+        ?$("position").value
+        :"student"
+    };
+
+    db.users.push(account);
+
+    if (!save()) {
+      db.users.pop();
+      return;
+    }
+
+    loginUser(account);
+  } else {
+    const account = db.users.find(u=>
+      u.username===username &&
+      u.password===password &&
+      u.role===role
+    );
+
+    if (!account) {
+      $("authError").textContent = "Incorrect login.";
+      return;
+    }
+
+    loginUser(account);
+  }
+}
+
+function loginUser(account) {
+  user = account;
+
+  localStorage.setItem(SESSION,account.id);
+
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  showPage("dashboard");
+}
+
+function logout() {
+  user = null;
+
+  localStorage.removeItem(SESSION);
+
+  closeModal();
+
+  $("app").classList.add("hidden");
+  $("auth").classList.remove("hidden");
+}
+
+/* =========================================
+               NAVIGATION
+========================================= */
+
+const NAV_ITEMS = [
+  ["dashboard","🏠 Dashboard"],
+  ["school","🏫 School"],
+  ["classes","🏫 Classes"],
+  ["lessons","📚 Lessons"],
+  ["assignments","📝 Homework"],
+  ["exams","📋 Exams"],
+  ["grades","📊 Grades"],
+  ["reports","📄 Reports"],
+  ["timetable","📅 Timetable"],
+  ["achievements","🏆 Achievements"],
+  ["certificates","🎓 Certificates"],
+  ["meetings","📹 Meetings"],
+  ["announcements","📢 Announcements"]
 ];
-const typeName=id=>EXAM_TYPES.find(t=>t.id===id)?.name||id;
 
-function exams(){
- let items=db.exams.filter(e=>canAccess(e.classId));
- content(section("📋 Exams",
- teacher()?`<button onclick="newExam()">+ Create Custom Exam</button>`:"")+
- (items.length?items.map(e=>{
- let attempt=db.attempts.find(a=>a.examId===e.id&&a.studentId===user.id);
- return `<div class="card">
- <span class="badge">${esc(cls(e.classId)?.name)}</span>
- <h2>${esc(e.title)}</h2>
- <p>${e.questions.length} questions · ${e.questions.reduce((n,q)=>n+(Number(q.points)||1),0)} marks</p>
- ${canTeach(e.classId)?`
- <button onclick="examResults('${e.id}')">View Results & Grade</button>
- <button class="red" onclick="deleteExam('${e.id}')">Delete</button>`:
- attempt?`<p>✅ Submitted: ${attempt.score}/${attempt.total} ${attempt.pending?"(Pending written grading)":""}</p>`:
- `<button onclick="takeExam('${e.id}')">Start Exam (+500)</button>`}
- </div>`;
- }).join(""):empty("No exams yet.")));
+function showPage(name) {
+  page = name;
+  render();
 }
-function newExam(){
- if(!teacher()||!needClass())return;
- examPlan=[];examDraft=[];examIndex=0;examInfo=null;
- modal(`<h2>📋 Create Custom Exam</h2>
- <label>Classroom</label><select id="eClass">${options()}</select>
- <label>Exam Title</label><input id="eTitle" placeholder="Grade 5 Science Exam">
- <h3>Choose Question Types and Amounts</h3>
- ${EXAM_TYPES.map((t,i)=>`<div class="item row">
- <b>${esc(t.name)}</b>
- <div style="width:110px">
- <input id="count_${t.id}" type="number" min="0" max="100" value="${i===0?5:0}" oninput="updateQuestionTotal()">
- </div></div>`).join("")}
- <h2 id="totalQuestions">Total: 5 Questions</h2>
- <button class="green" onclick="startExamBuilder()">Next: Write Questions →</button>`);
+
+function render() {
+  if (!user) return;
+
+  $("accountLabel").textContent =
+    user.name+" • Grade "+user.grade;
+
+  $("headerPoints").textContent =
+    "⭐ "+pointsFor(user.id)+" Points";
+
+  const nav = $("nav");
+  nav.replaceChildren();
+
+  NAV_ITEMS.forEach(([id,label])=>{
+    const button = document.createElement("button");
+
+    button.textContent = label;
+
+    if (page===id) {
+      button.classList.add("active");
+    }
+
+    button.onclick = ()=>showPage(id);
+
+    nav.appendChild(button);
+  });
+
+  const views = {
+    dashboard,
+    school,
+    classes,
+    lessons,
+    assignments,
+    exams,
+    grades,
+    reports,
+    timetable,
+    achievements,
+    certificates,
+    meetings,
+    announcements
+  };
+
+  (views[page] || dashboard)();
 }
-function updateQuestionTotal(){
- $("totalQuestions").textContent="Total: "+EXAM_TYPES.reduce((n,t)=>
- n+Math.max(0,Number($("count_"+t.id).value)||0),0)+" Questions";
+
+/* =========================================
+                 POINTS
+========================================= */
+
+const REWARDS = {
+  video:100,
+  homework:150,
+  exam:500,
+  report:1000,
+  meeting:50
+};
+
+function pointsFor(id) {
+  return db.pointEvents
+    .filter(e=>e.userId===id)
+    .reduce((sum,e)=>sum+(Number(e.points)||0),0);
 }
-function startExamBuilder(){
- let classId=$("eClass").value,title=$("eTitle").value.trim();
- if(!canTeach(classId)||!title)return alert("Choose classroom and enter title.");
- let plan=[];
- for(let t of EXAM_TYPES){
-  let raw=$("count_"+t.id).value,n=Number(raw);
-  if(raw.trim()===""||!Number.isInteger(n)||n<0||n>100)
-  return alert("Question counts must be whole numbers from 0 to 100.");
-  for(let i=0;i<n;i++)plan.push(t.id);
- }
- if(!plan.length||plan.length>100)return alert("Choose between 1 and 100 questions.");
- examInfo={classId,title};examPlan=plan;examDraft=[];examIndex=0;
- renderQuestionBuilder();
+
+function hasReward(id,type,activityId) {
+  return db.pointEvents.some(e=>
+    e.userId===id &&
+    e.type===type &&
+    e.activityId===activityId
+  );
 }
-function renderQuestionBuilder(){
- if(examIndex>=examPlan.length){reviewExam();return}
- let type=examPlan[examIndex],fields="";
- if(type==="mcq"){
-  fields=`<label>Question</label><textarea id="qText"></textarea>
-  ${["A","B","C","D"].map(x=>`<label>Option ${x}</label><input id="q${x}">`).join("")}
-  <label>Correct Option</label>
-  <select id="qCorrect">${["A","B","C","D"].map(x=>`<option>${x}</option>`).join("")}</select>`;
- }
- if(type==="tf"){
-  fields=`<label>Statement</label><textarea id="qText"></textarea>
-  <label>Correct Answer</label>
-  <select id="qCorrect"><option>True</option><option>False</option></select>`;
- }
- if(type==="short"){
-  fields=`<label>Question</label><textarea id="qText"></textarea>
-  <label>Suggested Answer</label><textarea id="qSuggested"></textarea>
-  <p class="small">The teacher grades written answers manually.</p>`;
- }
- if(type==="blank"){
-  fields=`<label>Sentence With Blank</label>
-  <textarea id="qText" placeholder="The capital of Saudi Arabia is _____."></textarea>
-  <label>Correct Answer</label><input id="qCorrect">`;
- }
- if(type==="matching"){
-  fields=`<label>Instructions</label><textarea id="qText"></textarea>
-  <label>Number of Matching Pairs</label>
-  <select id="pairCount" onchange="renderMatchingPairs()">
-  ${Array.from({length:9},(_,i)=>i+2).map(n=>`<option ${n===3?"selected":""}>${n}</option>`).join("")}
-  </select><div id="matchingPairs"></div>`;
- }
- modal(`<h2>Question ${examIndex+1} of ${examPlan.length}</h2>
- <span class="badge">${esc(typeName(type))}</span>
- <div class="card">${fields}
- <label>Marks</label>
- <input id="qPoints" type="number" min="1" max="100" value="${type==="short"?5:1}">
- </div>
- <button class="green" onclick="saveBuilderQuestion()">Save & Next →</button>`);
- if(type==="matching")renderMatchingPairs();
+
+function award(type,activityId,studentId=user.id) {
+  if (hasReward(studentId,type,activityId)) return;
+
+  db.pointEvents.push({
+    id:uid(),
+    userId:studentId,
+    type,
+    activityId,
+    points:REWARDS[type]||0,
+    created:Date.now()
+  });
+
+  save();
 }
-function renderMatchingPairs(){
- let n=Number($("pairCount").value),old=[];
- for(let i=0;i<10;i++){
-  if($("pairLeft"+i))old.push([$("pairLeft"+i).value,$("pairRight"+i).value]);
- }
- $("matchingPairs").innerHTML=Array.from({length:n},(_,i)=>`
- <div class="match-row">
- <div><label>Item ${i+1}</label><input id="pairLeft${i}" value="${esc(old[i]?.[0]||"")}"></div>
- <div><label>Matching Answer</label><input id="pairRight${i}" value="${esc(old[i]?.[1]||"")}"></div>
- </div>`).join("");
+
+function levelFor(id) {
+  return Math.floor(pointsFor(id)/500)+1;
 }
-function saveBuilderQuestion(){
- let type=examPlan[examIndex],text=$("qText").value.trim(),points=Number($("qPoints").value);
- if(!text||!Number.isInteger(points)||points<1||points>100)
- return alert("Enter question and valid marks.");
- let q={id:uid(),type,text,points};
- if(type==="mcq"){
-  q.options=["A","B","C","D"].map(x=>$("q"+x).value.trim());
-  q.correct=$("qCorrect").value;
-  if(q.options.some(x=>!x))return alert("Complete all options.");
- }
- if(type==="tf")q.correct=$("qCorrect").value;
- if(type==="short")q.suggested=$("qSuggested").value.trim();
- if(type==="blank"){
-  q.correct=$("qCorrect").value.trim();
-  if(!q.correct)return alert("Enter correct answer.");
- }
- if(type==="matching"){
-  q.pairs=Array.from({length:Number($("pairCount").value)},(_,i)=>({
-   left:$("pairLeft"+i).value.trim(),right:$("pairRight"+i).value.trim()
-  }));
-  if(q.pairs.some(p=>!p.left||!p.right))return alert("Complete all pairs.");
-  if(new Set(q.pairs.map(p=>p.right.toLowerCase())).size!==q.pairs.length)
-  return alert("Matching answers must be unique.");
- }
- examDraft.push(q);examIndex++;renderQuestionBuilder();
+
+/* =========================================
+                 DASHBOARD
+========================================= */
+
+function dashboard() {
+  const points = pointsFor(user.id);
+  const level = levelFor(user.id);
+  const progress = points%500;
+
+  const classCount = myClasses().length;
+
+  const assignmentCount = db.assignments.filter(a=>
+    canAccess(a.classId)
+  ).length;
+
+  const announcementCount = db.announcements.filter(a=>
+    canAccess(a.classId)
+  ).length;
+
+  content(`
+    <div class="hero">
+      <h1>Welcome, ${esc(user.name)}! 🚀</h1>
+      <p>Welcome to Blox Academy Version 1.1.</p>
+      <p>Keep learning, achieving, and growing!</p>
+    </div>
+
+    <div class="grid">
+      <div class="stat">
+        ⭐ Total Points
+        <strong>${points}</strong>
+      </div>
+
+      <div class="stat">
+        🎓 Student Level
+        <strong>${level}</strong>
+      </div>
+
+      <div class="stat">
+        🏫 My Classes
+        <strong>${classCount}</strong>
+      </div>
+
+      <div class="stat">
+        📝 Homework
+        <strong>${assignmentCount}</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⭐ Level Progress</h2>
+      <div class="progress">
+        <div style="width:${progress/500*100}%"></div>
+      </div>
+      <p>${progress} / 500 points toward Level ${level+1}</p>
+    </div>
+
+    <div class="card">
+      <h2>📢 Academy Announcements</h2>
+      <p>${announcementCount} announcement(s) in your classes.</p>
+      <button onclick="showPage('announcements')">
+        View Announcements
+      </button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>📚 Lessons</h2>
+        <p>Explore your class lessons.</p>
+        <button onclick="showPage('lessons')">Open Lessons</button>
+      </div>
+
+      <div class="card">
+        <h2>📋 Exams</h2>
+        <p>Practice your knowledge.</p>
+        <button onclick="showPage('exams')">Open Exams</button>
+      </div>
+
+      <div class="card">
+        <h2>🏆 Achievements</h2>
+        <p>Unlock exciting rewards.</p>
+        <button onclick="showPage('achievements')">See Badges</button>
+      </div>
+
+      <div class="card">
+        <h2>📅 Timetable</h2>
+        <p>Organize your study schedule.</p>
+        <button onclick="showPage('timetable')">View Timetable</button>
+      </div>
+    </div>
+  `);
 }
-function reviewExam(){
- modal(`<h2>Review Exam</h2><h3>${esc(examInfo.title)}</h3>
- ${examDraft.map((q,i)=>`<div class="item">
- <b>${i+1}. ${esc(q.text)}</b>
- <p>${esc(typeName(q.type))} · ${q.points} marks</p>
- </div>`).join("")}
- <button class="green" onclick="publishExam()">📤 Publish Exam</button>
- <button class="light" onclick="newExam()">Start Over</button>`);
+
+/* =========================================
+                 SCHOOL
+========================================= */
+
+function school() {
+  const sameSchoolUsers = db.users.filter(u=>
+    u.schoolCode===user.schoolCode &&
+    u.schoolName===user.schoolName
+  );
+
+  content(`
+    ${section("🏫 My School")}
+
+    <div class="card">
+      <h2>${esc(user.schoolName)}</h2>
+      <p><strong>School Code:</strong> ${esc(user.schoolCode)}</p>
+      <p><strong>Your Role:</strong> ${esc(user.position)}</p>
+      <p><strong>Registered Demo Members:</strong> ${sameSchoolUsers.length}</p>
+      <p class="small">These members exist only in this browser's data.</p>
+    </div>
+  `);
 }
-function publishExam(){
- if(!teacher()||!examInfo||!canTeach(examInfo.classId))return;
- db.exams.push({id:uid(),classId:examInfo.classId,title:examInfo.title,questions:[...examDraft]});
- if(!save()){db.exams.pop();return}
- examInfo=null;examDraft=[];examPlan=[];
- closeModal();exams();alert("Exam published!");
-}
-function takeExam(id){
- let e=db.exams.find(x=>x.id===id);
- if(!e||teacher()||!canAccess(e.classId)||
- db.attempts.some(a=>a.examId===id&&a.studentId===user.id))return;
- let html=e.questions.map((q,i)=>{
- let type=q.type||"mcq",answerHTML="";
- if(type==="mcq"){
-  answerHTML=q.options.map((o,j)=>`<label class="answer">
-  <input type="radio" name="answer${i}" value="${"ABCD"[j]}">${esc(o)}</label>`).join("");
- }
- if(type==="tf"){
-  answerHTML=["True","False"].map(v=>`<label class="answer">
-  <input type="radio" name="answer${i}" value="${v}">${v}</label>`).join("");
- }
- if(type==="short")answerHTML=`<textarea id="answer${i}" placeholder="Write your answer"></textarea>`;
- if(type==="blank")answerHTML=`<input id="answer${i}" placeholder="Missing word or phrase">`;
- if(type==="matching"){
-  answerHTML=q.pairs.map((p,j)=>`<div class="match-row">
-  <b>${esc(p.left)}</b>
-  <select id="match${i}_${j}">
-  <option value="">Choose Match</option>
-  ${q.pairs.map((x,k)=>`<option value="${k}">${esc(x.right)}</option>`).join("")}
-  </select></div>`).join("");
- }
- return `<div class="item"><h3>Question ${i+1}</h3>
- <span class="badge">${esc(typeName(type))}</span>
- <p><b>${esc(q.text)}</b></p>
- <p>${Number(q.points)||1} marks</p>${answerHTML}</div>`;
- }).join("");
- modal(`<h2>${esc(e.title)}</h2>${html}
- <button class="green" onclick="submitExam('${id}')">Submit Exam (+500)</button>`);
-}
-const normalized=s=>String(s??"").trim().replace(/\s+/g," ").toLowerCase();
-function submitExam(id){
- let e=db.exams.find(x=>x.id===id);
- if(!e||teacher()||!canAccess(e.classId)||
- db.attempts.some(a=>a.examId===id&&a.studentId===user.id))return;
- let answers=[],grading=[],score=0,pending=false;
- for(let i=0;i<e.questions.length;i++){
-  let q=e.questions[i],type=q.type||"mcq",answer;
-  if(type==="mcq"||type==="tf"){
-   answer=document.querySelector(`input[name="answer${i}"]:checked`)?.value||"";
-   if(!answer)return alert("Answer question "+(i+1));
-  }else if(type==="matching"){
-   answer=q.pairs.map((p,j)=>$("match"+i+"_"+j).value);
-   if(answer.some(v=>v===""))return alert("Complete question "+(i+1));
-  }else{
-   answer=$("answer"+i).value.trim();
-   if(!answer)return alert("Answer question "+(i+1));
+
+/* =========================================
+                 CLASSES
+========================================= */
+
+function classes() {
+  const list = myClasses();
+
+  const createButton = isTeacher()
+    ? `<button onclick="newClass()">➕ Create Class</button>`
+    : `<button onclick="joinClassForm()">➕ Join Class</button>`;
+
+  let html = section("🏫 My Classes",createButton);
+
+  if (!list.length) {
+    html += empty("No classes yet.");
   }
-  let marks=0;
-  if(type==="short"){
-   pending=true;grading.push({marks:null});
-  }else if(type==="matching"){
-   marks=Math.round((Number(q.points)||1)*
-   answer.filter((v,j)=>Number(v)===j).length/q.pairs.length*100)/100;
-   grading.push({marks});
-  }else{
-   marks=normalized(answer)===normalized(q.correct)?Number(q.points)||1:0;
-   grading.push({marks});
+
+  list.forEach(c=>{
+    html += `
+      <div class="card">
+        <h2>${esc(c.name)}</h2>
+        <p>Grade ${esc(c.grade)}</p>
+        <p>Teacher: ${esc(nameOf(c.teacherId))}</p>
+        <p>Class Code: ${esc(c.code)}</p>
+        <p>Students: ${(c.students||[]).length}</p>
+        ${canTeach(c.id)
+          ?`<button onclick="viewStudents('${esc(c.id)}')">View Students</button>`
+          :""}
+      </div>
+    `;
+  });
+
+  content(html);
+}
+
+function newClass() {
+  modal(`
+    <h2>Create Class</h2>
+    <label>Class Name</label>
+    <input id="newClassName">
+    <label>Grade</label>
+    <select id="newClassGrade">
+      ${Array.from({length:12},(_,i)=>
+        `<option>${i+1}</option>`
+      ).join("")}
+    </select>
+    <button onclick="createClass()">Create</button>
+  `);
+}
+
+function createClass() {
+  if (!isTeacher()) return;
+
+  const name = $("newClassName").value.trim();
+  const grade = $("newClassGrade").value;
+
+  if (!name) return alert("Enter class name.");
+
+  db.classes.push({
+    id:uid(),
+    name,
+    grade,
+    code:Math.random().toString(36).slice(2,8).toUpperCase(),
+    teacherId:user.id,
+    students:[]
+  });
+
+  save();
+  closeModal();
+  classes();
+}
+
+function joinClassForm() {
+  modal(`
+    <h2>Join Class</h2>
+    <label>Class Code</label>
+    <input id="joinCode">
+    <button onclick="joinClass()">Join</button>
+  `);
+}
+
+function joinClass() {
+  if (isTeacher()) return;
+
+  const code = $("joinCode").value.trim().toUpperCase();
+
+  const c = db.classes.find(c=>
+    c.code===code &&
+    String(c.grade)===String(user.grade) &&
+    db.users.find(u=>u.id===c.teacherId)?.schoolCode===user.schoolCode
+  );
+
+  if (!c) return alert("Class not found for your grade and school.");
+
+  if (!Array.isArray(c.students)) c.students=[];
+
+  if (!c.students.includes(user.id)) {
+    c.students.push(user.id);
   }
-  score+=marks;answers.push(answer);
- }
- let total=e.questions.reduce((n,q)=>n+(Number(q.points)||1),0);
- db.attempts.push({id:uid(),examId:id,studentId:user.id,answers,grading,score,total,pending});
- if(!save()){db.attempts.pop();return}
- closeModal();award("exam",id);exams();
-}
-function examResults(id){
- let e=db.exams.find(x=>x.id===id);
- if(!e||!canTeach(e.classId))return;
- let attempts=db.attempts.filter(a=>a.examId===id);
- modal(`<h2>${esc(e.title)} — Results</h2>
- ${attempts.map(a=>`<div class="item">
- <b>${esc(nameOf(a.studentId))}</b>
- <p>${a.score}/${a.total} ${a.pending?"— Needs Grading":"— Graded"}</p>
- <button onclick="gradeExamAttempt('${a.id}')">View & Grade</button>
- </div>`).join("")||"No submissions."}`);
-}
-function gradeExamAttempt(id){
- let a=db.attempts.find(x=>x.id===id);
- let e=a&&db.exams.find(x=>x.id===a.examId);
- if(!e||!canTeach(e.classId))return;
- modal(`<h2>Grade ${esc(nameOf(a.studentId))}</h2>
- ${e.questions.map((q,i)=>{
- let type=q.type||"mcq",answer=a.answers[i];
- let display=type==="matching"?
- q.pairs.map((p,j)=>`${esc(p.left)} → ${esc(q.pairs[Number(answer[j])]?.right||"No answer")}`).join("<p></p>"):
- esc(answer);
- return `<div class="item">
- <h3>Question ${i+1}: ${esc(q.text)}</h3>
- <p>Student Answer: ${display}</p>
- ${type==="short"?`
- <p>Suggested: ${esc(q.suggested||"Not provided")}</p>
- <label>Marks (0–${q.points})</label>
- <input id="manual${i}" type="number" min="0" max="${q.points}" step="0.01"
- value="${a.grading?.[i]?.marks??""}">`:
- `<p>Automatic Marks: ${a.grading?.[i]?.marks??0}/${q.points}</p>`}
- </div>`;
- }).join("")}
- <button class="green" onclick="saveExamGrades('${a.id}')">Save Grades</button>`);
-}
-function saveExamGrades(id){
- let a=db.attempts.find(x=>x.id===id);
- let e=a&&db.exams.find(x=>x.id===a.examId);
- if(!e||!canTeach(e.classId))return;
- let updates=[];
- for(let i=0;i<e.questions.length;i++){
-  if(e.questions[i].type!=="short")continue;
-  let field=$("manual"+i),n=Number(field.value),max=Number(e.questions[i].points)||1;
-  if(field.value.trim()===""||!Number.isFinite(n)||n<0||n>max)
-  return alert("Invalid marks for question "+(i+1));
-  updates.push([i,n]);
- }
- if(!a.grading)a.grading=e.questions.map(()=>({marks:0}));
- for(let [i,n] of updates)a.grading[i]={marks:n};
- a.score=Math.round(a.grading.reduce((n,g)=>n+(Number(g.marks)||0),0)*100)/100;
- a.pending=false;save();closeModal();examResults(e.id);
-}
-function deleteExam(id){
- let e=db.exams.find(x=>x.id===id);
- if(!e||!canTeach(e.classId)||!confirm("Delete exam and results?"))return;
- db.exams=db.exams.filter(x=>x.id!==id);
- db.attempts=db.attempts.filter(x=>x.examId!==id);
- save();exams();
+
+  save();
+  closeModal();
+  classes();
 }
 
-/* GRADES */
+function viewStudents(id) {
+  if (!canTeach(id)) return;
 
-function grades(){
- let manual=db.grades.filter(g=>canAccess(g.classId)&&(teacher()||g.studentId===user.id));
- let attempts=db.attempts.filter(a=>{
-  let e=db.exams.find(x=>x.id===a.examId);
-  return e&&canAccess(e.classId)&&(teacher()||a.studentId===user.id);
- });
- content(section("🏆 Grades",teacher()?`<button onclick="newGrade()">+ Add Grade</button>`:"")+
- `<div class="card"><h2>Manual Grades</h2>
- ${manual.map(g=>`<div class="item">${esc(nameOf(g.studentId))} — ${esc(g.title)}:
- <b>${g.score}/${g.total}</b>
- ${canTeach(g.classId)?`<button class="red" onclick="deleteGrade('${g.id}')">Delete</button>`:""}
- </div>`).join("")||"No grades."}</div>
- <div class="card"><h2>Exam Grades</h2>
- ${attempts.map(a=>{
- let e=db.exams.find(x=>x.id===a.examId);
- return `<div class="item">${esc(nameOf(a.studentId))} — ${esc(e.title)}:
- <b>${a.score}/${a.total}</b> ${a.pending?"(Pending)":""}</div>`;
- }).join("")||"No exam grades."}</div>`);
-}
-function newGrade(){
- if(!teacher()||!needClass())return;
- modal(`<h3>Add Grade</h3>
- <label>Classroom</label><select id="gClass" onchange="gradeStudents()">${options()}</select>
- <label>Student</label><select id="gStudent"></select>
- <label>Activity</label><input id="gTitle">
- <label>Score</label><input id="gScore" type="number" min="0">
- <label>Total</label><input id="gTotal" type="number" min="1">
- <button onclick="saveGrade()">Save</button>`);
- gradeStudents();
-}
-function gradeStudents(){
- $("gStudent").innerHTML=(cls($("gClass").value)?.students||[])
- .map(id=>`<option value="${id}">${esc(nameOf(id))}</option>`).join("");
-}
-function saveGrade(){
- let classId=$("gClass").value,studentId=$("gStudent").value;
- let title=$("gTitle").value.trim(),score=Number($("gScore").value),total=Number($("gTotal").value);
- if(!canTeach(classId)||!cls(classId).students.includes(studentId)||!title||
- !$("gScore").value||!$("gTotal").value||!Number.isFinite(score)||
- !Number.isFinite(total)||score<0||total<=0||score>total)
- return alert("Invalid grade.");
- db.grades.push({id:uid(),classId,studentId,title,score,total});
- save();closeModal();grades();
-}
-function deleteGrade(id){
- let g=db.grades.find(x=>x.id===id);
- if(!g||!canTeach(g.classId)||!confirm("Delete grade?"))return;
- db.grades=db.grades.filter(x=>x.id!==id);save();grades();
+  const c = getClass(id);
+
+  modal(`
+    <h2>${esc(c.name)} — Students</h2>
+    ${(c.students||[]).map(studentId=>`
+      <div class="item">
+        ${esc(nameOf(studentId))}
+        • Level ${levelFor(studentId)}
+        • ${pointsFor(studentId)} points
+      </div>
+    `).join("") || "No students yet."}
+  `);
 }
 
-/* REPORT CARDS */
+/* =========================================
+                 LESSONS
+========================================= */
 
-function reportRows(studentId,classId){
- let rows=db.grades.filter(g=>g.classId===classId&&g.studentId===studentId)
- .map(g=>({title:g.title,score:g.score,total:g.total,pending:false}));
- for(let a of db.attempts.filter(a=>a.studentId===studentId)){
-  let e=db.exams.find(x=>x.id===a.examId);
-  if(e?.classId===classId)
-  rows.push({title:e.title,score:a.score,total:a.total,pending:a.pending});
- }
- return rows;
-}
-function fullReport(id){
- let rows=db.classes.filter(c=>c.students.includes(id)).flatMap(c=>reportRows(id,c.id));
- return rows.length>0&&rows.every(r=>!r.pending&&r.total>0&&r.score===r.total);
-}
-function reports(){
- content(section("📊 Report Cards")+
- (teacher()?`<div class="card"><label>Student</label>
- <select id="reportStudent" onchange="showReport()">
- <option value="">Select Student</option>
- ${[...new Set(myClasses().flatMap(c=>c.students))].map(id=>
- `<option value="${id}">${esc(nameOf(id))}</option>`).join("")}
- </select></div>`:"")+
- `<div id="reportOutput"></div><button onclick="window.print()">🖨 Print Report</button>`);
- if(!teacher())showReport(user.id);
-}
-function showReport(id){
- id=id||$("reportStudent")?.value;
- if(!id){$("reportOutput").innerHTML="Select a student.";return}
- if(teacher()&&!myClasses().some(c=>c.students.includes(id)))return;
- let cs=db.classes.filter(c=>c.students.includes(id)&&(!teacher()||c.teacherId===user.id));
- let html=cs.map(c=>{
-  let rows=reportRows(id,c.id),score=rows.reduce((n,r)=>n+r.score,0);
-  let total=rows.reduce((n,r)=>n+r.total,0);
-  return `<div class="item"><h3>${esc(c.name)}</h3>
-  <table><tr><th>Activity</th><th>Grade</th></tr>
-  ${rows.map(r=>`<tr><td>${esc(r.title)} ${r.pending?"(Pending)":""}</td>
-  <td>${r.score}/${r.total}</td></tr>`).join("")}</table>
-  <p><b>Overall: ${total?Math.round(score/total*100)+"%":"Not graded"}</b></p>
-  </div>`;
- }).join("");
- let reward=teacher()?"":hasReward(user.id,"report","full-report")?
- "<p>🌟 1000 points earned!</p>":
- fullReport(user.id)?`<button class="green" onclick="claimReport()">Claim 1000 Points</button>`:
- "<p>🌟 Get full marks in all graded activities to earn 1000 points.</p>";
- $("reportOutput").innerHTML=`<div class="card">
- <h2>🎓 Report Card</h2>
- <p>Student: ${esc(nameOf(id))}</p>
- <p>School: ${esc(user.schoolName)}</p>
- ${html||"No grades yet."}${reward}</div>`;
-}
-function claimReport(){
- if(!teacher()&&fullReport(user.id)){
-  award("report","full-report");showReport(user.id);
- }
+function lessons() {
+  const list = db.lessons.filter(l=>canAccess(l.classId));
+
+  let html = section(
+    "📚 Lessons",
+    isTeacher()
+      ?`<button onclick="newLesson()">➕ New Lesson</button>`
+      :""
+  );
+
+  if (!list.length) html+=empty("No lessons yet.");
+
+  list.forEach(l=>{
+    html+=`
+      <div class="card">
+        <h2>${esc(l.title)}</h2>
+        <p>${esc(l.description||l.content||"")}</p>
+        ${l.url?`<p><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Open Lesson Video</a></p>`:""}
+        ${!isTeacher()
+          ?`<button onclick="completeLesson('${esc(l.id)}')">
+             ✅ Complete Lesson
+            </button>`
+          :""}
+      </div>
+    `;
+  });
+
+  content(html);
 }
 
-/* MEETINGS */
+function newLesson() {
+  if (!isTeacher() || !myClasses().length) return alert("Create a class first.");
 
-function meetings(){
- let items=db.meetings.filter(m=>canAccess(m.classId));
- content(section("📹 Meetings",
- teacher()?`<button onclick="newMeeting()">+ Create Meeting</button>`:"")+
- (items.length?items.map(m=>`<div class="card">
- <span class="badge">${esc(cls(m.classId)?.name)}</span>
- <h2>${esc(m.title)}</h2><p>${esc(m.date||"Not scheduled")}</p>
- ${teacher()?`<a href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Join Meeting</a>`:
- `<button onclick="joinMeeting('${m.id}')">Join Meeting ${hasReward(user.id,"meeting",m.id)?"✅":"(+50)"}</button>`}
- ${canTeach(m.classId)?`<button class="red" onclick="deleteMeeting('${m.id}')">Delete</button>`:""}
- </div>`).join(""):empty("No meetings.")));
-}
-function newMeeting(){
- if(!teacher()||!needClass())return;
- modal(`<h3>Create Meeting</h3>
- <label>Classroom</label><select id="mClass">${options()}</select>
- <label>Title</label><input id="mTitle">
- <label>Date and Time</label><input id="mDate" type="datetime-local">
- <label>Zoom or Google Meet Link</label><input id="mLink">
- <button onclick="saveMeeting()">Save</button>`);
-}
-function saveMeeting(){
- let classId=$("mClass").value,title=$("mTitle").value.trim(),link=$("mLink").value.trim();
- let valid=false;
- try{valid=new URL(link).protocol==="https:"}catch(e){}
- if(!canTeach(classId)||!title||!valid)return alert("Enter title and HTTPS link.");
- db.meetings.push({id:uid(),classId,title,date:$("mDate").value,link});
- save();closeModal();meetings();
-}
-function joinMeeting(id){
- let m=db.meetings.find(x=>x.id===id);
- if(!m||teacher()||!canAccess(m.classId))return;
- window.open(m.link,"_blank","noopener,noreferrer");
- award("meeting",id);meetings();
-}
-function deleteMeeting(id){
- let m=db.meetings.find(x=>x.id===id);
- if(!m||!canTeach(m.classId)||!confirm("Delete meeting?"))return;
- db.meetings=db.meetings.filter(x=>x.id!==id);
- save();meetings();
+  modal(`
+    <h2>New Lesson</h2>
+    <label>Class</label>
+    <select id="lessonClass">${classOptions()}</select>
+    <label>Title</label>
+    <input id="lessonTitle">
+    <label>Description</label>
+    <textarea id="lessonDescription"></textarea>
+    <label>Video URL (Optional)</label>
+    <input id="lessonURL" placeholder="https://...">
+    <button onclick="saveLesson()">Publish Lesson</button>
+  `);
 }
 
-/* ANNOUNCEMENTS */
+function saveLesson() {
+  if (!isTeacher()) return;
 
-function announcements(){
- let items=db.announcements.filter(a=>canAccess(a.classId));
- content(section("📢 Announcements",
- teacher()?`<button onclick="newAnnouncement()">+ Announcement</button>`:"")+
- (items.length?items.map(a=>`<div class="card">
- <span class="badge">${esc(cls(a.classId)?.name)}</span>
- <h2>${esc(a.title)}</h2><pre>${esc(a.body)}</pre>
- ${canTeach(a.classId)?`<button class="red" onclick="deleteAnnouncement('${a.id}')">Delete</button>`:""}
- </div>`).join(""):empty("No announcements.")));
-}
-function newAnnouncement(){
- if(!teacher()||!needClass())return;
- modal(`<h3>New Announcement</h3>
- <label>Classroom</label><select id="nClass">${options()}</select>
- <label>Title</label><input id="nTitle">
- <label>Message</label><textarea id="nBody"></textarea>
- <button onclick="saveAnnouncement()">Post</button>`);
-}
-function saveAnnouncement(){
- let classId=$("nClass").value,title=$("nTitle").value.trim();
- if(!canTeach(classId)||!title)return alert("Enter title.");
- db.announcements.push({id:uid(),classId,title,body:$("nBody").value});
- save();closeModal();announcements();
-}
-function deleteAnnouncement(id){
- let a=db.announcements.find(x=>x.id===id);
- if(!a||!canTeach(a.classId)||!confirm("Delete announcement?"))return;
- db.announcements=db.announcements.filter(x=>x.id!==id);
- save();announcements();
+  const classId = $("lessonClass").value;
+  const title = $("lessonTitle").value.trim();
+  const url = $("lessonURL").value.trim();
+
+  if (!canTeach(classId) || !title) return;
+
+  if (url && !/^https?:\/\//i.test(url)) {
+    return alert("Enter a valid http or https URL.");
+  }
+
+  db.lessons.push({
+    id:uid(),
+    classId,
+    title,
+    description:$("lessonDescription").value.trim(),
+    url,
+    teacherId:user.id,
+    created:Date.now()
+  });
+
+  save();
+  closeModal();
+  lessons();
 }
 
-/* START */
+function completeLesson(id) {
+  const lesson = db.lessons.find(l=>l.id===id);
 
-let savedUser=db.users.find(u=>u.id===localStorage.getItem(SESSION));
-if(savedUser)loginUser(savedUser);
+  if (!lesson || !canAccess(lesson.classId) || isTeacher()) return;
+
+  award("video",id);
+
+  alert("✅ Lesson complete! You earned points if this was your first completion.");
+
+  render();
+}
+
+/* =========================================
+                 HOMEWORK
+========================================= */
+
+function assignments() {
+  const list = db.assignments.filter(a=>canAccess(a.classId));
+
+  let html = section(
+    "📝 Homework",
+    isTeacher()
+      ?`<button onclick="newAssignment()">➕ Add Homework</button>`
+      :""
+  );
+
+  if (!list.length) html+=empty("No homework yet.");
+
+  list.forEach(a=>{
+    const submitted = db.submissions.some(s=>
+      s.assignmentId===a.id && s.studentId===user.id
+    );
+
+    html+=`
+      <div class="card">
+        <h2>${esc(a.title)}</h2>
+        <p>${esc(a.description||"")}</p>
+        <p class="small">Due: ${esc(a.due||"Not specified")}</p>
+        ${isTeacher()
+          ?`<button onclick="viewSubmissions('${esc(a.id)}')">View Submissions</button>`
+          :submitted
+            ?`<span class="badge">✅ Submitted</span>`
+            :`<button onclick="homeworkForm('${esc(a.id)}')">Submit Homework</button>`
+        }
+      </div>
+    `;
+  });
+
+  content(html);
+}
+
+function newAssignment() {
+  if (!isTeacher() || !myClasses().length) return alert("Create a class first.");
+
+  modal(`
+    <h2>New Homework</h2>
+    <label>Class</label>
+    <select id="homeworkClass">${classOptions()}</select>
+    <label>Title</label>
+    <input id="homeworkTitle">
+    <label>Instructions</label>
+    <textarea id="homeworkDescription"></textarea>
+    <label>Due Date</label>
+    <input id="homeworkDue" type="date">
+    <button onclick="saveHomework()">Publish Homework</button>
+  `);
+}
+
+function saveHomework() {
+  if (!isTeacher()) return;
+
+  const classId = $("homeworkClass").value;
+  const title = $("homeworkTitle").value.trim();
+
+  if (!canTeach(classId) || !title) return;
+
+  db.assignments.push({
+    id:uid(),
+    classId,
+    title,
+    description:$("homeworkDescription").value.trim(),
+    due:$("homeworkDue").value,
+    teacherId:user.id
+  });
+
+  save();
+  closeModal();
+  assignments();
+}
+
+function homeworkForm(id) {
+  const a = db.assignments.find(a=>a.id===id);
+
+  if (!a || !canAccess(a.classId) || isTeacher()) return;
+
+  modal(`
+    <h2>${esc(a.title)}</h2>
+    <p>${esc(a.description||"")}</p>
+    <label>Your Answer</label>
+    <textarea id="homeworkAnswer"></textarea>
+    <button onclick="submitHomework('${esc(id)}')">Submit</button>
+  `);
+}
+
+function submitHomework(id) {
+  const a=db.assignments.find(a=>a.id===id);
+  const answer=$("homeworkAnswer").value.trim();
+
+  if (!a || !canAccess(a.classId) || isTeacher() || !answer) return;
+
+  if (db.submissions.some(s=>
+    s.assignmentId===id && s.studentId===user.id
+  )) return alert("Already submitted.");
+
+  db.submissions.push({
+    id:uid(),
+    assignmentId:id,
+    studentId:user.id,
+    answer,
+    created:Date.now()
+  });
+
+  award("homework",id);
+  save();
+  closeModal();
+  assignments();
+}
+
+function viewSubmissions(id) {
+  const a=db.assignments.find(a=>a.id===id);
+
+  if (!a || !canTeach(a.classId)) return;
+
+  const submissions=db.submissions.filter(s=>s.assignmentId===id);
+
+  modal(`
+    <h2>Homework Submissions</h2>
+    ${submissions.map(s=>`
+      <div class="item">
+        <strong>${esc(nameOf(s.studentId))}</strong>
+        <p>${esc(s.answer||"")}</p>
+      </div>
+    `).join("") || "No submissions yet."}
+  `);
+}
+
+/* =========================================
+                 EXAMS
+========================================= */
+
+function exams() {
+  const list = db.exams.filter(e=>canAccess(e.classId));
+
+  let html=section(
+    "📋 Exams",
+    isTeacher()
+      ?`<button onclick="newExam()">➕ New Practice Exam</button>`
+      :""
+  );
+
+  if (!list.length) html+=empty("No exams yet.");
+
+  list.forEach(e=>{
+    const attempt=db.attempts.find(a=>
+      a.examId===e.id && a.studentId===user.id
+    );
+
+    html+=`
+      <div class="card">
+        <h2>${esc(e.title)}</h2>
+        <p>${esc(e.description||"")}</p>
+        ${isTeacher()
+          ?`<button onclick="examResults('${esc(e.id)}')">View Results</button>`
+          :attempt
+            ?`<span class="badge">Completed</span>`
+            :`<button onclick="takeExam('${esc(e.id)}')">Start Exam</button>`
+        }
+      </div>
+    `;
+  });
+
+  content(html);
+}
+
+function newExam() {
+  if (!isTeacher() || !myClasses().length) return alert("Create a class first.");
+
+  modal(`
+    <h2>Create Practice Exam</h2>
+    <label>Class</label>
+    <select id="examClass">${classOptions()}</select>
+    <label>Title</label>
+    <input id="examTitle">
+    <label>Question</label>
+    <textarea id="examQuestion"></textarea>
+    <label>Option A</label><input id="optionA">
+    <label>Option B</label><input id="optionB">
+    <label>Option C</label><input id="optionC">
+    <label>Option D</label><input id="optionD">
+    <label>Correct Option</label>
+    <select id="examCorrect">
+      <option value="0">A</option>
+      <option value="1">B</option>
+      <option value="2">C</option>
+      <option value="3">D</option>
+    </select>
+    <button onclick="saveExam()">Publish Exam</button>
+  `);
+}
+
+function saveExam() {
+  if (!isTeacher()) return;
+
+  const classId=$("examClass").value;
+  const title=$("examTitle").value.trim();
+  const question=$("examQuestion").value.trim();
+
+  const options=[
+    $("optionA").value.trim(),
+    $("optionB").value.trim(),
+    $("optionC").value.trim(),
+    $("optionD").value.trim()
+  ];
+
+  if (!canTeach(classId) || !title || !question || options.some(x=>!x)) {
+    return alert("Complete the exam fields.");
+  }
+
+  db.exams.push({
+    id:uid(),
+    classId,
+    title,
+    description:"Practice multiple-choice exam",
+    questions:[{
+      id:uid(),
+      question,
+      options,
+      correct:Number($("examCorrect").value)
+    }],
+    teacherId:user.id
+  });
+
+  save();
+  closeModal();
+  exams();
+}
+
+function takeExam(id) {
+  const exam=db.exams.find(e=>e.id===id);
+
+  if (!exam || !canAccess(exam.classId) || isTeacher()) return;
+
+  if (db.attempts.some(a=>a.examId===id&&a.studentId===user.id)) {
+    return alert("You have already completed this exam.");
+  }
+
+  const questions=Array.isArray(exam.questions)?exam.questions:[];
+
+  if (!questions.length) {
+    return alert("This exam format requires the original Version 1.0 exam builder.");
+  }
+
+  if (!questions.every(q=>
+    Array.isArray(q.options) &&
+    Number.isInteger(q.correct)
+  )) {
+    return alert("This exam uses an older format not supported by the Version 1.1 practice player.");
+  }
+
+  activeExam=exam;
+  examIndex=0;
+  examAnswers=[];
+
+  renderExamQuestion();
+}
+
+function renderExamQuestion() {
+  if (!activeExam) return;
+
+  const question=activeExam.questions[examIndex];
+
+  const options=question.options.map((option,index)=>`
+    <button class="option ${examAnswers[examIndex]===index?"selected":""}"
+      onclick="chooseAnswer(${index})">
+      ${String.fromCharCode(65+index)}. ${esc(option)}
+    </button>
+  `).join("");
+
+  modal(`
+    <h2>${esc(activeExam.title)}</h2>
+    <p>Question ${examIndex+1} of ${activeExam.questions.length}</p>
+    <h3>${esc(question.question)}</h3>
+    ${options}
+    <button onclick="nextExamQuestion()">
+      ${examIndex===activeExam.questions.length-1?"Finish Exam":"Next →"}
+    </button>
+  `);
+}
+
+function chooseAnswer(index) {
+  examAnswers[examIndex]=index;
+  renderExamQuestion();
+}
+
+function nextExamQuestion() {
+  if (examAnswers[examIndex]===undefined) {
+    return alert("Choose an answer.");
+  }
+
+  if (examIndex<activeExam.questions.length-1) {
+    examIndex++;
+    renderExamQuestion();
+  } else {
+    finishExam();
+  }
+}
+
+function finishExam() {
+  const exam=activeExam;
+
+  const correct=exam.questions.reduce((score,q,index)=>
+    score+(examAnswers[index]===q.correct?1:0),0
+  );
+
+  const total=exam.questions.length;
+
+  db.attempts.push({
+    id:uid(),
+    examId:exam.id,
+    studentId:user.id,
+    answers:examAnswers,
+    score:correct,
+    total,
+    created:Date.now()
+  });
+
+  award("exam",exam.id);
+  save();
+
+  activeExam=null;
+  closeModal();
+
+  alert("Exam Complete! Score: "+correct+"/"+total);
+
+  exams();
+}
+
+function examResults(id) {
+  const exam=db.exams.find(e=>e.id===id);
+  if (!exam || !canTeach(exam.classId)) return;
+
+  const attempts=db.attempts.filter(a=>a.examId===id);
+
+  modal(`
+    <h2>Exam Results</h2>
+    ${attempts.map(a=>`
+      <div class="item">
+        ${esc(nameOf(a.studentId))}
+        — ${esc(a.score)} / ${esc(a.total)}
+      </div>
+    `).join("") || "No attempts yet."}
+  `);
+}
+
+/* =========================================
+                 GRADES
+========================================= */
+
+function grades() {
+  const list=db.grades.filter(g=>canAccess(g.classId));
+
+  let html=section(
+    "📊 Student Grades",
+    isTeacher()
+      ?`<button onclick="newGrade()">➕ Add Grade</button>`
+      :""
+  );
+
+  const visible=isTeacher()
+    ?list
+    :list.filter(g=>g.studentId===user.id);
+
+  if (!visible.length) html+=empty("No grades yet.");
+
+  visible.forEach(g=>{
+    html+=`
+      <div class="card">
+        <h3>${esc(g.subject||g.title||"Grade")}</h3>
+        <p>Student: ${esc(nameOf(g.studentId))}</p>
+        <p>Score: ${esc(g.score)} / ${esc(g.total||100)}</p>
+      </div>
+    `;
+  });
+
+  content(html);
+}
+
+function newGrade() {
+  if (!isTeacher() || !myClasses().length) return alert("Create a class first.");
+
+  modal(`
+    <h2>Add Student Grade</h2>
+    <label>Class</label>
+    <select id="gradeClass" onchange="fillGradeStudents()">
+      ${classOptions()}
+    </select>
+    <label>Student</label>
+    <select id="gradeStudent"></select>
+    <label>Subject</label>
+    <input id="gradeSubject">
+    <label>Score</label>
+    <input id="gradeScore" type="number" min="0" max="100">
+    <button onclick="saveGrade()">Save Grade</button>
+  `);
+
+  fillGradeStudents();
+}
+
+function fillGradeStudents() {
+  const c=getClass($("gradeClass").value);
+
+  $("gradeStudent").innerHTML=(c?.students||[])
+    .map(id=>`<option value="${esc(id)}">${esc(nameOf(id))}</option>`)
+    .join("");
+}
+
+function saveGrade() {
+  const classId=$("gradeClass").value;
+  const studentId=$("gradeStudent").value;
+  const score=Number($("gradeScore").value);
+  const subject=$("gradeSubject").value.trim();
+
+  if (
+    !canTeach(classId) ||
+    !getClass(classId)?.students?.includes(studentId) ||
+    !subject ||
+    !Number.isFinite(score) ||
+    score<0 || score>100
+  ) {
+    return alert("Enter valid grade details.");
+  }
+
+  db.grades.push({
+    id:uid(),
+    classId,
+    studentId,
+    subject,
+    score,
+    total:100,
+    teacherId:user.id
+  });
+
+  save();
+  closeModal();
+  grades();
+}
+
+/* =========================================
+                 REPORTS
+========================================= */
+
+function reports() {
+  const students=isTeacher()
+    ?db.users.filter(u=>
+      u.role==="student" &&
+      myClasses().some(c=>c.students?.includes(u.id))
+    )
+    :[user];
+
+  let html=section("📄 Report Cards");
+
+  students.forEach(student=>{
+    html+=`
+      <div class="card">
+        <h3>${esc(student.name)}</h3>
+        <button onclick="showReport('${esc(student.id)}')">
+          View Report
+        </button>
+      </div>
+    `;
+  });
+
+  content(html);
+}
+
+function showReport(studentId) {
+  if (
+    studentId!==user.id &&
+    !isTeacher()
+  ) return;
+
+  const student=db.users.find(u=>u.id===studentId);
+  if (!student) return;
+
+  const grades=db.grades.filter(g=>g.studentId===studentId);
+
+  const average=grades.length
+    ?grades.reduce((s,g)=>s+(Number(g.score)||0),0)/grades.length
+    :null;
+
+  content(`
+    <div class="card">
+      <h1>📄 Blox Academy Report Card</h1>
+      <h2>${esc(student.name)}</h2>
+      <p>Grade: ${esc(student.grade)}</p>
+      <p>School: ${esc(student.schoolName)}</p>
+
+      <table>
+        <tr><th>Subject</th><th>Score</th></tr>
+        ${grades.map(g=>`
+          <tr>
+            <td>${esc(g.subject)}</td>
+            <td>${esc(g.score)}/${esc(g.total||100)}</td>
+          </tr>
+        `).join("")}
+      </table>
+
+      <h2>Average: ${average===null?"No grades":average.toFixed(1)+"%"}</h2>
+
+      <button onclick="window.print()">🖨️ Print</button>
+      <button class="light" onclick="showPage('reports')">Back</button>
+    </div>
+  `);
+}
+
+/* =========================================
+             WEEKLY TIMETABLE
+========================================= */
+
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday"];
+
+function timetable() {
+  let html=section(
+    "📅 Weekly Timetable",
+    isTeacher()
+      ?`<button onclick="newTimetableEntry()">➕ Add Class Period</button>`
+      :""
+  );
+
+  const entries=db.timetable.filter(t=>canAccess(t.classId));
+
+  DAYS.forEach(day=>{
+    const daily=entries.filter(e=>e.day===day)
+      .sort((a,b)=>a.time.localeCompare(b.time));
+
+    html+=`
+      <div class="card">
+        <h2>${day}</h2>
+        ${daily.map(entry=>`
+          <div class="item">
+            <strong>${esc(entry.time)}</strong>
+            — ${esc(entry.subject)}
+            <span class="small">(${esc(getClass(entry.classId)?.name||"Class")})</span>
+          </div>
+        `).join("") || `<p class="small">No periods scheduled.</p>`}
+      </div>
+    `;
+  });
+
+  content(html);
+}
+
+function newTimetableEntry() {
+  if (!isTeacher() || !myClasses().length) return alert("Create a class first.");
+
+  modal(`
+    <h2>Add Timetable Period</h2>
+
+    <label>Class</label>
+    <select id="timeClass">${classOptions()}</select>
+
+    <label>Day</label>
+    <select id="timeDay">
+      ${DAYS.map(d=>`<option>${d}</option>`).join("")}
+    </select>
+
+    <label>Time</label>
+    <input id="timeValue" type="time">
+
+    <label>Subject</label>
+    <input id="timeSubject">
+
+    <button onclick="saveTimetable()">Save Period</button>
+  `);
+}
+
+function saveTimetable() {
+  const classId=$("timeClass").value;
+  const day=$("timeDay").value;
+  const time=$("timeValue").value;
+  const subject=$("timeSubject").value.trim();
+
+  if (!canTeach(classId) || !time || !subject) {
+    return alert("Complete the timetable.");
+  }
+
+  db.timetable.push({
+    id:uid(),
+    classId,
+    day,
+    time,
+    subject,
+    teacherId:user.id
+  });
+
+  save();
+  closeModal();
+  timetable();
+}
+
+/* =========================================
+               ACHIEVEMENTS
+========================================= */
+
+const BADGES = [
+  {
+    icon:"🌟",
+    title:"First Points",
+    description:"Earn your first 100 points",
+    check:id=>pointsFor(id)>=100
+  },
+  {
+    icon:"📚",
+    title:"Learning Star",
+    description:"Earn 500 points",
+    check:id=>pointsFor(id)>=500
+  },
+  {
+    icon:"🎓",
+    title:"Level Five",
+    description:"Reach Level 5",
+    check:id=>levelFor(id)>=5
+  },
+  {
+    icon:"📝",
+    title:"Homework Hero",
+    description:"Submit three homework assignments",
+    check:id=>db.submissions.filter(s=>s.studentId===id).length>=3
+  },
+  {
+    icon:"🏆",
+    title:"Exam Champion",
+    description:"Complete three exams",
+    check:id=>db.attempts.filter(a=>a.studentId===id).length>=3
+  },
+  {
+    icon:"💎",
+    title:"Point Master",
+    description:"Earn 5,000 points",
+    check:id=>pointsFor(id)>=5000
+  },
+  {
+    icon:"👑",
+    title:"Academy Legend",
+    description:"Reach Level 20",
+    check:id=>levelFor(id)>=20
+  }
+];
+
+function achievements() {
+  content(`
+    ${section("🏆 Achievements")}
+
+    <div class="grid">
+      ${BADGES.map(badge=>{
+        const unlocked=badge.check(user.id);
+
+        return `
+          <div class="achievement ${unlocked?"":"locked"}">
+            <div class="achievementIcon">
+              ${unlocked?badge.icon:"🔒"}
+            </div>
+            <h3>${esc(badge.title)}</h3>
+            <p>${esc(badge.description)}</p>
+            <strong>${unlocked?"✅ Unlocked":"🔒 Locked"}</strong>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `);
+}
+
+/* =========================================
+              CERTIFICATES
+========================================= */
+
+function certificates() {
+  const points=pointsFor(user.id);
+  const level=levelFor(user.id);
+
+  const eligible=level>=10;
+
+  content(`
+    ${section("🎓 Certificates")}
+
+    <div class="card">
+      <h2>Graduation Achievement</h2>
+      <p>Reach Level 10 to unlock an academy achievement certificate.</p>
+      <p>Your Level: <strong>${level}</strong></p>
+      <p>Your Points: <strong>${points}</strong></p>
+
+      ${eligible
+        ?`<button onclick="viewCertificate()">🎓 View Certificate</button>`
+        :`<span class="badge">🔒 Requires Level 10</span>`
+      }
+    </div>
+
+    <p class="small">
+      Certificates are Blox Academy achievement awards,
+      not official school diplomas or qualifications.
+    </p>
+  `);
+}
+
+function viewCertificate() {
+  if (levelFor(user.id)<10) return;
+
+  content(`
+    <div class="certificate">
+
+      <h1>🎓 CERTIFICATE</h1>
+
+      <h2>OF ACHIEVEMENT</h2>
+
+      <p>This certificate is proudly presented to</p>
+
+      <h1>${esc(user.name)}</h1>
+
+      <p>
+        For reaching Level ${levelFor(user.id)}
+        and earning ${pointsFor(user.id)} points
+        in Blox Academy.
+      </p>
+
+      <h2>🏆 CONGRATULATIONS! 🏆</h2>
+
+      <p>Blox Studios • Blox Academy Version 1.1</p>
+
+      <p>${new Date().toLocaleDateString()}</p>
+
+    </div>
+
+    <div class="noPrint">
+      <button onclick="window.print()">🖨️ Print Certificate</button>
+      <button class="light" onclick="showPage('certificates')">Back</button>
+    </div>
+  `);
+}
+
+/* =========================================
+                 MEETINGS
+========================================= */
+
+function meetings() {
+  const list=db.meetings.filter(m=>canAccess(m.classId));
+
+  let html=section(
+    "📹 Meetings",
+    isTeacher()
+      ?`<button onclick="newMeeting()">➕ Add Meeting</button>`
+      :""
+  );
+
+  if (!list.length) html+=empty("No meetings scheduled.");
+
+  list.forEach(m=>{
+    html+=`
+      <div class="card">
+        <h2>${esc(m.title)}</h2>
+        <p>${esc(m.date||"")}</p>
+        ${m.url
+          ?`<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">
+              Open Meeting Link
+            </a>`
+          :`<p>No meeting link.</p>`
+        }
+      </div>
+    `;
+  });
+
+  content(html);
+}
+
+function newMeeting() {
+  if (!isTeacher() || !myClasses().length) return alert("Create a class first.");
+
+  modal(`
+    <h2>New Meeting</h2>
+    <label>Class</label>
+    <select id="meetingClass">${classOptions()}</select>
+    <label>Title</label><input id="meetingTitle">
+    <label>Date and Time</label><input id="meetingDate" type="datetime-local">
+    <label>Meeting URL</label><input id="meetingURL">
+    <button onclick="saveMeeting()">Save Meeting</button>
+  `);
+}
+
+function saveMeeting() {
+  const classId=$("meetingClass").value;
+  const title=$("meetingTitle").value.trim();
+  const url=$("meetingURL").value.trim();
+
+  if (!canTeach(classId) || !title) return;
+
+  if (url && !/^https?:\/\//i.test(url)) {
+    return alert("Enter a valid meeting URL.");
+  }
+
+  db.meetings.push({
+    id:uid(),
+    classId,
+    title,
+    date:$("meetingDate").value,
+    url,
+    teacherId:user.id
+  });
+
+  save();
+  closeModal();
+  meetings();
+}
+
+/* =========================================
+               ANNOUNCEMENTS
+========================================= */
+
+function announcements() {
+  const list=db.announcements.filter(a=>canAccess(a.classId));
+
+  let html=section(
+    "📢 Announcements",
+    isTeacher()
+      ?`<button onclick="newAnnouncement()">➕ Announce</button>`
+      :""
+  );
+
+  if (!list.length) html+=empty("No announcements yet.");
+
+  list.forEach(a=>{
+    html+=`
+      <div class="card">
+        <h2>${esc(a.title)}</h2>
+        <p>${esc(a.body||a.content||"")}</p>
+        <p class="small">By ${esc(nameOf(a.teacherId||a.authorId))}</p>
+      </div>
+    `;
+  });
+
+  content(html);
+}
+
+function newAnnouncement() {
+  if (!isTeacher() || !myClasses().length) return alert("Create a class first.");
+
+  modal(`
+    <h2>New Announcement</h2>
+    <label>Class</label>
+    <select id="announcementClass">${classOptions()}</select>
+    <label>Title</label>
+    <input id="announcementTitle">
+    <label>Message</label>
+    <textarea id="announcementBody"></textarea>
+    <button onclick="saveAnnouncement()">Publish</button>
+  `);
+}
+
+function saveAnnouncement() {
+  const classId=$("announcementClass").value;
+  const title=$("announcementTitle").value.trim();
+  const body=$("announcementBody").value.trim();
+
+  if (!canTeach(classId) || !title || !body) {
+    return alert("Complete the announcement.");
+  }
+
+  db.announcements.push({
+    id:uid(),
+    classId,
+    title,
+    body,
+    teacherId:user.id,
+    created:Date.now()
+  });
+
+  save();
+  closeModal();
+  announcements();
+}
+
+/* =========================================
+                 DARK MODE
+========================================= */
+
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+
+  localStorage.setItem(
+    THEME,
+    document.body.classList.contains("dark")
+      ?"dark"
+      :"light"
+  );
+}
+
+/* =========================================
+                 STARTUP
+========================================= */
+
+if (localStorage.getItem(THEME)==="dark") {
+  document.body.classList.add("dark");
+}
+
+const savedSession=localStorage.getItem(SESSION);
+
+if (savedSession) {
+  const account=db.users.find(u=>u.id===savedSession);
+
+  if (account) {
+    loginUser(account);
+  } else {
+    localStorage.removeItem(SESSION);
+  }
+}
+
+/* =========================================
+          BLOX ACADEMY VERSION 1.1
+                BLOX STUDIOS
+========================================= */
 
 </script>
+
 </body>
 </html>
