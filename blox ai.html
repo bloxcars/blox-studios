@@ -1,701 +1,1402 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blox AI — Blox Studios</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blox AI 2.0 - Blox Studios</title>
+
 <style>
-:root{
-  --bg:#0b1020;
-  --sidebar:#10182b;
-  --panel:#18243a;
-  --text:#f3f7ff;
-  --muted:#a7b7d0;
-  --border:#2a3a56;
-  --accent:#39a8ff;
-  --user:#174b7b;
+:root {
+  --bg: #080d18;
+  --sidebar: #101827;
+  --panel: #172235;
+  --panel2: #1d2b42;
+  --text: #f5f8ff;
+  --muted: #94a9c7;
+  --border: #2c3c56;
+  --blue: #349bff;
+  --purple: #885cff;
+  --user: #174a83;
 }
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;font-family:Arial,sans-serif}
-body{background:var(--bg);color:var(--text)}
-body.light{
-  --bg:#f3f7fc;
-  --sidebar:#e7eef8;
-  --panel:#fff;
-  --text:#17253a;
-  --muted:#526782;
-  --border:#cbd8e8;
-  --accent:#0074d9;
-  --user:#c9e6ff;
+
+* {
+  box-sizing: border-box;
 }
-#app{display:flex;height:100dvh;overflow:hidden}
-aside{
-  width:260px;
-  background:var(--sidebar);
-  border-right:1px solid var(--border);
-  padding:15px;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-  flex-shrink:0;
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
 }
-.logo{
-  font-size:25px;
-  font-weight:900;
-  color:var(--accent);
+
+body.light {
+  --bg: #f2f6fc;
+  --sidebar: #e8eff8;
+  --panel: #ffffff;
+  --panel2: #eaf2ff;
+  --text: #17243b;
+  --muted: #62728b;
+  --border: #cfdaea;
+  --blue: #087be7;
+  --purple: #7954df;
+  --user: #d2e8ff;
 }
-.subtitle{color:var(--muted);font-size:12px}
-button{
-  border:1px solid var(--border);
-  background:var(--panel);
-  color:var(--text);
-  border-radius:10px;
-  padding:11px;
-  cursor:pointer;
+
+button {
+  font: inherit;
+  cursor: pointer;
 }
-button:hover{filter:brightness(1.15)}
-.primary{background:var(--accent);color:white;border:0;font-weight:bold}
-#history{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-.historyItem{
-  text-align:left;
-  width:100%;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
 }
-.historyItem.active{border-color:var(--accent)}
-main{flex:1;min-width:0;display:flex;flex-direction:column}
-header{
-  height:65px;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:12px 22px;
+
+#app {
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
 }
-header h2{margin:0;font-size:19px}
-header span{font-size:12px;color:var(--muted)}
-#messages{
-  flex:1;
-  min-height:0;
-  overflow-y:auto;
-  padding:25px max(20px,calc((100% - 850px)/2));
-  display:flex;
-  flex-direction:column;
-  gap:20px;
+
+/* SIDEBAR */
+
+#sidebar {
+  width: 275px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex-shrink: 0;
 }
-.message{display:flex;gap:12px;max-width:100%}
-.message.user{flex-direction:row-reverse}
-.avatar{
-  width:37px;height:37px;
-  flex-shrink:0;
-  border-radius:12px;
-  display:grid;
-  place-items:center;
-  background:var(--panel);
-  font-weight:bold;
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
 }
-.message.ai .avatar{background:var(--accent);color:white}
-.bubble{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:15px;
-  padding:13px 16px;
-  line-height:1.65;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  max-width:calc(100% - 49px);
+
+.logoIcon {
+  width: 49px;
+  height: 49px;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  box-shadow: 0 8px 25px #347cff44;
 }
-.message.user .bubble{background:var(--user)}
-.bubble pre{
-  background:#07101e;
-  color:#dceeff;
-  padding:12px;
-  border-radius:8px;
-  overflow-x:auto;
-  white-space:pre;
+
+.logoText {
+  font-size: 25px;
+  font-weight: 900;
 }
-.bubble code{font-family:Consolas,monospace}
-#intro{text-align:center;margin:auto}
-#intro h1{font-size:clamp(32px,6vw,60px);color:var(--accent);margin:10px}
-#intro p{color:var(--muted)}
-.suggestions{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:10px;
-  margin-top:25px;
+
+.smallText {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 4px;
 }
-.suggestions button{text-align:left}
-#composer{
-  padding:12px 20px 18px;
-  border-top:1px solid var(--border);
+
+.newChat {
+  padding: 14px;
+  border: 0;
+  border-radius: 13px;
+  color: white;
+  background: linear-gradient(120deg, var(--blue), var(--purple));
+  font-weight: bold;
 }
-#inputRow{
-  max-width:850px;
-  margin:auto;
-  display:flex;
-  gap:10px;
-  align-items:flex-end;
-  background:var(--panel);
-  border:1px solid var(--border);
-  padding:9px;
-  border-radius:15px;
+
+.sectionTitle {
+  font-size: 11px;
+  font-weight: bold;
+  color: var(--muted);
+  letter-spacing: 1px;
 }
-textarea{
-  flex:1;
-  min-width:0;
-  background:transparent;
-  border:0;
-  outline:0;
-  resize:none;
-  color:var(--text);
-  font:15px Arial,sans-serif;
-  max-height:150px;
-  min-height:30px;
-  padding:8px;
+
+#history {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
-#send{background:var(--accent);border:0;color:white;font-weight:bold}
-.footerText{text-align:center;color:var(--muted);font-size:11px;margin-top:8px}
-#mobileMenu{display:none}
-@media(max-width:700px){
-  aside{
-    position:absolute;
-    z-index:10;
-    top:0;bottom:0;left:0;
-    transform:translateX(-100%);
-    transition:.2s;
-    box-shadow:5px 0 25px #0005;
+
+.historyItem {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.historyItem:hover {
+  background: var(--panel);
+}
+
+.historyItem.active {
+  background: var(--panel);
+  border-color: var(--blue);
+}
+
+.sidebarButton {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 12px;
+  text-align: left;
+  border-radius: 11px;
+}
+
+.sidebarButton:hover {
+  border-color: var(--blue);
+}
+
+.version {
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* MAIN AREA */
+
+main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  min-height: 73px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+header h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.headerInfo {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.status {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  border-radius: 30px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.dot {
+  color: #f4b34b;
+}
+
+.status.connected .dot {
+  color: #30d68c;
+}
+
+#mobileMenu {
+  display: none;
+  padding: 9px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 9px;
+}
+
+/* MESSAGES */
+
+#messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 30px max(18px, calc((100% - 850px) / 2));
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.message.user {
+  flex-direction: row-reverse;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--panel2);
+  font-size: 21px;
+}
+
+.message.ai .avatar {
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+}
+
+.messageBody {
+  max-width: calc(100% - 52px);
+  min-width: 0;
+}
+
+.messageName {
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.message.user .messageName {
+  text-align: right;
+}
+
+.bubble {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 15px 18px;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message.user .bubble {
+  background: var(--user);
+  border-color: transparent;
+}
+
+.bubble pre {
+  background: #07101f;
+  color: #dceeff;
+  padding: 15px;
+  overflow-x: auto;
+  border-radius: 11px;
+  white-space: pre;
+}
+
+.bubble code {
+  font-family: Consolas, monospace;
+}
+
+.codeLanguage {
+  display: block;
+  font-size: 11px;
+  color: #79b9ff;
+  margin-bottom: 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+
+.actions button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+
+.actions button:hover {
+  background: var(--panel);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+/* WELCOME SCREEN */
+
+#intro {
+  text-align: center;
+  width: 100%;
+  max-width: 720px;
+  margin: auto;
+}
+
+.introIcon {
+  width: 85px;
+  height: 85px;
+  border-radius: 27px;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  display: grid;
+  place-items: center;
+  margin: auto auto 23px;
+  font-size: 44px;
+  box-shadow: 0 8px 35px #337bff44;
+}
+
+#intro h1 {
+  margin: 0;
+  font-size: clamp(34px, 6vw, 58px);
+  background: linear-gradient(110deg, var(--blue), #aa80ff);
+  color: transparent;
+  background-clip: text;
+}
+
+#intro h2 {
+  font-size: 22px;
+}
+
+#intro p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.suggestions {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.suggestion {
+  padding: 17px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  text-align: left;
+}
+
+.suggestion:hover {
+  border-color: var(--blue);
+  transform: translateY(-2px);
+}
+
+.suggestion strong {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.suggestion span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* COMPOSER */
+
+#composer {
+  padding: 13px 20px 17px;
+  border-top: 1px solid var(--border);
+}
+
+#inputRow {
+  max-width: 850px;
+  margin: auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 9px;
+}
+
+#inputRow:focus-within {
+  border-color: var(--blue);
+}
+
+#prompt {
+  flex: 1;
+  min-width: 0;
+  min-height: 35px;
+  max-height: 165px;
+  padding: 9px;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  resize: none;
+  color: var(--text);
+  font: 15px Arial, sans-serif;
+  line-height: 1.5;
+}
+
+#send, #stop {
+  border: 0;
+  color: white;
+  padding: 13px 17px;
+  border-radius: 12px;
+  font-weight: bold;
+}
+
+#send {
+  background: linear-gradient(120deg, var(--blue), var(--purple));
+}
+
+#stop {
+  background: #dd485c;
+  display: none;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 11px;
+  line-height: 1.5;
+}
+
+/* TYPING ANIMATION */
+
+.typing {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  height: 23px;
+}
+
+.typing i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+  animation: bounce 1s infinite alternate;
+}
+
+.typing i:nth-child(2) {
+  animation-delay: .2s;
+}
+
+.typing i:nth-child(3) {
+  animation-delay: .4s;
+}
+
+@keyframes bounce {
+  from {
+    opacity: .3;
+    transform: translateY(0);
   }
-  aside.open{transform:translateX(0)}
-  #mobileMenu{display:inline-block}
-  #messages{padding:18px 12px}
-  header{padding:10px}
-  .suggestions{grid-template-columns:1fr}
+  to {
+    opacity: 1;
+    transform: translateY(-6px);
+  }
+}
+
+/* MOBILE */
+
+@media(max-width:700px) {
+  #sidebar {
+    position: absolute;
+    z-index: 20;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-105%);
+    transition: .25s;
+    box-shadow: 0 0 40px #0008;
+  }
+
+  #sidebar.open {
+    transform: translateX(0);
+  }
+
+  #mobileMenu {
+    display: block;
+  }
+
+  header {
+    padding: 10px;
+  }
+
+  .headerInfo {
+    display: none;
+  }
+
+  #messages {
+    padding: 18px 12px;
+  }
+
+  .suggestions {
+    grid-template-columns: 1fr;
+  }
+
+  #composer {
+    padding: 10px;
+  }
+
+  #send, #stop {
+    padding: 12px;
+  }
 }
 </style>
 </head>
+
 <body>
 
 <div id="app">
-<aside id="sidebar">
-  <div>
-    <div class="logo">🤖 BLOX AI</div>
-    <div class="subtitle">A Blox Studios Project</div>
-  </div>
 
-  <button class="primary" onclick="newChat()">＋ New Chat</button>
+  <aside id="sidebar">
 
-  <div class="subtitle">YOUR CONVERSATIONS</div>
-  <div id="history"></div>
-
-  <button onclick="toggleTheme()">☀️ / 🌙 Theme</button>
-  <button onclick="exportChat()">📥 Export Chat</button>
-  <button onclick="deleteChat()">🗑️ Delete Chat</button>
-  <div class="subtitle">Blox AI Version 1.0</div>
-</aside>
-
-<main>
-  <header>
-    <div style="display:flex;align-items:center;gap:10px">
-      <button id="mobileMenu" onclick="toggleMenu()">☰</button>
+    <div class="logo">
+      <div class="logoIcon">🤖</div>
       <div>
-        <h2>🤖 Blox AI</h2>
-        <span>Built by Blox Studios</span>
+        <div class="logoText">BLOX AI</div>
+        <div class="smallText">A Blox Studios Project</div>
       </div>
     </div>
-    <span>● Offline Mode</span>
-  </header>
 
-  <div id="messages"></div>
+    <button class="newChat" onclick="newChat()">
+      ＋ New Chat
+    </button>
 
-  <div id="composer">
-    <div id="inputRow">
-      <textarea id="prompt"
-        rows="1"
-        placeholder="Message Blox AI..."
-        onkeydown="handleKey(event)"
-        oninput="resizeInput()"></textarea>
-      <button id="send" onclick="sendMessage()">➤ Send</button>
+    <div class="sectionTitle">YOUR CONVERSATIONS</div>
+
+    <div id="history"></div>
+
+    <button class="sidebarButton" onclick="toggleTheme()">
+      ☀️ / 🌙 Change Theme
+    </button>
+
+    <button class="sidebarButton" onclick="exportChat()">
+      📥 Export Chat
+    </button>
+
+    <button class="sidebarButton" onclick="deleteChat()">
+      🗑️ Delete Chat
+    </button>
+
+    <div class="version">Blox AI Version 2.0</div>
+
+  </aside>
+
+  <main>
+
+    <header>
+      <div class="headerLeft">
+
+        <button id="mobileMenu" onclick="toggleMenu()">
+          ☰
+        </button>
+
+        <div>
+          <h2>🤖 Blox AI</h2>
+          <div class="headerInfo">
+            Your intelligent Blox Studios assistant
+          </div>
+        </div>
+
+      </div>
+
+      <div class="status" id="status">
+        <span class="dot">●</span>
+        <span id="statusText">Checking AI...</span>
+      </div>
+
+    </header>
+
+    <div id="messages"></div>
+
+    <div id="composer">
+
+      <div id="inputRow">
+
+        <textarea
+          id="prompt"
+          rows="1"
+          placeholder="Ask Blox AI anything..."
+          onkeydown="handleKey(event)"
+          oninput="resizeInput()"
+        ></textarea>
+
+        <button id="send" onclick="sendMessage()">
+          ➤ Send
+        </button>
+
+        <button id="stop" onclick="stopGeneration()">
+          ■ Stop
+        </button>
+
+      </div>
+
+      <div class="footer">
+        Blox AI uses a connected AI model.
+        Check important answers because AI can make mistakes.
+      </div>
+
     </div>
-    <div class="footerText">
-      Blox AI uses built-in responses. It is not connected to an online AI model.
-    </div>
-  </div>
-</main>
+
+  </main>
+
 </div>
 
 <script>
 "use strict";
 
-const STORAGE="blox_ai_v1";
-const $=id=>document.getElementById(id);
+/* ====================================
+             SETTINGS
+==================================== */
 
-let chats=[];
-let currentId=null;
+const STORAGE = "blox_ai_v1";
 
-try{
-  const saved=JSON.parse(localStorage.getItem(STORAGE));
-  if(Array.isArray(saved))chats=saved;
-}catch(e){}
+const THEME_STORAGE = "blox_ai_theme";
 
-function uid(){
-  return Date.now().toString(36)+
-    Math.random().toString(36).slice(2,8);
+/*
+Change these only if your server uses different URLs.
+The AI key belongs on the SERVER, not here.
+*/
+
+const CHAT_ENDPOINT = "/api/chat";
+const STATUS_ENDPOINT = "/api/status";
+
+const $ = id => document.getElementById(id);
+
+let chats = [];
+let currentId = null;
+
+let busy = false;
+let controller = null;
+let activeChatId = null;
+let activeRequestNumber = 0;
+
+/* ====================================
+           LOAD SAVED CHATS
+==================================== */
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE));
+
+  if (Array.isArray(saved)) {
+    chats = saved.filter(chat =>
+      chat &&
+      chat.id &&
+      Array.isArray(chat.messages)
+    );
+  }
+} catch (error) {
+  console.warn("Could not load saved chats.", error);
 }
 
-function save(){
-  try{
-    localStorage.setItem(STORAGE,JSON.stringify(chats));
-  }catch(e){
-    console.warn("Could not save conversations",e);
+function uid() {
+  return Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 9);
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE, JSON.stringify(chats));
+  } catch (error) {
+    console.warn("Could not save chats.", error);
   }
 }
 
-function currentChat(){
-  return chats.find(c=>c.id===currentId);
+function currentChat() {
+  return chats.find(chat => chat.id === currentId);
 }
 
-function newChat(){
-  const chat={
-    id:uid(),
-    title:"New conversation",
-    messages:[],
-    created:Date.now()
+/* ====================================
+            NEW CHAT
+==================================== */
+
+function newChat() {
+  const chat = {
+    id: uid(),
+    title: "New conversation",
+    created: Date.now(),
+    messages: []
   };
 
   chats.unshift(chat);
-  currentId=chat.id;
+  currentId = chat.id;
+
   save();
   renderHistory();
   renderMessages();
   closeMenu();
+
+  $("prompt").focus();
 }
 
-function selectChat(id){
-  currentId=id;
+/* ====================================
+            SELECT CHAT
+==================================== */
+
+function selectChat(id) {
+  currentId = id;
+
   renderHistory();
   renderMessages();
   closeMenu();
 }
 
-function renderHistory(){
-  const root=$("history");
+/* ====================================
+          CHAT HISTORY
+==================================== */
+
+function renderHistory() {
+  const root = $("history");
+
   root.replaceChildren();
 
-  chats.forEach(chat=>{
-    const btn=document.createElement("button");
-    btn.className="historyItem"+
-      (chat.id===currentId?" active":"");
-    btn.textContent="💬 "+chat.title;
-    btn.title=chat.title;
-    btn.onclick=()=>selectChat(chat.id);
-    root.appendChild(btn);
+  chats.forEach(chat => {
+    const button = document.createElement("button");
+
+    button.className = "historyItem" +
+      (chat.id === currentId ? " active" : "");
+
+    button.textContent = "💬 " + (chat.title || "Conversation");
+    button.title = chat.title || "Conversation";
+
+    button.onclick = () => selectChat(chat.id);
+
+    root.appendChild(button);
   });
 }
 
-function createMessage(role,text){
-  const row=document.createElement("div");
-  row.className="message "+role;
+/* ====================================
+         SAFE TEXT RENDERING
+==================================== */
 
-  const avatar=document.createElement("div");
-  avatar.className="avatar";
-  avatar.textContent=role==="ai"?"🤖":"👤";
+function renderText(container, text) {
+  /*
+  Render AI responses safely.
+  Never execute HTML sent by an AI model.
+  */
 
-  const bubble=document.createElement("div");
-  bubble.className="bubble";
+  const parts = String(text).split(
+    /```([a-zA-Z0-9_+#.-]*)\n?([\s\S]*?)```/g
+  );
 
-  // Render text safely without interpreting arbitrary HTML.
-  const parts=text.split(/```([\s\S]*?)```/g);
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 3 === 1) {
+      const language = parts[i];
+      const content = parts[i + 1] || "";
 
-  parts.forEach((part,index)=>{
-    if(index%2===1){
-      const pre=document.createElement("pre");
-      const code=document.createElement("code");
-      code.textContent=part;
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+
+      if (language) {
+        const label = document.createElement("span");
+        label.className = "codeLanguage";
+        label.textContent = language;
+        pre.appendChild(label);
+      }
+
+      code.textContent = content;
       pre.appendChild(code);
-      bubble.appendChild(pre);
-    }else{
-      bubble.appendChild(document.createTextNode(part));
-    }
-  });
 
-  row.append(avatar,bubble);
+      container.appendChild(pre);
+      i++;
+    } else {
+      container.appendChild(
+        document.createTextNode(parts[i])
+      );
+    }
+  }
+}
+
+/* ====================================
+          CREATE MESSAGE
+==================================== */
+
+function createMessage(message, index, chat) {
+  const role = message.role === "user" ? "user" : "ai";
+
+  const row = document.createElement("div");
+  row.className = "message " + role;
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = role === "user" ? "👤" : "🤖";
+
+  const body = document.createElement("div");
+  body.className = "messageBody";
+
+  const name = document.createElement("div");
+  name.className = "messageName";
+  name.textContent = role === "user" ? "You" : "Blox AI";
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+
+  renderText(bubble, message.text || "");
+
+  body.append(name, bubble);
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+
+  const copy = document.createElement("button");
+  copy.textContent = "📋 Copy";
+  copy.onclick = () => copyText(message.text || "");
+
+  actions.appendChild(copy);
+
+  if (
+    role === "ai" &&
+    index === chat.messages.length - 1
+  ) {
+    const regenerate = document.createElement("button");
+
+    regenerate.textContent = "🔄 Regenerate";
+    regenerate.disabled = busy;
+
+    regenerate.onclick = () => regenerateAnswer(chat.id);
+
+    actions.appendChild(regenerate);
+  }
+
+  body.appendChild(actions);
+  row.append(avatar, body);
+
   return row;
 }
 
-function renderMessages(){
-  const root=$("messages");
+/* ====================================
+         WELCOME SCREEN
+==================================== */
+
+function showWelcome(root) {
+  const intro = document.createElement("div");
+  intro.id = "intro";
+
+  const icon = document.createElement("div");
+  icon.className = "introIcon";
+  icon.textContent = "🤖";
+
+  const title = document.createElement("h1");
+  title.textContent = "BLOX AI";
+
+  const heading = document.createElement("h2");
+  heading.textContent = "How can I help you today?";
+
+  const description = document.createElement("p");
+  description.textContent =
+    "Ask questions, learn programming, make games, " +
+    "solve problems, and explore creative ideas.";
+
+  const suggestions = document.createElement("div");
+  suggestions.className = "suggestions";
+
+  const ideas = [
+    {
+      title: "💻 Write Code",
+      description: "Build websites and applications.",
+      prompt: "Write me a complete HTML website with a modern design."
+    },
+    {
+      title: "🎮 Roblox Studio",
+      description: "Create Roblox games using Luau.",
+      prompt: "Teach me how to make a Roblox sword using Luau."
+    },
+    {
+      title: "📚 Learn Something",
+      description: "Get clear explanations of school subjects.",
+      prompt: "Explain how gravity works with examples."
+    },
+    {
+      title: "💡 Creative Ideas",
+      description: "Discover new ideas for Blox Studios.",
+      prompt: "Give me 10 exciting Blox Studios project ideas."
+    }
+  ];
+
+  ideas.forEach(idea => {
+    const button = document.createElement("button");
+    button.className = "suggestion";
+
+    const strong = document.createElement("strong");
+    strong.textContent = idea.title;
+
+    const span = document.createElement("span");
+    span.textContent = idea.description;
+
+    button.append(strong, span);
+
+    button.onclick = () => suggest(idea.prompt);
+
+    suggestions.appendChild(button);
+  });
+
+  intro.append(icon, title, heading, description, suggestions);
+  root.appendChild(intro);
+}
+
+/* ====================================
+          RENDER MESSAGES
+==================================== */
+
+function renderMessages() {
+  const root = $("messages");
+
   root.replaceChildren();
 
-  const chat=currentChat();
+  const chat = currentChat();
 
-  if(!chat||chat.messages.length===0){
-    const intro=document.createElement("div");
-    intro.id="intro";
-    intro.innerHTML=`
-      <h1>🤖 BLOX AI</h1>
-      <h2>How can I help you today?</h2>
-      <p>Your own Blox Studios chatbot.</p>
-      <div class="suggestions">
-        <button onclick="suggest('What is HTML?')">🌐 Explain HTML</button>
-        <button onclick="suggest('Write Python hello world code')">🐍 Python code</button>
-        <button onclick="suggest('Calculate 125 * 8')">🧮 Calculator</button>
-        <button onclick="suggest('Tell me a joke')">😂 Tell a joke</button>
-      </div>
-    `;
-    root.appendChild(intro);
+  if (!chat || chat.messages.length === 0) {
+    showWelcome(root);
     return;
   }
 
-  chat.messages.forEach(m=>{
-    root.appendChild(createMessage(m.role,m.text));
+  chat.messages.forEach((message, index) => {
+    root.appendChild(createMessage(message, index, chat));
   });
 
-  root.scrollTop=root.scrollHeight;
+  if (busy && activeChatId === chat.id) {
+    const row = document.createElement("div");
+    row.className = "message ai";
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = "🤖";
+
+    const body = document.createElement("div");
+    body.className = "messageBody";
+
+    const label = document.createElement("div");
+    label.className = "messageName";
+    label.textContent = "Blox AI is thinking...";
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+
+    const typing = document.createElement("div");
+    typing.className = "typing";
+
+    for (let i = 0; i < 3; i++) {
+      typing.appendChild(document.createElement("i"));
+    }
+
+    bubble.appendChild(typing);
+    body.append(label, bubble);
+    row.append(avatar, body);
+
+    root.appendChild(row);
+  }
+
+  root.scrollTop = root.scrollHeight;
 }
 
-function suggest(text){
-  $("prompt").value=text;
+/* ====================================
+          INPUT FUNCTIONS
+==================================== */
+
+function suggest(text) {
+  $("prompt").value = text;
+  resizeInput();
   sendMessage();
 }
 
-function resizeInput(){
-  const input=$("prompt");
-  input.style.height="auto";
-  input.style.height=Math.min(input.scrollHeight,150)+"px";
+function resizeInput() {
+  const input = $("prompt");
+
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 165) + "px";
 }
 
-function handleKey(event){
-  if(event.key==="Enter"&&!event.shiftKey){
+function handleKey(event) {
+  if (
+    event.key === "Enter" &&
+    !event.shiftKey &&
+    !event.isComposing
+  ) {
     event.preventDefault();
     sendMessage();
   }
 }
 
-function sendMessage(){
-  const input=$("prompt");
-  const text=input.value.trim();
+/* ====================================
+          SEND MESSAGE
+==================================== */
 
-  if(!text)return;
+async function sendMessage() {
+  if (busy) return;
 
-  if(!currentChat())newChat();
+  const input = $("prompt");
+  const text = input.value.trim();
 
-  const chat=currentChat();
+  if (!text) return;
 
-  chat.messages.push({
-    role:"user",
-    text,
-    time:Date.now()
-  });
-
-  if(chat.messages.length===1){
-    chat.title=text.slice(0,36);
+  if (!currentChat()) {
+    newChat();
   }
 
-  input.value="";
+  const chat = currentChat();
+
+  chat.messages.push({
+    role: "user",
+    text: text,
+    time: Date.now()
+  });
+
+  if (chat.messages.length === 1) {
+    chat.title = text.slice(0, 40);
+  }
+
+  input.value = "";
   resizeInput();
+
   save();
   renderHistory();
+
+  await askAI(chat);
+}
+
+/* ====================================
+           REAL AI REQUEST
+==================================== */
+
+async function askAI(chat) {
+  if (busy) return;
+
+  busy = true;
+  activeChatId = chat.id;
+
+  const requestNumber = ++activeRequestNumber;
+  const requestController = new AbortController();
+
+  controller = requestController;
+
+  updateButtons();
   renderMessages();
 
-  // This is a local response engine, not a remote AI request.
-  const reply=generateReply(text);
+  try {
+    /*
+    Give the model earlier conversation messages.
+    This allows follow-up questions.
+    */
 
-  chat.messages.push({
-    role:"ai",
-    text:reply,
-    time:Date.now()
-  });
+    const conversation = chat.messages
+      .filter(message =>
+        (message.role === "user" || message.role === "ai") &&
+        typeof message.text === "string"
+      )
+      .slice(-30)
+      .map(message => ({
+        role: message.role === "ai" ? "assistant" : "user",
+        content: message.text
+      }));
 
-  save();
+    const response = await fetch(CHAT_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messages: conversation
+      }),
+      signal: requestController.signal
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "The AI request could not be completed."
+      );
+    }
+
+    if (
+      requestNumber !== activeRequestNumber ||
+      requestController.signal.aborted
+    ) {
+      return;
+    }
+
+    const answer = typeof data.reply === "string"
+      ? data.reply
+      : "The AI returned no answer.";
+
+    chat.messages.push({
+      role: "ai",
+      text: answer,
+      time: Date.now()
+    });
+
+    save();
+
+  } catch (error) {
+    if (
+      requestNumber !== activeRequestNumber ||
+      requestController.signal.aborted
+    ) {
+      return;
+    }
+
+    chat.messages.push({
+      role: "ai",
+      text:
+        "⚠️ Blox AI couldn't connect to its AI server.\n\n" +
+        "Details: " + error.message + "\n\n" +
+        "Make sure the server is running and " +
+        "its API key is configured.",
+      time: Date.now()
+    });
+
+    save();
+
+  } finally {
+    if (requestNumber === activeRequestNumber) {
+      busy = false;
+      activeChatId = null;
+      controller = null;
+
+      updateButtons();
+      renderHistory();
+      renderMessages();
+    }
+  }
+}
+
+/* ====================================
+           STOP GENERATION
+==================================== */
+
+function stopGeneration() {
+  if (!busy) return;
+
+  activeRequestNumber++;
+
+  if (controller) {
+    controller.abort();
+  }
+
+  controller = null;
+  activeChatId = null;
+  busy = false;
+
+  updateButtons();
   renderMessages();
 }
 
-/* -----------------------------------------
-   BLOX AI BUILT-IN RESPONSE ENGINE
-   ----------------------------------------- */
+/* ====================================
+          REGENERATE ANSWER
+==================================== */
 
-function generateReply(message){
-  const raw=message.trim();
-  const s=raw.toLowerCase();
+function regenerateAnswer(chatId) {
+  if (busy) return;
 
-  if(/^(hi|hello|hey|hey there|good morning|good evening)[!. ]*$/.test(s)){
-    return "Hello! 👋 I'm Blox AI, created by Blox Studios. What would you like to learn or build?";
+  const chat = chats.find(c => c.id === chatId);
+
+  if (!chat) return;
+
+  const last = chat.messages[chat.messages.length - 1];
+
+  if (last && last.role === "ai") {
+    chat.messages.pop();
   }
 
-  if(s.includes("who are you")||s.includes("your name")){
-    return "I'm Blox AI, a chatbot made for Blox Studios. Version 1.0 runs locally in your browser using built-in responses.";
-  }
-
-  if(s.includes("who made you")||s.includes("your creator")){
-    return "I was created as part of the Blox Studios project!";
-  }
-
-  if(s.includes("blox studios")){
-    return "Blox Studios creates projects including Blox Cars, Blox Games, Blox News, Blox AI, Blox Learning, and Blox Football.";
-  }
-
-  if(s.includes("blox cars")){
-    return "Blox Cars is a Blox Studios game featuring Jungle, Benge and Ice islands, enemies, bosses, cars, swords, guns, quests and rebirths.";
-  }
-
-  if(s.includes("what is html")||s==="html"){
-    return "HTML stands for HyperText Markup Language. It defines the structure of a webpage.\n\nExample:\n```html\n<h1>Hello World!</h1>\n<p>This is my website.</p>\n```";
-  }
-
-  if(s.includes("what is css")||s==="css"){
-    return "CSS stands for Cascading Style Sheets. It controls colors, fonts, layouts and visual effects.\n\nExample:\n```css\nh1 {\n  color: blue;\n  font-size: 40px;\n}\n```";
-  }
-
-  if(s.includes("what is javascript")||s==="javascript"){
-    return "JavaScript is a programming language used to make websites interactive.\n\nExample:\n```javascript\nalert('Hello from Blox AI!');\n```";
-  }
-
-  if(s.includes("what is python")||s==="python"){
-    return "Python is a programming language used for automation, data analysis, applications and AI.\n\nExample:\n```python\nprint('Hello from Blox AI!')\n```";
-  }
-
-  if(s.includes("what is php")||s==="php"){
-    return "PHP stands for PHP: Hypertext Preprocessor. It is commonly used to build dynamic websites.\n\n```php\n<?php\necho 'Hello World!';\n?>\n```";
-  }
-
-  if(s.includes("what is sql")||s==="sql"){
-    return "SQL stands for Structured Query Language. It is used to work with databases.\n\n```sql\nSELECT * FROM Students;\n```";
-  }
-
-  if(s.includes("what is luau")||s==="luau"){
-    return "Luau is the scripting language used by Roblox. It is based on Lua.\n\n```lua\nprint('Hello Roblox!')\n```";
-  }
-
-  if(s.includes("python")&&s.includes("hello world")){
-    return "Here is a Python Hello World program:\n```python\nprint('Hello, World!')\n```";
-  }
-
-  if(s.includes("html")&&s.includes("code")){
-    return "Here is a basic HTML webpage:\n```html\n<!DOCTYPE html>\n<html>\n<head>\n<title>My Website</title>\n</head>\n<body>\n<h1>Hello World!</h1>\n</body>\n</html>\n```";
-  }
-
-  if(s.includes("joke")){
-    const jokes=[
-      "Why do programmers prefer dark mode? Because light attracts bugs! 😂",
-      "Why did the computer get cold? It left its Windows open! 😂",
-      "Why did the developer go broke? Because they used up all their cache! 😂",
-      "Why was the JavaScript developer sad? Because they didn't Node how to Express themselves! 😂"
-    ];
-    return jokes[Math.floor(Math.random()*jokes.length)];
-  }
-
-  if(s.includes("thank")){
-    return "You're welcome! 🚀";
-  }
-
-  if(s.includes("bye")){
-    return "Goodbye! Thanks for using Blox AI!";
-  }
-
-  if(s.includes("help")){
-    return "I can help with:\n• HTML, CSS and JavaScript\n• Python, PHP, SQL and Luau\n• Basic calculations\n• Blox Studios projects\n• Programming examples\n• Jokes and greetings\n\nI'm currently an offline chatbot, so I can't answer every question.";
-  }
-
-  if(s.includes("time")){
-    return "Your device time is "+new Date().toLocaleTimeString()+".";
-  }
-
-  if(s.includes("date")||s.includes("today")){
-    return "Today's date on your device is "+new Date().toLocaleDateString()+".";
-  }
-
-  // Safe basic arithmetic parser: no eval().
-  const expression=raw
-    .replace(/^calculate\s*/i,"")
-    .replace(/^what is\s*/i,"")
-    .replace(/\?$/,"")
-    .trim();
-
-  const result=calculate(expression);
-
-  if(result!==null){
-    return "🧮 "+expression+" = "+result;
-  }
-
-  return "I'm Blox AI Version 1.0! 🤖\n\nI don't have a built-in answer for that yet. Try asking about HTML, CSS, JavaScript, Python, SQL, PHP, Luau, or a calculation.\n\nA future version can connect to a real AI model using a secure server.";
-}
-
-/* -----------------------------------------
-   SAFE ARITHMETIC CALCULATOR
-   + - * / ( )
-   ----------------------------------------- */
-
-function calculate(input){
-  if(!input||input.length>150)return null;
-  if(!/^[\d+\-*/().\s]+$/.test(input))return null;
-  if(!/\d/.test(input))return null;
-
-  let pos=0;
-  const s=input.replace(/\s+/g,"");
-
-  function number(){
-    const start=pos;
-
-    while(pos<s.length&&/[\d.]/.test(s[pos])){
-      pos++;
-    }
-
-    if(start===pos)throw Error("number expected");
-
-    const value=Number(s.slice(start,pos));
-
-    if(!Number.isFinite(value))throw Error("invalid number");
-
-    return value;
-  }
-
-  function factor(){
-    if(s[pos]==="+"){
-      pos++;
-      return factor();
-    }
-
-    if(s[pos]==="-"){
-      pos++;
-      return -factor();
-    }
-
-    if(s[pos]==="("){
-      pos++;
-      const value=expression();
-
-      if(s[pos]!==")")throw Error("missing parenthesis");
-
-      pos++;
-      return value;
-    }
-
-    return number();
-  }
-
-  function term(){
-    let value=factor();
-
-    while(s[pos]==="*"||s[pos]==="/"){
-      const op=s[pos++];
-      const next=factor();
-
-      if(op==="*"){
-        value*=next;
-      }else{
-        if(next===0)throw Error("division by zero");
-        value/=next;
-      }
-    }
-
-    return value;
-  }
-
-  function expression(){
-    let value=term();
-
-    while(s[pos]==="+"||s[pos]==="-"){
-      const op=s[pos++];
-      const next=term();
-
-      value=op==="+"?value+next:value-next;
-    }
-
-    return value;
-  }
-
-  try{
-    const value=expression();
-
-    if(pos!==s.length||!Number.isFinite(value)){
-      return null;
-    }
-
-    return Number(value.toPrecision(12));
-  }catch(e){
-    return null;
-  }
-}
-
-/* -----------------------------------------
-   OTHER FEATURES
-   ----------------------------------------- */
-
-function toggleTheme(){
-  document.body.classList.toggle("light");
-
-  localStorage.setItem(
-    "blox_ai_theme",
-    document.body.classList.contains("light")?"light":"dark"
+  const hasUserMessage = chat.messages.some(
+    message => message.role === "user"
   );
+
+  if (!hasUserMessage) return;
+
+  save();
+  askAI(chat);
 }
 
-function toggleMenu(){
-  $("sidebar").classList.toggle("open");
-}
+/* ====================================
+            COPY MESSAGE
+==================================== */
 
-function closeMenu(){
-  $("sidebar").classList.remove("open");
-}
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (error) {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
 
-function deleteChat(){
-  if(!currentChat())return;
-  if(!confirm("Delete this conversation?"))return;
+    document.body.appendChild(textarea);
+    textarea.select();
 
-  chats=chats.filter(c=>c.id!==currentId);
+    try {
+      document.execCommand("copy");
+    } catch (copyError) {
+      alert("Could not copy this message.");
+    }
 
-  if(chats.length){
-    currentId=chats[0].id;
-  }else{
-    currentId=null;
+    textarea.remove();
   }
+}
+
+/* ====================================
+            DELETE CHAT
+==================================== */
+
+function deleteChat() {
+  if (!currentChat()) return;
+
+  if (!confirm("Delete this conversation?")) return;
+
+  if (currentId === activeChatId) {
+    stopGeneration();
+  }
+
+  chats = chats.filter(chat => chat.id !== currentId);
+
+  currentId = chats.length ? chats[0].id : null;
 
   save();
   renderHistory();
   renderMessages();
 }
 
-function exportChat(){
-  const chat=currentChat();
+/* ====================================
+            EXPORT CHAT
+==================================== */
 
-  if(!chat||!chat.messages.length){
+function exportChat() {
+  const chat = currentChat();
+
+  if (!chat || !chat.messages.length) {
     alert("There are no messages to export.");
     return;
   }
 
-  const content=chat.messages.map(m=>
-    (m.role==="user"?"YOU":"BLOX AI")+
-    ":\n"+m.text
-  ).join("\n\n--------------------\n\n");
+  const content = chat.messages.map(message => {
+    const name = message.role === "user"
+      ? "YOU"
+      : "BLOX AI";
 
-  const blob=new Blob([content],{
-    type:"text/plain;charset=utf-8"
+    return name + ":\n" + message.text;
+  }).join("\n\n--------------------\n\n");
+
+  const blob = new Blob([content], {
+    type: "text/plain;charset=utf-8"
   });
 
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
 
-  link.href=url;
-  link.download="blox-ai-chat.txt";
+  link.href = url;
+  link.download = "blox-ai-chat.txt";
+
+  document.body.appendChild(link);
   link.click();
+  link.remove();
 
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-if(localStorage.getItem("blox_ai_theme")==="light"){
+/* ====================================
+             DARK MODE
+==================================== */
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+
+  localStorage.setItem(
+    THEME_STORAGE,
+    document.body.classList.contains("light")
+      ? "light"
+      : "dark"
+  );
+}
+
+/* ====================================
+             MOBILE MENU
+==================================== */
+
+function toggleMenu() {
+  $("sidebar").classList.toggle("open");
+}
+
+function closeMenu() {
+  $("sidebar").classList.remove("open");
+}
+
+/* ====================================
+          UPDATE BUTTONS
+==================================== */
+
+function updateButtons() {
+  $("send").style.display = busy ? "none" : "block";
+  $("stop").style.display = busy ? "block" : "none";
+}
+
+/* ====================================
+          CHECK AI CONNECTION
+==================================== */
+
+async function checkAIStatus() {
+  const status = $("status");
+  const text = $("statusText");
+
+  try {
+    const response = await fetch(STATUS_ENDPOINT);
+
+    if (!response.ok) {
+      throw new Error("Server unavailable");
+    }
+
+    const data = await response.json();
+
+    if (data.configured) {
+      status.classList.add("connected");
+      text.textContent = "AI Connected";
+    } else {
+      status.classList.remove("connected");
+      text.textContent = "Setup Required";
+    }
+
+  } catch (error) {
+    status.classList.remove("connected");
+    text.textContent = "Server Offline";
+  }
+}
+
+/* ====================================
+            START BLOX AI
+==================================== */
+
+if (localStorage.getItem(THEME_STORAGE) === "light") {
   document.body.classList.add("light");
 }
 
-if(chats.length){
-  currentId=chats[0].id;
-}else{
+if (chats.length > 0) {
+  currentId = chats[0].id;
+} else {
   newChat();
 }
 
 renderHistory();
 renderMessages();
+updateButtons();
+checkAIStatus();
+
+/* ====================================
+         BLOX AI VERSION 2.0
+         BLOX STUDIOS
+==================================== */
+
 </script>
 
 </body>
