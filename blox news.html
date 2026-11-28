@@ -1,561 +1,1732 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blox News | Blox Studios</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Blox News 1.1 | Blox Studios</title>
 
 <style>
-*{box-sizing:border-box}
-body{
+:root {
+  --bg:#09111f;
+  --panel:#16243a;
+  --panel2:#1c304b;
+  --text:#f5f8ff;
+  --muted:#a8bed9;
+  --border:#334963;
+  --accent:#46baff;
+  --red:#ff4967;
+  --green:#37d49b;
+}
+
+body.light {
+  --bg:#f2f6fc;
+  --panel:#ffffff;
+  --panel2:#e8f1fc;
+  --text:#15243a;
+  --muted:#667a96;
+  --border:#cfdaeb;
+  --accent:#0878d9;
+  --red:#df3350;
+  --green:#15956d;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+html,body {
   margin:0;
+  min-height:100%;
+}
+
+body {
   font-family:Arial,sans-serif;
-  background:#0d1423;
-  color:#fff;
+  background:var(--bg);
+  color:var(--text);
 }
-.hidden{display:none!important}
-button{
-  border:0;
-  border-radius:9px;
-  padding:12px 17px;
-  cursor:pointer;
-  font-weight:bold;
+
+.hidden {
+  display:none!important;
 }
-input,textarea,select{
-  width:100%;
-  padding:13px;
-  margin:9px 0 17px;
-  border:1px solid #415370;
-  border-radius:9px;
-  background:#101b2e;
-  color:white;
+
+button,input,textarea,select {
   font:inherit;
 }
-textarea{min-height:130px;resize:vertical}
-label{font-weight:bold}
-.primary{background:#36b8ff;color:#051525}
-.secondary{background:#34465e;color:white}
-.danger{background:#a62b40;color:white}
-header{
-  background:#19283f;
-  padding:17px 25px;
+
+button {
+  cursor:pointer;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:11px 15px;
+  background:var(--panel2);
+  color:var(--text);
+  font-weight:bold;
+}
+
+button:hover {
+  filter:brightness(1.12);
+}
+
+button:disabled {
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+input,textarea,select {
+  width:100%;
+  padding:13px;
+  margin:8px 0 17px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--panel2);
+  color:var(--text);
+}
+
+textarea {
+  min-height:130px;
+  resize:vertical;
+  line-height:1.5;
+}
+
+label {
+  font-weight:bold;
+}
+
+.primary {
+  background:var(--accent);
+  color:#061425;
+  border:0;
+}
+
+.danger {
+  background:#a52d45;
+  color:white;
+}
+
+.secondary {
+  background:var(--panel2);
+}
+
+/* ACCOUNT PAGE */
+
+#accountPage {
+  min-height:100dvh;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  background:
+    radial-gradient(circle at 20% 10%,#174c88 0%,transparent 35%),
+    radial-gradient(circle at 90% 90%,#5c255d 0%,transparent 35%),
+    var(--bg);
+}
+
+.accountCard {
+  width:100%;
+  max-width:440px;
+  padding:30px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:20px;
+  box-shadow:0 20px 60px #0006;
+}
+
+.accountCard h1 {
+  text-align:center;
+  color:var(--accent);
+  margin:0 0 10px;
+  font-size:31px;
+}
+
+.accountCard p {
+  text-align:center;
+  color:var(--muted);
+}
+
+.roleInfo {
+  background:var(--panel2);
+  padding:13px;
+  border-radius:10px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+  margin-bottom:16px;
+}
+
+/* MAIN HEADER */
+
+header {
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  padding:16px 25px;
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:12px;
 }
-header h1{margin:0;color:#4bc1ff;font-size:25px}
-header .right{display:flex;gap:10px;align-items:center}
-#accountPage{
-  min-height:100vh;
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:11px;
+}
+
+.brandIcon {
+  width:49px;
+  height:49px;
+  background:linear-gradient(135deg,#39bcff,#7c59ff);
+  border-radius:13px;
   display:grid;
   place-items:center;
-  padding:20px;
+  font-size:27px;
 }
-.account-card{
-  width:100%;
-  max-width:440px;
-  background:#1b2a42;
-  padding:30px;
-  border-radius:18px;
-  box-shadow:0 15px 50px #0006;
+
+.brand h1 {
+  color:var(--accent);
+  margin:0;
+  font-size:25px;
 }
-.account-card h1{text-align:center;color:#4bc1ff}
-.account-card p{text-align:center;color:#b3c4d9}
-.role-info{
-  background:#101b2e;
-  padding:12px;
-  border-radius:8px;
-  margin-bottom:15px;
-  color:#b3c4d9;
+
+.brand p {
+  margin:4px 0 0;
+  font-size:11px;
+  color:var(--muted);
 }
-main{max-width:950px;margin:auto;padding:25px 15px}
-.card{
-  background:#1c2b42;
-  border:1px solid #344761;
-  padding:22px;
-  margin:16px 0;
-  border-radius:14px;
+
+.headerRight {
+  display:flex;
+  align-items:center;
+  gap:10px;
 }
-.card h2{margin:8px 0 12px}
-.card p{white-space:pre-wrap;line-height:1.6}
-.tag{color:#54c5ff;font-weight:bold;font-size:13px}
-.muted{color:#aabbd0}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
-.bell{
-  background:#30455f;
-  color:white;
+
+#userBadge {
+  font-size:13px;
+  color:var(--muted);
+}
+
+.bell {
   position:relative;
-  font-size:22px;
+  font-size:19px;
 }
-#count{
+
+#count {
   position:absolute;
-  right:-5px;
-  top:-6px;
-  background:#f43f5e;
+  top:-7px;
+  right:-7px;
+  background:var(--red);
+  color:white;
   border-radius:20px;
-  font-size:12px;
   padding:3px 6px;
+  font-size:11px;
 }
-#notifications{
-  background:#20324a;
-  padding:18px;
-  border-radius:12px;
+
+/* BREAKING NEWS BAR */
+
+.breakingBar {
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+  background:#a22237;
+  color:white;
+  min-height:42px;
 }
-.notice{
+
+.breakingLabel {
+  padding:13px;
+  font-weight:900;
+  background:#ff3c57;
+  flex-shrink:0;
+  font-size:12px;
+}
+
+.breakingContent {
+  flex:1;
+  overflow:hidden;
+  white-space:nowrap;
+  padding:0 15px;
+  font-weight:bold;
+  font-size:13px;
+}
+
+/* MAIN */
+
+main {
+  max-width:1200px;
+  margin:auto;
+  padding:24px 16px;
+}
+
+.welcome {
+  background:linear-gradient(115deg,#14578f,#532a8b);
+  padding:28px;
+  border-radius:19px;
+  color:white;
+  margin-bottom:20px;
+}
+
+.welcome h2 {
+  font-size:32px;
+  margin:0 0 10px;
+}
+
+.welcome p {
+  color:#d8eaff;
+  line-height:1.6;
+}
+
+.actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:20px 0;
+}
+
+.filters {
+  display:grid;
+  grid-template-columns:1fr 240px;
+  gap:12px;
+  margin:16px 0;
+}
+
+.filters input,
+.filters select {
+  margin:0;
+}
+
+.sectionTitle {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.muted {
+  color:var(--muted);
+}
+
+.tag {
+  color:var(--accent);
+  font-size:12px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+}
+
+.badge {
+  display:inline-block;
+  font-size:11px;
+  padding:5px 9px;
+  border-radius:7px;
+  font-weight:900;
+  background:var(--panel2);
+  color:var(--text);
+}
+
+.badge.breaking {
+  background:var(--red);
+  color:white;
+}
+
+.badge.live {
+  background:#c82241;
+  color:white;
+}
+
+.badge.featured {
+  background:#f8be4c;
+  color:#271a00;
+}
+
+/* NEWS GRID */
+
+#newsList {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:22px;
+  border-radius:16px;
+  min-width:0;
+}
+
+.card.featuredCard {
+  border-color:#e5b64d;
+  box-shadow:0 0 0 1px #e5b64d30;
+}
+
+.card h2 {
+  margin:12px 0;
+  font-size:22px;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+
+.card p {
+  white-space:pre-wrap;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+}
+
+.articleMeta {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:17px;
+}
+
+.articleButtons {
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:18px;
+  border-top:1px solid var(--border);
+  padding-top:15px;
+}
+
+.articleButtons button {
+  padding:9px 11px;
+  font-size:12px;
+}
+
+/* COMMENTS */
+
+.commentArea {
+  border-top:1px solid var(--border);
+  margin-top:17px;
+  padding-top:12px;
+}
+
+.comment {
+  background:var(--panel2);
+  padding:11px;
+  border-radius:10px;
+  margin:8px 0;
+}
+
+.comment strong {
+  color:var(--accent);
+}
+
+.comment p {
+  margin:6px 0;
+  font-size:13px;
+}
+
+.comment small {
+  color:var(--muted);
+}
+
+.commentArea textarea {
+  min-height:75px;
+  margin-bottom:7px;
+}
+
+/* PUBLISHER */
+
+.publisherCard {
+  max-width:850px;
+  margin:auto;
+}
+
+.publisherCard h2 {
+  font-size:27px;
+}
+
+.checkboxRow {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:13px 0;
+}
+
+.checkboxRow input {
+  width:auto;
+  margin:0;
+}
+
+/* NOTIFICATIONS */
+
+#notifications {
+  background:var(--panel);
+  padding:20px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  margin:15px 0;
+}
+
+.notice {
   padding:14px;
-  border-bottom:1px solid #45556c;
+  border-bottom:1px solid var(--border);
   cursor:pointer;
 }
-.notice.unread{
-  border-left:4px solid #38bdf8;
-  background:#30465e;
+
+.notice.unread {
+  border-left:4px solid var(--accent);
+  background:var(--panel2);
 }
-.notice:last-child{border:0}
-#userBadge{
-  font-size:13px;
-  color:#c4d5e7;
+
+.notice:last-child {
+  border-bottom:0;
 }
-@media(max-width:600px){
-  header{padding:12px}
-  header h1{font-size:19px}
-  #userBadge{display:none}
+
+/* TOAST */
+
+#toast {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:100;
+  background:#1c5b84;
+  color:white;
+  border-radius:10px;
+  padding:13px 19px;
+  display:none;
+  text-align:center;
+  max-width:90%;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:780px) {
+  #newsList {
+    grid-template-columns:1fr;
+  }
+
+  .filters {
+    grid-template-columns:1fr;
+  }
+
+  header {
+    padding:12px;
+  }
+
+  .brand h1 {
+    font-size:19px;
+  }
+
+  #userBadge {
+    display:none;
+  }
+
+  .welcome {
+    padding:20px;
+  }
+
+  .welcome h2 {
+    font-size:26px;
+  }
+
+  main {
+    padding:14px;
+  }
 }
 </style>
 </head>
+
 <body>
 
-<!-- ACCOUNT CREATION -->
+<!-- ACCOUNT PAGE -->
 
 <section id="accountPage">
-  <form id="accountForm" class="account-card">
+
+  <form id="accountForm" class="accountCard">
+
     <h1>📰 BLOX NEWS</h1>
-    <p>Create your Blox Studios account</p>
+    <p>Join the Blox Studios news community</p>
 
     <label for="username">Your Name</label>
-    <input id="username"
-           placeholder="Enter your name"
-           maxlength="40" required>
+
+    <input
+      id="username"
+      placeholder="Enter your name"
+      maxlength="40"
+      required
+    >
 
     <label for="role">Choose Your Role</label>
+
     <select id="role" onchange="updateRole()">
       <option value="visitor">👤 Visitor</option>
       <option value="admin">🛡️ Admin</option>
       <option value="owner">👑 Owner</option>
     </select>
 
-    <div id="roleInfo" class="role-info">
-      Visitors can read Blox Studios news.
+    <div id="roleInfo" class="roleInfo">
+      Visitors can read and interact with news.
     </div>
 
     <div id="codeArea" class="hidden">
-      <label for="secretCode" id="codeLabel">
-        Enter Code
-      </label>
-      <input id="secretCode"
-             type="password"
-             placeholder="Enter your secret code"
-             autocomplete="off">
+      <label for="secretCode" id="codeLabel">Enter Code</label>
+
+      <input
+        id="secretCode"
+        type="password"
+        placeholder="Enter your role code"
+        autocomplete="off"
+      >
     </div>
 
     <button class="primary" style="width:100%">
-      Create Account
+      Enter Blox News
     </button>
+
+    <p style="font-size:11px">
+      Browser-local prototype account.
+    </p>
+
   </form>
+
 </section>
 
-<!-- BLOX NEWS -->
+<!-- NEWS APPLICATION -->
 
 <section id="newsApp" class="hidden">
 
   <header>
-    <h1>📰 BLOX NEWS</h1>
 
-    <div class="right">
+    <div class="brand">
+      <div class="brandIcon">📰</div>
+
+      <div>
+        <h1>BLOX NEWS</h1>
+        <p>Official Blox Studios Announcements</p>
+      </div>
+    </div>
+
+    <div class="headerRight">
+
       <span id="userBadge"></span>
+
+      <button onclick="toggleTheme()" title="Change theme">
+        🌙
+      </button>
 
       <button class="bell" onclick="toggleNotifications()">
         🔔
         <span id="count" class="hidden">0</span>
       </button>
+
     </div>
+
   </header>
 
-  <main>
-    <h2>Official Blox Studios News</h2>
-    <p class="muted">
-      Announcements, updates and important information.
-    </p>
+  <div class="breakingBar">
+    <div class="breakingLabel">🔴 BREAKING</div>
+    <div class="breakingContent" id="breakingTicker">
+      Welcome to Blox News — Your Blox Studios news source!
+    </div>
+  </div>
 
-    <div id="notifications" class="hidden">
-      <h3>🔔 Your Notifications</h3>
-      <div id="notificationList"></div>
-      <button class="secondary" onclick="markAllRead()">
-        Mark All as Read
-      </button>
+  <main>
+
+    <div class="welcome">
+      <h2>Welcome to Blox News! 📰</h2>
+
+      <p>
+        Discover Blox Studios announcements, updates,
+        featured stories, and news about your favorite
+        Blox projects.
+      </p>
     </div>
 
+    <!-- NOTIFICATIONS -->
+
+    <section id="notifications" class="hidden">
+
+      <h2>🔔 Your Notifications</h2>
+
+      <div id="notificationList"></div>
+
+      <button class="secondary" onclick="markAllRead()">
+        ✅ Mark All as Read
+      </button>
+
+    </section>
+
+    <!-- BUTTONS -->
+
     <div class="actions">
+
       <button class="primary" onclick="showNews()">
         📰 Latest News
       </button>
 
-      <button id="publishButton"
-              class="secondary hidden"
-              onclick="showPublisher()">
+      <button
+        id="publishButton"
+        class="secondary hidden"
+        onclick="showPublisher()"
+      >
         ✍️ Publish News
       </button>
 
       <button class="secondary" onclick="logout()">
-        Switch Account
+        👤 Switch Account
       </button>
+
     </div>
 
+    <!-- NEWS -->
+
     <section id="newsSection">
-      <h2>Latest Announcements</h2>
-      <div id="newsList"></div>
-    </section>
 
-    <section id="publisher" class="hidden">
-      <div class="card">
-        <h2>✍️ Publish Blox News</h2>
+      <div class="sectionTitle">
+        <h2>Latest Blox Studios News</h2>
+        <span id="articleCount" class="muted"></span>
+      </div>
 
-        <label for="newsTitle">News Title</label>
-        <input id="newsTitle"
-               placeholder="Blox Studios Update"
-               maxlength="120">
+      <div class="filters">
 
-        <label for="category">Category</label>
-        <select id="category">
-          <option>Blox Studios</option>
-          <option>Blox Academies</option>
-          <option>Blox Meetings</option>
-          <option>Blox Chat</option>
-          <option>blox games</option>
-          <option>blox cars</option>
-          <option>blox learning</option>
-          <option>blox tution</option>
-          <option>blox tube</option>
-          <option>blox news</option>
-          <option>blox ai</option>
-          <option>blox market</option>
-          <option>Breaking News</option>
+        <input
+          id="newsSearch"
+          placeholder="🔎 Search news..."
+          oninput="renderNews()"
+        >
+
+        <select id="categoryFilter" onchange="renderNews()">
+          <option value="All">All Categories</option>
         </select>
 
-        <label for="newsContent">Announcement</label>
-        <textarea id="newsContent"
-          placeholder="Write your announcement..."></textarea>
-
-        <button class="primary" onclick="publishNews()">
-          🚀 Publish & Notify
-        </button>
       </div>
+
+      <div id="newsList"></div>
+
     </section>
+
+    <!-- PUBLISH -->
+
+    <section id="publisher" class="hidden">
+
+      <div class="card publisherCard">
+
+        <h2 id="publisherHeading">✍️ Publish Blox News</h2>
+
+        <label for="newsTitle">News Title</label>
+
+        <input
+          id="newsTitle"
+          placeholder="Blox Studios Update"
+          maxlength="120"
+        >
+
+        <label for="category">Category</label>
+
+        <select id="category"></select>
+
+        <label for="newsContent">Announcement</label>
+
+        <textarea
+          id="newsContent"
+          placeholder="Write your announcement..."
+          maxlength="15000"
+        ></textarea>
+
+        <div class="checkboxRow">
+          <input type="checkbox" id="breakingCheck">
+          <label for="breakingCheck">🔴 Breaking News</label>
+        </div>
+
+        <div class="checkboxRow">
+          <input type="checkbox" id="liveCheck">
+          <label for="liveCheck">📡 LIVE Announcement</label>
+        </div>
+
+        <div class="checkboxRow">
+          <input type="checkbox" id="featuredCheck">
+          <label for="featuredCheck">📌 Featured Article</label>
+        </div>
+
+        <div class="actions">
+
+          <button class="primary" onclick="publishNews()">
+            🚀 Save & Notify
+          </button>
+
+          <button class="secondary" onclick="cancelPublisher()">
+            Cancel
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
   </main>
+
 </section>
 
-<script>
-/*
-  DEMO ROLE CODES
+<div id="toast"></div>
 
-  Change these values before testing.
-  These are NOT secure because HTML source is visible.
-  Do not use real passwords or private credentials here.
+<script>
+"use strict";
+
+/* ======================================
+            BLOX NEWS VERSION 1.1
+====================================== */
+
+/*
+IMPORTANT SECURITY NOTE:
+
+These are the original DEMO role codes.
+They are visible in the browser's source code.
+
+Do not treat these as secure passwords.
+For a public site, use a server with real
+authentication and permission checks.
 */
 
 const OWNER_CODE = "owner blox studios ,, gh .,gf";
 const ADMIN_CODE = "admin blox studios ..ff..gg";
 
+/* ORIGINAL STORAGE KEYS */
+
 const ACCOUNT_KEY = "bloxNewsDemoAccount";
 const NEWS_KEY = "bloxNewsDemoPosts";
+
+/* NEW STORAGE KEYS */
+
+const SOCIAL_KEY = "bloxNewsSocialV11";
+const THEME_KEY = "bloxNewsThemeV11";
+
+const $ = id => document.getElementById(id);
+
+/* ======================================
+               CATEGORIES
+====================================== */
+
+const CATEGORIES = [
+  "Blox Studios",
+  "Blox Cars",
+  "Blox Tube",
+  "Blox AI",
+  "Blox Learning",
+  "Blox News",
+  "Blox Tuition",
+  "Blox Meeting",
+  "Blox Market",
+  "Blox Academy",
+  "Blox Chat",
+  "Blox Games",
+  "Breaking News"
+];
+
+/* ======================================
+                  STATE
+====================================== */
 
 let account = null;
 let posts = [];
 let readIds = [];
 
-const $ = id => document.getElementById(id);
+let social = {
+  likes:{},
+  comments:{}
+};
 
-function loadPosts(){
+let editingPostId = null;
+
+/* ======================================
+                 STORAGE
+====================================== */
+
+function loadPosts() {
   try {
     posts = JSON.parse(
       localStorage.getItem(NEWS_KEY) || "[]"
     );
-    if(!Array.isArray(posts)) posts = [];
-  } catch {
+
+    if (!Array.isArray(posts)) {
+      posts = [];
+    }
+  } catch (error) {
     posts = [];
+  }
+
+  posts = posts.filter(
+    p => p && p.id != null && typeof p.title === "string"
+  );
+}
+
+function loadSocial() {
+  try {
+    const stored = JSON.parse(
+      localStorage.getItem(SOCIAL_KEY) || "{}"
+    );
+
+    social = {
+      likes:stored.likes || {},
+      comments:stored.comments || {}
+    };
+  } catch (error) {
+    social = {likes:{},comments:{}};
   }
 }
 
-function loadAccount(){
+function loadAccount() {
   try {
     account = JSON.parse(
       sessionStorage.getItem(ACCOUNT_KEY)
     );
-  } catch {
+  } catch (error) {
     account = null;
   }
 }
 
-function savePosts(){
-  localStorage.setItem(NEWS_KEY,JSON.stringify(posts));
+function savePosts() {
+  try {
+    localStorage.setItem(
+      NEWS_KEY,
+      JSON.stringify(posts)
+    );
+  } catch (error) {
+    toast("Could not save news.");
+  }
 }
 
-function saveRead(){
-  if(!account) return;
+function saveSocial() {
+  try {
+    localStorage.setItem(
+      SOCIAL_KEY,
+      JSON.stringify(social)
+    );
+  } catch (error) {
+    toast("Could not save likes or comments.");
+  }
+}
+
+function saveRead() {
+  if (!account) return;
 
   localStorage.setItem(
-    "bloxNewsRead_" + account.id,
+    "bloxNewsRead_"+account.id,
     JSON.stringify(readIds)
   );
 }
 
-function loadRead(){
+function loadRead() {
   try {
     readIds = JSON.parse(
-      localStorage.getItem("bloxNewsRead_" + account.id)
-      || "[]"
+      localStorage.getItem(
+        "bloxNewsRead_"+account.id
+      ) || "[]"
     );
-    if(!Array.isArray(readIds)) readIds = [];
-  } catch {
+
+    if (!Array.isArray(readIds)) {
+      readIds = [];
+    }
+  } catch (error) {
     readIds = [];
   }
 }
 
-function updateRole(){
-  const role = $("role").value;
-  const area = $("codeArea");
-  const label = $("codeLabel");
-  const info = $("roleInfo");
+/* ======================================
+              NOTIFICATION TOAST
+====================================== */
 
-  area.classList.toggle("hidden",role==="visitor");
+function toast(message) {
+  const box = $("toast");
 
-  if(role==="owner"){
-    label.textContent="👑 Enter Owner Code";
-    info.textContent=
-      "Owner: Can read and publish Blox Studios news.";
-  } else if(role==="admin"){
-    label.textContent="🛡️ Enter Admin Code";
-    info.textContent=
-      "Admin: Can read and publish Blox Studios news.";
-  } else {
-    info.textContent=
-      "Visitor: Can read news and receive notifications.";
+  box.textContent = message;
+  box.style.display = "block";
+
+  clearTimeout(toast.timer);
+
+  toast.timer = setTimeout(()=>{
+    box.style.display = "none";
+  },3000);
+}
+
+/* ======================================
+               HTML HELPERS
+====================================== */
+
+function element(tag,text,className) {
+  const el = document.createElement(tag);
+
+  if (text !== undefined) {
+    el.textContent = String(text);
   }
 
-  $("secretCode").value="";
+  if (className) {
+    el.className = className;
+  }
+
+  return el;
+}
+
+function makeButton(text,callback,className) {
+  const button = document.createElement("button");
+
+  button.textContent = text;
+
+  if (className) {
+    button.className = className;
+  }
+
+  button.onclick = callback;
+
+  return button;
+}
+
+function dateText(timestamp) {
+  const d = new Date(timestamp);
+
+  return Number.isNaN(d.getTime())
+    ? "Unknown date"
+    : d.toLocaleString();
+}
+
+/* ======================================
+             ACCOUNT ROLES
+====================================== */
+
+function updateRole() {
+  const role = $("role").value;
+
+  $("codeArea").classList.toggle(
+    "hidden",
+    role === "visitor"
+  );
+
+  if (role === "owner") {
+    $("codeLabel").textContent = "👑 Enter Owner Code";
+
+    $("roleInfo").textContent =
+      "Owner: Read news, publish articles, edit your posts, " +
+      "and interact with the community.";
+  } else if (role === "admin") {
+    $("codeLabel").textContent = "🛡️ Enter Admin Code";
+
+    $("roleInfo").textContent =
+      "Admin: Read news, publish articles, edit your posts, " +
+      "and interact with the community.";
+  } else {
+    $("roleInfo").textContent =
+      "Visitor: Read announcements, like articles, " +
+      "and write comments.";
+  }
+
+  $("secretCode").value = "";
 }
 
 $("accountForm").addEventListener("submit",event=>{
   event.preventDefault();
 
-  const name=$("username").value.trim();
-  const role=$("role").value;
-  const code=$("secretCode").value;
+  const name = $("username").value.trim();
+  const role = $("role").value;
+  const code = $("secretCode").value;
 
-  if(!name) return;
+  if (!name) {
+    toast("Please enter a name.");
+    return;
+  }
 
-  if(role==="owner" && code!==OWNER_CODE){
+  if (role === "owner" && code !== OWNER_CODE) {
     alert("❌ Incorrect Owner Code!");
     return;
   }
 
-  if(role==="admin" && code!==ADMIN_CODE){
+  if (role === "admin" && code !== ADMIN_CODE) {
     alert("❌ Incorrect Admin Code!");
     return;
   }
 
-  account={
+  account = {
     id:name.toLowerCase()+"_"+role,
-    name,
-    role
+    name:name,
+    role:role
   };
 
   sessionStorage.setItem(
-    ACCOUNT_KEY,JSON.stringify(account)
+    ACCOUNT_KEY,
+    JSON.stringify(account)
   );
 
   openApp();
 });
 
-function canPublish(){
+function canPublish() {
   return account &&
-    (account.role==="owner" || account.role==="admin");
+    (account.role === "owner" || account.role === "admin");
 }
 
-function openApp(){
-  if(!account) return;
+function canEdit(post) {
+  return canPublish() &&
+    post.author === account.name &&
+    post.role === account.role;
+}
+
+function openApp() {
+  if (!account) return;
 
   $("accountPage").classList.add("hidden");
   $("newsApp").classList.remove("hidden");
 
-  const roleIcons={
+  const icons = {
     owner:"👑",
     admin:"🛡️",
     visitor:"👤"
   };
 
-  $("userBadge").textContent=
-    roleIcons[account.role]+" "+account.name;
+  $("userBadge").textContent =
+    icons[account.role]+" "+account.name;
 
   $("publishButton").classList.toggle(
-    "hidden",!canPublish()
+    "hidden",
+    !canPublish()
   );
 
   loadRead();
+
   showNews();
 }
 
-function showNews(){
+function logout() {
+  sessionStorage.removeItem(ACCOUNT_KEY);
+
+  account = null;
+  editingPostId = null;
+
+  $("newsApp").classList.add("hidden");
+  $("accountPage").classList.remove("hidden");
+
+  $("accountForm").reset();
+
+  updateRole();
+}
+
+/* ======================================
+           CATEGORY SELECTORS
+====================================== */
+
+function populateCategories() {
+  const filter = $("categoryFilter");
+  const publisher = $("category");
+
+  CATEGORIES.forEach(name=>{
+    const option1 = element("option",name);
+    option1.value = name;
+
+    const option2 = element("option",name);
+    option2.value = name;
+
+    filter.appendChild(option1);
+    publisher.appendChild(option2);
+  });
+
+  /*
+  Preserve any custom categories in old articles.
+  */
+
+  const existing = new Set(CATEGORIES);
+
+  posts.forEach(post=>{
+    if (!post.category || existing.has(post.category)) {
+      return;
+    }
+
+    existing.add(post.category);
+
+    const option = element("option",post.category);
+    option.value = post.category;
+
+    filter.appendChild(option);
+  });
+}
+
+/* ======================================
+             PAGE NAVIGATION
+====================================== */
+
+function showNews() {
   $("newsSection").classList.remove("hidden");
   $("publisher").classList.add("hidden");
+
   renderNews();
 }
 
-function showPublisher(){
-  if(!canPublish()){
-    alert("Only owners and admins can publish news.");
+function showPublisher() {
+  if (!canPublish()) {
+    toast("Only owners and admins can publish.");
     return;
   }
+
+  editingPostId = null;
+
+  clearPublisher();
+
+  $("publisherHeading").textContent =
+    "✍️ Publish Blox News";
 
   $("newsSection").classList.add("hidden");
   $("publisher").classList.remove("hidden");
+
+  window.scrollTo(0,0);
 }
 
-function publishNews(){
-  if(!canPublish()){
-    alert("Access denied.");
+function cancelPublisher() {
+  editingPostId = null;
+  clearPublisher();
+  showNews();
+}
+
+function clearPublisher() {
+  $("newsTitle").value = "";
+  $("newsContent").value = "";
+  $("category").value = "Blox Studios";
+  $("breakingCheck").checked = false;
+  $("liveCheck").checked = false;
+  $("featuredCheck").checked = false;
+}
+
+/* ======================================
+               PUBLISH NEWS
+====================================== */
+
+function publishNews() {
+  if (!canPublish()) {
+    toast("Access denied.");
     return;
   }
 
-  const title=$("newsTitle").value.trim();
-  const content=$("newsContent").value.trim();
-  const category=$("category").value;
+  const title = $("newsTitle").value.trim();
+  const content = $("newsContent").value.trim();
+  const category = $("category").value;
 
-  if(!title || !content){
-    alert("Please enter a title and announcement.");
+  if (!title || !content) {
+    toast("Enter a title and announcement.");
     return;
   }
 
-  const post={
-    id:Date.now()+"-"+Math.random(),
-    title,
-    content,
-    category,
-    author:account.name,
-    role:account.role,
-    timestamp:Date.now()
-  };
+  const breaking = $("breakingCheck").checked;
+  const live = $("liveCheck").checked;
+  const featured = $("featuredCheck").checked;
 
-  posts.unshift(post);
+  if (editingPostId !== null) {
+    const post = posts.find(
+      p => String(p.id) === String(editingPostId)
+    );
+
+    if (!post || !canEdit(post)) {
+      toast("You cannot edit this article.");
+      return;
+    }
+
+    post.title = title;
+    post.content = content;
+    post.category = category;
+    post.breaking = breaking;
+    post.live = live;
+    post.featured = featured;
+    post.updatedAt = Date.now();
+
+    toast("✅ Article updated!");
+
+  } else {
+    const post = {
+      id:Date.now()+"-"+Math.random().toString(36).slice(2),
+      title:title,
+      content:content,
+      category:category,
+      author:account.name,
+      role:account.role,
+      timestamp:Date.now(),
+      breaking:breaking,
+      live:live,
+      featured:featured
+    };
+
+    posts.unshift(post);
+
+    toast("✅ News published!");
+  }
+
   savePosts();
 
-  $("newsTitle").value="";
-  $("newsContent").value="";
+  editingPostId = null;
+  clearPublisher();
+
+  populateMissingCategories();
 
   showNews();
-  alert("✅ News published! 🔔 Notification created.");
 }
 
-function textElement(tag,text,className){
-  const el=document.createElement(tag);
-  el.textContent=text;
-  if(className) el.className=className;
-  return el;
+function populateMissingCategories() {
+  const filter = $("categoryFilter");
+
+  const existing = new Set(
+    Array.from(filter.options).map(o=>o.value)
+  );
+
+  posts.forEach(post=>{
+    if (!existing.has(post.category)) {
+      const option = element("option",post.category);
+      option.value = post.category;
+      filter.appendChild(option);
+      existing.add(post.category);
+    }
+  });
 }
 
-function renderNews(){
-  const list=$("newsList");
+/* ======================================
+                  EDIT
+====================================== */
+
+function editNews(postId) {
+  const post = posts.find(
+    p => String(p.id) === String(postId)
+  );
+
+  if (!post || !canEdit(post)) {
+    toast("Permission denied.");
+    return;
+  }
+
+  editingPostId = post.id;
+
+  $("newsTitle").value = post.title;
+  $("newsContent").value = post.content;
+  $("category").value = post.category;
+
+  $("breakingCheck").checked = !!post.breaking;
+  $("liveCheck").checked = !!post.live;
+  $("featuredCheck").checked = !!post.featured;
+
+  $("publisherHeading").textContent =
+    "✏️ Edit Article";
+
+  $("newsSection").classList.add("hidden");
+  $("publisher").classList.remove("hidden");
+
+  window.scrollTo(0,0);
+}
+
+/* ======================================
+                 DELETE
+====================================== */
+
+function deleteNews(postId) {
+  const post = posts.find(
+    p => String(p.id) === String(postId)
+  );
+
+  if (!post || !canEdit(post)) {
+    toast("Permission denied.");
+    return;
+  }
+
+  if (!confirm("Delete this article permanently?")) {
+    return;
+  }
+
+  posts = posts.filter(
+    p => String(p.id) !== String(postId)
+  );
+
+  delete social.likes[String(postId)];
+  delete social.comments[String(postId)];
+
+  savePosts();
+  saveSocial();
+
+  renderNews();
+
+  toast("🗑️ Article deleted.");
+}
+
+/* ======================================
+                BREAKING BAR
+====================================== */
+
+function renderBreaking() {
+  const breaking = posts
+    .filter(p=>p.breaking || p.live)
+    .sort((a,b)=>b.timestamp-a.timestamp);
+
+  if (!breaking.length) {
+    $("breakingTicker").textContent =
+      "Welcome to Blox News — Your Blox Studios news source!";
+    return;
+  }
+
+  const post = breaking[0];
+
+  $("breakingTicker").textContent =
+    (post.live?"🔴 LIVE: ":"📰 BREAKING: ")+post.title;
+}
+
+/* ======================================
+                  LIKES
+====================================== */
+
+function accountId() {
+  return account ? account.id : "";
+}
+
+function getLikes(postId) {
+  const likes = social.likes[String(postId)];
+
+  return Array.isArray(likes) ? likes : [];
+}
+
+function isLiked(postId) {
+  return getLikes(postId).includes(accountId());
+}
+
+function toggleLike(postId) {
+  if (!account) return;
+
+  const key = String(postId);
+  const likes = getLikes(postId).slice();
+
+  const index = likes.indexOf(accountId());
+
+  if (index >= 0) {
+    likes.splice(index,1);
+  } else {
+    likes.push(accountId());
+  }
+
+  social.likes[key] = likes;
+
+  saveSocial();
+  renderNews();
+}
+
+/* ======================================
+                 COMMENTS
+====================================== */
+
+function getComments(postId) {
+  const comments = social.comments[String(postId)];
+
+  return Array.isArray(comments) ? comments : [];
+}
+
+function addComment(postId,input) {
+  if (!account) return;
+
+  const text = input.value.trim();
+
+  if (!text) {
+    toast("Write a comment first.");
+    return;
+  }
+
+  if (text.length > 1000) {
+    toast("Comments must be 1,000 characters or less.");
+    return;
+  }
+
+  const key = String(postId);
+
+  const comments = getComments(postId).slice();
+
+  comments.push({
+    id:Date.now()+"-"+Math.random(),
+    author:account.name,
+    accountId:account.id,
+    text:text,
+    timestamp:Date.now()
+  });
+
+  social.comments[key] = comments;
+
+  saveSocial();
+
+  renderNews();
+
+  toast("💬 Comment added!");
+}
+
+/* ======================================
+              ARTICLE RENDERING
+====================================== */
+
+function renderNews() {
+  const list = $("newsList");
+
   list.replaceChildren();
 
-  if(posts.length===0){
+  const search = $("newsSearch").value.trim().toLowerCase();
+  const category = $("categoryFilter").value;
+
+  const filtered = posts.filter(post=>{
+    const matchesSearch = (
+      post.title+" "+
+      post.content+" "+
+      post.category
+    ).toLowerCase().includes(search);
+
+    const matchesCategory =
+      category === "All" ||
+      post.category === category;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  filtered.sort((a,b)=>{
+    if (!!a.featured !== !!b.featured) {
+      return a.featured ? -1 : 1;
+    }
+
+    return b.timestamp-a.timestamp;
+  });
+
+  $("articleCount").textContent =
+    filtered.length+" article(s)";
+
+  if (!filtered.length) {
     list.appendChild(
-      textElement("p","No news published yet.","muted")
+      element("p","No matching articles found.","muted")
     );
   }
 
-  posts.forEach(post=>{
-    const card=document.createElement("article");
-    card.className="card";
-
-    card.appendChild(
-      textElement("div",post.category,"tag")
-    );
-
-    card.appendChild(
-      textElement("h2",post.title)
-    );
-
-    card.appendChild(
-      textElement("p",post.content)
-    );
-
-    const date=new Date(post.timestamp).toLocaleString();
-
-    card.appendChild(
-      textElement(
-        "small",
-        "Published by "+post.author+" • "+date,
-        "muted"
-      )
-    );
-
-    list.appendChild(card);
+  filtered.forEach(post=>{
+    list.appendChild(createArticle(post));
   });
 
+  renderBreaking();
   renderNotifications();
 }
 
-function renderNotifications(){
-  const unread=posts.filter(
-    post=>!readIds.includes(post.id)
-  );
+function createArticle(post) {
+  const card = document.createElement("article");
 
-  $("count").textContent=unread.length;
-  $("count").classList.toggle(
-    "hidden",unread.length===0
-  );
+  card.className =
+    "card"+(post.featured?" featuredCard":"");
 
-  const list=$("notificationList");
-  list.replaceChildren();
+  const tag = element("div",post.category || "Blox Studios","tag");
 
-  if(posts.length===0){
-    list.appendChild(
-      textElement("p","No notifications yet.","muted")
+  card.appendChild(tag);
+
+  const badges = document.createElement("div");
+  badges.style.marginTop = "10px";
+
+  if (post.breaking) {
+    badges.appendChild(
+      element("span","🔴 BREAKING","badge breaking")
     );
   }
 
-  posts.forEach(post=>{
-    const notice=document.createElement("div");
-    notice.className="notice";
-
-    if(!readIds.includes(post.id)){
-      notice.classList.add("unread");
-    }
-
-    notice.appendChild(
-      textElement("strong","📰 "+post.title)
+  if (post.live) {
+    badges.appendChild(
+      element("span","📡 LIVE","badge live")
     );
+  }
 
-    notice.appendChild(
-      textElement("p",post.category)
+  if (post.featured) {
+    badges.appendChild(
+      element("span","📌 FEATURED","badge featured")
     );
+  }
 
-    notice.appendChild(
-      textElement(
+  card.appendChild(badges);
+
+  const title = element("h2",post.title);
+
+  const content = element("p",post.content);
+
+  card.append(title,content);
+
+  const meta = element(
+    "div",
+    "Published by "+(post.author || "Blox Studios")+
+    " • "+dateText(post.timestamp),
+    "articleMeta"
+  );
+
+  card.appendChild(meta);
+
+  if (post.updatedAt) {
+    card.appendChild(
+      element(
         "small",
-        new Date(post.timestamp).toLocaleString(),
+        "Edited: "+dateText(post.updatedAt),
         "muted"
       )
     );
+  }
 
-    notice.onclick=()=>{
-      if(!readIds.includes(post.id)){
+  const actions = document.createElement("div");
+  actions.className = "articleButtons";
+
+  const likeButton = makeButton(
+    (isLiked(post.id)?"❤️ Liked":"🤍 Like")+
+    " ("+getLikes(post.id).length+")",
+    ()=>toggleLike(post.id)
+  );
+
+  const commentButton = makeButton(
+    "💬 Comments ("+getComments(post.id).length+")",
+    ()=>{
+      commentsArea.classList.toggle("hidden");
+    }
+  );
+
+  const shareButton = makeButton(
+    "📋 Copy",
+    ()=>copyArticle(post)
+  );
+
+  actions.append(likeButton,commentButton,shareButton);
+
+  if (canEdit(post)) {
+    actions.appendChild(
+      makeButton(
+        "✏️ Edit",
+        ()=>editNews(post.id)
+      )
+    );
+
+    actions.appendChild(
+      makeButton(
+        "🗑️ Delete",
+        ()=>deleteNews(post.id),
+        "danger"
+      )
+    );
+  }
+
+  card.appendChild(actions);
+
+  const commentsArea = document.createElement("div");
+  commentsArea.className = "commentArea hidden";
+
+  const commentsTitle = element("h3","💬 Comments");
+  commentsArea.appendChild(commentsTitle);
+
+  const comments = getComments(post.id);
+
+  if (!comments.length) {
+    commentsArea.appendChild(
+      element("p","No comments yet. Be the first!","muted")
+    );
+  }
+
+  comments.forEach(comment=>{
+    const box = document.createElement("div");
+    box.className = "comment";
+
+    box.appendChild(
+      element("strong",comment.author || "Visitor")
+    );
+
+    box.appendChild(
+      element("p",comment.text || "")
+    );
+
+    box.appendChild(
+      element("small",dateText(comment.timestamp))
+    );
+
+    commentsArea.appendChild(box);
+  });
+
+  const input = document.createElement("textarea");
+  input.placeholder = "Write a comment...";
+  input.maxLength = 1000;
+
+  const submit = makeButton(
+    "💬 Post Comment",
+    ()=>addComment(post.id,input),
+    "primary"
+  );
+
+  commentsArea.append(input,submit);
+
+  card.appendChild(commentsArea);
+
+  return card;
+}
+
+/* ======================================
+                COPY ARTICLE
+====================================== */
+
+async function copyArticle(post) {
+  const text =
+    "📰 BLOX NEWS\n\n"+
+    post.title+"\n\n"+
+    post.content+"\n\n"+
+    "Category: "+post.category+"\n"+
+    "Published by: "+post.author;
+
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("📋 Article copied!");
+  } catch (error) {
+    toast("Copy isn't available in this browser.");
+  }
+}
+
+/* ======================================
+               NOTIFICATIONS
+====================================== */
+
+function renderNotifications() {
+  const unread = posts.filter(
+    post=>!readIds.includes(post.id)
+  );
+
+  $("count").textContent = unread.length;
+
+  $("count").classList.toggle(
+    "hidden",
+    unread.length===0
+  );
+
+  const list = $("notificationList");
+
+  list.replaceChildren();
+
+  if (!posts.length) {
+    list.appendChild(
+      element("p","No notifications yet.","muted")
+    );
+    return;
+  }
+
+  posts.forEach(post=>{
+    const notice = document.createElement("div");
+
+    notice.className =
+      "notice"+(
+        readIds.includes(post.id)
+          ?""
+          :" unread"
+      );
+
+    notice.appendChild(
+      element("strong","📰 "+post.title)
+    );
+
+    notice.appendChild(
+      element("p",post.category || "Blox Studios","muted")
+    );
+
+    notice.appendChild(
+      element("small",dateText(post.timestamp),"muted")
+    );
+
+    notice.onclick = ()=>{
+      if (!readIds.includes(post.id)) {
         readIds.push(post.id);
       }
 
       saveRead();
+
       $("notifications").classList.add("hidden");
+
+      $("newsSearch").value = post.title;
+      $("categoryFilter").value = "All";
+
       showNews();
     };
 
@@ -563,38 +1734,70 @@ function renderNotifications(){
   });
 }
 
-function toggleNotifications(){
+function toggleNotifications() {
   $("notifications").classList.toggle("hidden");
-}
 
-function markAllRead(){
-  readIds=posts.map(post=>post.id);
-  saveRead();
   renderNotifications();
 }
 
-function logout(){
-  sessionStorage.removeItem(ACCOUNT_KEY);
-  account=null;
+function markAllRead() {
+  readIds = posts.map(post=>post.id);
 
-  $("newsApp").classList.add("hidden");
-  $("accountPage").classList.remove("hidden");
-  $("accountForm").reset();
-  updateRole();
+  saveRead();
+  renderNotifications();
+
+  toast("✅ All notifications marked as read.");
+}
+
+/* ======================================
+                  THEME
+====================================== */
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+
+  localStorage.setItem(
+    THEME_KEY,
+    document.body.classList.contains("light")
+      ?"light"
+      :"dark"
+  );
+}
+
+/* ======================================
+                 STARTUP
+====================================== */
+
+if (localStorage.getItem(THEME_KEY)==="light") {
+  document.body.classList.add("light");
 }
 
 loadPosts();
+loadSocial();
 loadAccount();
 
-if(account &&
-   ["owner","admin","visitor"].includes(account.role)){
+populateCategories();
+renderBreaking();
+
+if (
+  account &&
+  typeof account.id === "string" &&
+  ["owner","admin","visitor"].includes(account.role)
+) {
   openApp();
 } else {
-  account=null;
+  account = null;
   sessionStorage.removeItem(ACCOUNT_KEY);
 }
 
 updateRole();
+
+/* ======================================
+              BLOX NEWS V1.1
+              BLOX STUDIOS
+====================================== */
+
 </script>
+
 </body>
 </html>
