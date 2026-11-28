@@ -4,60 +4,260 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blox Cars v1.9 | Blox Studios</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071322;color:white;font-family:Arial,sans-serif;overflow:hidden}
-button{border:0;border-radius:10px;background:#2387ef;color:white;padding:10px 13px;font-weight:bold;cursor:pointer}
+
+body{
+margin:0;
+background:#071322;
+color:white;
+font-family:Arial,sans-serif;
+overflow:hidden;
+}
+
+button{
+border:0;
+border-radius:10px;
+background:#2387ef;
+color:white;
+padding:10px 13px;
+font-weight:bold;
+cursor:pointer;
+}
+
 button:hover{filter:brightness(1.15)}
 button:disabled{opacity:.45}
-#game{position:fixed;inset:0}
-#hud{position:fixed;left:12px;top:12px;background:#08172de9;padding:14px;border:1px solid #41658e;border-radius:13px;line-height:1.65;font-size:13px;min-width:220px}
-.bar{height:10px;background:#263348;border-radius:10px;overflow:hidden;margin:4px 0 10px}
-.fill{height:100%;width:100%}
+
+#game{
+position:fixed;
+inset:0;
+}
+
+#hud{
+position:fixed;
+left:12px;
+top:12px;
+background:#08172de9;
+padding:14px;
+border:1px solid #41658e;
+border-radius:13px;
+line-height:1.65;
+font-size:13px;
+min-width:220px;
+}
+
+.bar{
+height:10px;
+background:#263348;
+border-radius:10px;
+overflow:hidden;
+margin:4px 0 10px;
+}
+
+.fill{
+height:100%;
+width:100%;
+}
+
 #health{background:#33d86f}
 #energy{background:#329afa}
 #experience{background:#ffd04a}
-#toolbar{position:fixed;right:12px;top:12px;display:grid;gap:7px}
-#toolbar button{background:#162b48;border:1px solid #49678e}
-#abilities{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:9px;background:#08172de9;border-radius:13px}
-#abilities button{min-width:50px;background:#355783}
-#quest{position:fixed;bottom:90px;left:12px;max-width:290px;background:#08172de9;padding:13px;border-radius:12px;font-size:13px}
-#toast{position:fixed;top:110px;left:50%;transform:translateX(-50%);background:#123455;border:1px solid #6bb8ff;padding:12px 20px;border-radius:12px;z-index:12}
-#modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:20;padding:15px}
+
+#toolbar{
+position:fixed;
+right:12px;
+top:12px;
+display:grid;
+gap:7px;
+}
+
+#toolbar button{
+background:#162b48;
+border:1px solid #49678e;
+}
+
+#abilities{
+position:fixed;
+bottom:15px;
+left:50%;
+transform:translateX(-50%);
+display:flex;
+gap:6px;
+padding:9px;
+background:#08172de9;
+border-radius:13px;
+}
+
+#abilities button{
+min-width:50px;
+background:#355783;
+}
+
+#quest{
+position:fixed;
+bottom:90px;
+left:12px;
+max-width:290px;
+background:#08172de9;
+padding:13px;
+border-radius:12px;
+font-size:13px;
+}
+
+#toast{
+position:fixed;
+top:110px;
+left:50%;
+transform:translateX(-50%);
+background:#123455;
+border:1px solid #6bb8ff;
+padding:12px 20px;
+border-radius:12px;
+z-index:12;
+}
+
+#modal{
+position:fixed;
+inset:0;
+background:#000b;
+display:none;
+place-items:center;
+z-index:20;
+padding:15px;
+}
+
 #modal.open{display:grid}
-#window{width:min(730px,100%);max-height:88vh;overflow:auto;background:#12223b;border:1px solid #58739b;border-radius:19px;padding:22px}
-.card{padding:14px;border-radius:12px;border:1px solid #415d83;background:#1b3151;margin:10px 0}
+
+#window{
+width:min(730px,100%);
+max-height:88vh;
+overflow:auto;
+background:#12223b;
+border:1px solid #58739b;
+border-radius:19px;
+padding:22px;
+}
+
+.card{
+padding:14px;
+border-radius:12px;
+border:1px solid #415d83;
+background:#1b3151;
+margin:10px 0;
+}
+
 .card p{color:#c4d1e3}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-#start{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at top,#21518c,#071322 70%);z-index:30;padding:20px}
-#start h1{font-size:clamp(42px,9vw,90px);color:#80c5ff;margin:0}
+
+.row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+flex-wrap:wrap;
+}
+
+#start{
+position:fixed;
+inset:0;
+display:grid;
+place-items:center;
+text-align:center;
+background:radial-gradient(circle at top,#21518c,#071322 70%);
+z-index:30;
+padding:20px;
+}
+
+#start h1{
+font-size:clamp(42px,9vw,90px);
+color:#80c5ff;
+margin:0;
+}
+
 #start p{line-height:1.9}
-#start button{font-size:23px;background:#ffd04d;color:#15283d;padding:17px 30px}
-#mobile{display:none;position:fixed;right:8px;bottom:95px;grid-template-columns:repeat(3,45px);gap:5px}
-#mobile button{height:45px;background:#174477cf}
+
+#start button{
+font-size:23px;
+background:#ffd04d;
+color:#15283d;
+padding:17px 30px;
+}
+
+#mobile{
+display:none;
+position:fixed;
+right:8px;
+bottom:95px;
+grid-template-columns:repeat(3,45px);
+gap:5px;
+}
+
+#mobile button{
+height:45px;
+background:#174477cf;
+}
+
 @media(max-width:700px){
-#hud{font-size:10px;min-width:150px;padding:8px}
-#toolbar{top:170px;right:6px;gap:4px}
-#toolbar button{font-size:10px;padding:7px}
-#abilities{bottom:5px;padding:5px;gap:3px}
-#abilities button{min-width:40px;font-size:10px;padding:8px}
+#hud{
+font-size:10px;
+min-width:150px;
+padding:8px;
+}
+
+#toolbar{
+top:170px;
+right:6px;
+gap:4px;
+}
+
+#toolbar button{
+font-size:10px;
+padding:7px;
+}
+
+#abilities{
+bottom:5px;
+padding:5px;
+gap:3px;
+}
+
+#abilities button{
+min-width:40px;
+font-size:10px;
+padding:8px;
+}
+
 #mobile{display:grid}
-#quest{bottom:145px;font-size:10px}
+
+#quest{
+bottom:145px;
+font-size:10px;
+}
 }
 </style>
 </head>
+
 <body>
 
 <div id="game"></div>
 
 <div id="hud">
 <div id="information">Loading Blox Cars...</div>
+
 ❤️ Health
-<div class="bar"><div id="health" class="fill"></div></div>
+<div class="bar">
+<div id="health" class="fill"></div>
+</div>
+
 ⚡ Energy
-<div class="bar"><div id="energy" class="fill"></div></div>
+<div class="bar">
+<div id="energy" class="fill"></div>
+</div>
+
 ⭐ Experience
-<div class="bar"><div id="experience" class="fill"></div></div>
+<div class="bar">
+<div id="experience" class="fill"></div>
+</div>
 </div>
 
 <div id="toolbar">
@@ -83,9 +283,17 @@ button:disabled{opacity:.45}
 </div>
 
 <div id="mobile">
-<div></div><button data-key="w">▲</button><div></div>
-<button data-key="a">◀</button><button onclick="interact()">E</button><button data-key="d">▶</button>
-<div></div><button data-key="s">▼</button><div></div>
+<div></div>
+<button data-key="w">▲</button>
+<div></div>
+
+<button data-key="a">◀</button>
+<button onclick="interact()">E</button>
+<button data-key="d">▶</button>
+
+<div></div>
+<button data-key="s">▼</button>
+<div></div>
 </div>
 
 <div id="modal">
@@ -94,6 +302,7 @@ button:disabled{opacity:.45}
 <h2 id="menuTitle">Menu</h2>
 <button onclick="closeMenu()">✕ Close</button>
 </div>
+
 <div id="menuBody"></div>
 </div>
 </div>
@@ -102,80 +311,189 @@ button:disabled{opacity:.45}
 <div>
 <h1>🚗 BLOX CARS</h1>
 <h2>VERSION 1.9</h2>
+
 <p>
-🌴 Giant Jungle Island • 🏜️ Giant Benge Island • ❄️ Giant Ice Island<br>
-✈️ Become an Airplane • 🚌 Become a Bus • 🛻 Become a Pickup<br>
-⚔️ Realistic-Style Weapons • 👑 Bosses and Quests<br>
-📊 Stats • 🎒 Item Drops • 🔄 Five Rebirths • ⭐ Max Level 150<br>
-🚀 QUESTS NOW GIVE 5× XP!
+🌴 Jungle Island • 🏜️ Benge Island • ❄️ Ice Island<br>
+✈️ Flyer • 🚌 Rus • 🛻 Slap<br>
+⚔️ Swords • 🔫 Guns • 👑 Bosses<br>
+📊 Stats • 🎒 Drops • 🔄 Rebirths<br>
+🚀 QUESTS GIVE 3× XP!
 </p>
+
 <button id="play">▶ PLAY BLOX CARS</button>
-<p>WASD Move · J Attack · E Quests · Z X C F V Abilities · Drag to Rotate Camera</p>
+
+<p>
+WASD Move · J Attack · E Quest Master<br>
+Z X C F V Abilities · Drag to Rotate Camera
+</p>
 </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
 <script>
 "use strict";
 
 /* =========================================
-   BLOX CARS V1.9
-   QUEST XP UPDATE: 5X REWARDS
+   BLOX CARS VERSION 1.9
+   BLOX STUDIOS
+   QUEST XP MULTIPLIER: 3X
 ========================================= */
 
 const $=id=>document.getElementById(id);
+
 const random=(a,b)=>a+Math.random()*(b-a);
+
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 const SAVE="blox_cars_v19_game";
+
 const MAX_LEVEL=150;
+
+/* =========================================
+   CHANGE QUEST XP MULTIPLIER HERE
+========================================= */
+
+const QUEST_XP_MULTIPLIER=3;
+
+/* =========================================
+   NPC SETTINGS
+========================================= */
+
 const NPC_DISTANCE=22;
 const NPC_DETECTION=9;
 const NPC_ATTACK=3.3;
 const SAFE_RADIUS=36;
 
 /* =========================================
-   ISLANDS, ENEMIES AND QUESTS
+   ISLANDS
+   CHANGE BASE QUEST XP AFTER xp:
 ========================================= */
 
 const islands=[
+
 {
-name:"Jungle",x:-390,level:1,color:0x45945b,
+name:"Jungle",
+x:-390,
+level:1,
+color:0x45945b,
+
 mobs:[
-{name:"Monkey",level:1,hp:65,damage:6,xp:25,cash:45,color:0x99633e},
-{name:"Gorilla",level:15,hp:135,damage:11,xp:60,cash:95,color:0x5b5064}
-],
-boss:{name:"Gorilla King",level:25,hp:550,damage:22,xp:550,cash:800,color:0x493b55},
-quests:[
-{name:"Monkey",level:1,count:5,cash:450,xp:1000},
-{name:"Gorilla",level:15,count:5,cash:750,xp:2000},
-{name:"Gorilla King",level:25,count:1,cash:1000,xp:3000}
-]
+{
+name:"Monkey",
+level:1,
+hp:65,
+damage:6,
+xp:25,
+cash:45,
+color:0x99633e
 },
 {
-name:"Benge",x:0,level:50,color:0xc3a45d,
-mobs:[
-{name:"Noob",level:50,hp:450,damage:30,xp:350,cash:500,color:0xe7d344},
-{name:"Bacon",level:65,hp:700,damage:45,xp:550,cash:750,color:0xa26043}
+name:"Gorilla",
+level:15,
+hp:135,
+damage:11,
+xp:60,
+cash:95,
+color:0x5b5064
+}
 ],
-boss:{name:"Bacon King",level:80,hp:2800,damage:75,xp:3000,cash:5000,color:0x713b31},
+
+boss:{
+name:"Gorilla King",
+level:25,
+hp:550,
+damage:22,
+xp:550,
+cash:800,
+color:0x493b55
+},
+
 quests:[
-{name:"Noob",level:50,count:5,cash:2500,xp:5000},
-{name:"Bacon",level:65,count:5,cash:4000,xp:7500},
-{name:"Bacon King",level:80,count:1,cash:7000,xp:10000}
+{name:"Monkey",level:1,count:5,cash:450,xp:350},
+{name:"Gorilla",level:15,count:5,cash:750,xp:500},
+{name:"Gorilla King",level:25,count:1,cash:1000,xp:800}
 ]
 },
+
 {
-name:"Ice",x:390,level:100,color:0xd3eefa,
+name:"Benge",
+x:0,
+level:50,
+color:0xc3a45d,
+
 mobs:[
-{name:"Snow Man",level:100,hp:1150,damage:65,xp:1000,cash:1350,color:0xffffff}
+{
+name:"Noob",
+level:50,
+hp:450,
+damage:30,
+xp:350,
+cash:500,
+color:0xe7d344
+},
+{
+name:"Bacon",
+level:65,
+hp:700,
+damage:45,
+xp:550,
+cash:750,
+color:0xa26043
+}
 ],
-boss:{name:"Yeti",level:125,hp:5000,damage:110,xp:7000,cash:9500,color:0xbdd5f1},
+
+boss:{
+name:"Bacon King",
+level:80,
+hp:2800,
+damage:75,
+xp:3000,
+cash:5000,
+color:0x713b31
+},
+
 quests:[
-{name:"Snow Man",level:100,count:6,cash:7500,xp:20000},
-{name:"Yeti",level:125,count:1,cash:14000,xp:35000}
+{name:"Noob",level:50,count:5,cash:2500,xp:1800},
+{name:"Bacon",level:65,count:5,cash:4000,xp:3000},
+{name:"Bacon King",level:80,count:1,cash:7000,xp:5500}
+]
+},
+
+{
+name:"Ice",
+x:390,
+level:100,
+color:0xd3eefa,
+
+mobs:[
+{
+name:"Snow Man",
+level:100,
+hp:1150,
+damage:65,
+xp:1000,
+cash:1350,
+color:0xffffff
+}
+],
+
+boss:{
+name:"Yeti",
+level:125,
+hp:5000,
+damage:110,
+xp:7000,
+cash:9500,
+color:0xbdd5f1
+},
+
+quests:[
+{name:"Snow Man",level:100,count:6,cash:7500,xp:6000},
+{name:"Yeti",level:125,count:1,cash:14000,xp:10000}
 ]
 }
+
 ];
 
 /* =========================================
@@ -183,16 +501,105 @@ quests:[
 ========================================= */
 
 const gears=[
-{name:"Karate",type:"melee",price:0,damage:16,range:7,color:0xffe4a2,moves:["Punch","Kick","Combo","Dash","Flurry","Ultimate"]},
-{name:"Flyer",type:"car",price:450,damage:30,range:12,speed:13,color:0x279bff,moves:["Wing Ram","Sky Boost","Air Spin","Cloud Rush","Skyfall","Flying Fury"]},
-{name:"Rus",type:"car",price:1600,damage:48,range:14,speed:15,color:0xffcf37,moves:["Iron Ram","Turbo Burst","Road Crusher","Heavy Charge","Engine Storm","Rus Rampage"]},
-{name:"Slap",type:"car",price:4200,damage:75,range:16,speed:18,color:0xe0d3b4,moves:["Slap Hit","Slap Dash","Mega Spin","Ground Slap","Slap Cyclone","Ultimate Slap"]},
-{name:"Knife",type:"sword",price:200,damage:18,range:8,color:0xdce9ff,moves:["Quick Cut","Double Slice","Knife Throw","Shadow Step","Blade Dance","Final Cut"]},
-{name:"Katana",type:"sword",price:950,damage:35,range:12,color:0x75d5ff,moves:["Katana Slash","Wind Slash","Dragon Dash","Cross Cut","Sword Storm","Dragon Blade"]},
-{name:"Scythe",type:"sword",price:2900,damage:60,range:14,color:0xc98bff,moves:["Reaper Cut","Dark Wave","Shadow Spin","Phantom Dash","Reaper Storm","Final Reaper"]},
-{name:"Revolver",type:"gun",price:1050,damage:32,range:45,color:0xffd171,moves:["Revolver Shot","Quick Draw","Double Shot","Dodge Shot","Rapid Revolver","Golden Bullet"]},
-{name:"Sniper",type:"gun",price:3800,damage:80,range:90,color:0x69d8ff,moves:["Sniper Shot","Burst Fire","Precision Shot","Combat Roll","Bullet Barrage","Sniper Fury"]}
+
+{
+name:"Karate",
+type:"melee",
+price:0,
+damage:16,
+range:7,
+color:0xffe4a2,
+moves:["Punch","Kick","Combo","Dash","Flurry","Ultimate"]
+},
+
+{
+name:"Flyer",
+type:"car",
+price:450,
+damage:30,
+range:12,
+speed:13,
+color:0x279bff,
+moves:["Wing Ram","Sky Boost","Air Spin","Cloud Rush","Skyfall","Flying Fury"]
+},
+
+{
+name:"Rus",
+type:"car",
+price:1600,
+damage:48,
+range:14,
+speed:15,
+color:0xffcf37,
+moves:["Iron Ram","Turbo Burst","Road Crusher","Heavy Charge","Engine Storm","Rus Rampage"]
+},
+
+{
+name:"Slap",
+type:"car",
+price:4200,
+damage:75,
+range:16,
+speed:18,
+color:0xe0d3b4,
+moves:["Slap Hit","Slap Dash","Mega Spin","Ground Slap","Slap Cyclone","Ultimate Slap"]
+},
+
+{
+name:"Knife",
+type:"sword",
+price:200,
+damage:18,
+range:8,
+color:0xdce9ff,
+moves:["Quick Cut","Double Slice","Knife Throw","Shadow Step","Blade Dance","Final Cut"]
+},
+
+{
+name:"Katana",
+type:"sword",
+price:950,
+damage:35,
+range:12,
+color:0x75d5ff,
+moves:["Katana Slash","Wind Slash","Dragon Dash","Cross Cut","Sword Storm","Dragon Blade"]
+},
+
+{
+name:"Scythe",
+type:"sword",
+price:2900,
+damage:60,
+range:14,
+color:0xc98bff,
+moves:["Reaper Cut","Dark Wave","Shadow Spin","Phantom Dash","Reaper Storm","Final Reaper"]
+},
+
+{
+name:"Revolver",
+type:"gun",
+price:1050,
+damage:32,
+range:45,
+color:0xffd171,
+moves:["Revolver Shot","Quick Draw","Double Shot","Dodge Shot","Rapid Revolver","Golden Bullet"]
+},
+
+{
+name:"Sniper",
+type:"gun",
+price:3800,
+damage:80,
+range:90,
+color:0x69d8ff,
+moves:["Sniper Shot","Burst Fire","Precision Shot","Combat Roll","Bullet Barrage","Sniper Fury"]
+}
+
 ];
+
+/* =========================================
+   ITEM DROPS
+========================================= */
 
 const drops={
 "Monkey":"Monkey Tail",
@@ -204,6 +611,10 @@ const drops={
 "Snow Man":"Frozen Crystal",
 "Yeti":"Yeti Horn"
 };
+
+/* =========================================
+   FIVE REBIRTHS
+========================================= */
 
 const rebirths=[
 {level:30,cash:5000},
@@ -222,14 +633,20 @@ return{
 level:1,
 xp:0,
 cash:0,
-rebirth,
+rebirth:rebirth,
 x:-390,
 z:0,
 hp:120,
 energy:100,
 equipped:"Karate",
 owned:["Karate"],
-stats:{melee:0,defense:0,sword:0,gun:0,car:0},
+stats:{
+melee:0,
+defense:0,
+sword:0,
+gun:0,
+car:0
+},
 statPoints:0,
 items:{},
 kills:0,
@@ -242,12 +659,13 @@ let player=fresh();
 
 try{
 const old=JSON.parse(localStorage.getItem(SAVE)||"null");
+
 if(old){
 player={...fresh(),...old};
 player.stats={...fresh().stats,...old.stats};
 }
 }catch(error){
-console.warn("No previous save found.");
+console.warn("Could not load save.");
 }
 
 player.level=clamp(Number(player.level)||1,1,MAX_LEVEL);
@@ -264,7 +682,9 @@ return 1+player.rebirth*.2;
 }
 
 function maxHP(){
-return Math.floor((120+(player.level-1)*15+player.stats.defense*5)*bonus());
+return Math.floor(
+(120+(player.level-1)*15+player.stats.defense*5)*bonus()
+);
 }
 
 function maxEnergy(){
@@ -276,7 +696,10 @@ return 100+player.level*45;
 }
 
 function island(){
-return islands.find(i=>Math.abs(player.x-i.x)<118&&Math.abs(player.z)<118);
+return islands.find(i=>
+Math.abs(player.x-i.x)<118&&
+Math.abs(player.z)<118
+);
 }
 
 function nearest(){
@@ -292,9 +715,12 @@ return Math.hypot(a.x-b.x,a.z-b.z);
 function save(show=false){
 try{
 localStorage.setItem(SAVE,JSON.stringify(player));
-if(show)notify("💾 Saved!");
+
+if(show){
+notify("💾 Game Saved!");
+}
 }catch(error){
-notify("Could not save game.");
+notify("Unable to save.");
 }
 }
 
@@ -306,15 +732,20 @@ let toast;
 function notify(s){
 $("toast").textContent=s;
 $("toast").hidden=false;
+
 clearTimeout(toast);
-toast=setTimeout(()=>$("toast").hidden=true,2800);
+
+toast=setTimeout(()=>{
+$("toast").hidden=true;
+},2800);
 }
 
 /* =========================================
-   THREE.JS GRAPHICS
+   THREE.JS WORLD
 ========================================= */
 
 const scene=new THREE.Scene();
+
 scene.background=new THREE.Color(0x89caee);
 scene.fog=new THREE.Fog(0x89caee,180,600);
 
@@ -325,7 +756,10 @@ innerWidth/innerHeight,
 1600
 );
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({
+antialias:true
+});
+
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
@@ -349,46 +783,55 @@ roughness:.65
 });
 
 function box(p,w,h,d,c,x=0,y=0,z=0){
-const m=new THREE.Mesh(
+const mesh=new THREE.Mesh(
 new THREE.BoxGeometry(w,h,d),
 material(c)
 );
-m.position.set(x,y,z);
-m.castShadow=true;
-m.receiveShadow=true;
-p.add(m);
-return m;
+
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+mesh.receiveShadow=true;
+
+p.add(mesh);
+return mesh;
 }
 
 function sphere(p,r,c,x=0,y=0,z=0){
-const m=new THREE.Mesh(
+const mesh=new THREE.Mesh(
 new THREE.SphereGeometry(r,14,10),
 material(c)
 );
-m.position.set(x,y,z);
-m.castShadow=true;
-p.add(m);
-return m;
+
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+
+p.add(mesh);
+return mesh;
 }
 
 function cylinder(p,r,h,c,x=0,y=0,z=0){
-const m=new THREE.Mesh(
+const mesh=new THREE.Mesh(
 new THREE.CylinderGeometry(r,r,h,12),
 material(c)
 );
-m.position.set(x,y,z);
-p.add(m);
-return m;
+
+mesh.position.set(x,y,z);
+p.add(mesh);
+
+return mesh;
 }
 
 function nameTag(text,color="#ffffff"){
 const canvas=document.createElement("canvas");
+
 canvas.width=512;
 canvas.height=128;
 
 const ctx=canvas.getContext("2d");
+
 ctx.fillStyle="#0b1c2caa";
 ctx.fillRect(0,0,512,128);
+
 ctx.font="bold 35px Arial";
 ctx.textAlign="center";
 ctx.fillStyle=color;
@@ -396,19 +839,20 @@ ctx.fillText(text.slice(0,26),256,78);
 
 const texture=new THREE.CanvasTexture(canvas);
 
-const s=new THREE.Sprite(
+const sprite=new THREE.Sprite(
 new THREE.SpriteMaterial({
 map:texture,
 transparent:true
 })
 );
 
-s.scale.set(13,3.3,1);
-return s;
+sprite.scale.set(13,3.3,1);
+
+return sprite;
 }
 
 /* =========================================
-   3D AVATARS
+   AVATAR CREATION
 ========================================= */
 
 function avatar(color=0x328aff,kind="human"){
@@ -464,7 +908,7 @@ function createWeapon(name){
 const g=new THREE.Group();
 
 if(name==="Knife"){
-box(g,.3,1,.3,0x3c2927,0,0,0);
+box(g,.3,1,.3,0x3c2927);
 
 for(let y=-.4;y<.4;y+=.2){
 box(g,.35,.06,.34,0xab9972,0,y,0);
@@ -477,6 +921,7 @@ const tip=new THREE.Mesh(
 new THREE.ConeGeometry(.16,.5,4),
 material(0xe9f8ff)
 );
+
 tip.position.y=2.68;
 g.add(tip);
 }
@@ -489,14 +934,19 @@ box(g,.34,.055,.34,0xe7d5a9,0,y,0);
 }
 
 cylinder(g,.55,.12,0xd6b24c,0,.5,0);
-box(g,.16,3.7,.12,0xc4d5e2,.18,2.5,0).rotation.z=-.08;
-box(g,.04,3.5,.13,0xf6ffff,.08,2.5,0).rotation.z=-.08;
+
+box(g,.16,3.7,.12,0xc4d5e2,.18,2.5,0)
+.rotation.z=-.08;
+
+box(g,.04,3.5,.13,0xf6ffff,.08,2.5,0)
+.rotation.z=-.08;
 }
 
 if(name==="Scythe"){
 box(g,.25,5.5,.25,0x4b3025,0,2,0);
 
 const shape=new THREE.Shape();
+
 shape.moveTo(0,0);
 shape.lineTo(1.7,.2);
 shape.quadraticCurveTo(4.2,1,4.5,2.3);
@@ -514,6 +964,7 @@ material(0xcbd8e8)
 
 blade.position.y=4.8;
 g.add(blade);
+
 sphere(g,.28,0xbd80f5,0,5.1,0);
 }
 
@@ -557,7 +1008,7 @@ return g;
 }
 
 /* =========================================
-   VEHICLE TRANSFORMATIONS
+   VEHICLES
 ========================================= */
 
 function createVehicle(name){
@@ -575,8 +1026,11 @@ cylinder(g,.35,.44,0x9aa5b2,x,.8,z)
 }
 }
 
+/* =========================================
+   FLYER - BLUE AIRPLANE
+========================================= */
+
 if(name==="Flyer"){
-// Blue airplane
 box(g,2.5,1.35,10,0x258eff,0,2,0);
 box(g,13,.2,2.6,0x1479df,0,1.9,.3);
 box(g,4.6,.2,1.5,0x1479df,0,2.25,4);
@@ -592,8 +1046,11 @@ const nose=sphere(g,1.25,0x259cff,0,2,-4.85);
 nose.scale.z=1.4;
 }
 
+/* =========================================
+   RUS - YELLOW BUS
+========================================= */
+
 if(name==="Rus"){
-// Yellow passenger bus
 box(g,3.6,3.25,9,0xffca31,0,2.25,0);
 box(g,3.65,.25,9,0x303b49,0,4,0);
 
@@ -613,32 +1070,29 @@ box(g,.5,.34,.13,0xfff6dc,x,1.7,-4.6);
 wheels(1.93,-3.2,3.2);
 }
 
+/* =========================================
+   SLAP - PICKUP TRUCK
+========================================= */
+
 if(name==="Slap"){
-// Utility pickup truck with open cargo bed
 box(g,3.5,.85,8.3,0xe1d4b8,0,1.3,0);
 box(g,3.5,1.75,3.2,0xd2c2a3,0,2.55,-2.25);
 
-// Windshield
 box(g,3.52,.95,.1,0x91d1ef,0,2.85,-3.92);
 
-// Side windows
 for(const x of [-1.78,1.78]){
 box(g,.09,.95,1.3,0x95d7ee,x,2.85,-2.35);
 }
 
-// Cargo bed floor
 box(g,3.2,.2,4.1,0x827463,0,1.95,1.8);
 
-// Cargo bed walls
 for(const x of [-1.65,1.65]){
 box(g,.22,1.05,4.1,0xdac8a8,x,2.48,1.8);
 }
 
-// Front wall and tailgate
 box(g,3.4,1.05,.2,0xdac8a8,0,2.48,-.2);
 box(g,3.4,1.05,.2,0xdac8a8,0,2.48,3.88);
 
-// Headlights
 for(const x of [-1.25,1.25]){
 box(g,.5,.34,.13,0xfff9e4,x,1.5,-4.25);
 }
@@ -650,7 +1104,7 @@ return g;
 }
 
 /* =========================================
-   PLAYER MODEL
+   EQUIPMENT MODEL
 ========================================= */
 
 const playerModel=avatar();
@@ -666,13 +1120,13 @@ equippedModel=null;
 
 const g=item();
 
-// When using a vehicle, the player BECOMES it.
 playerModel.userData.human.visible=g.type!=="car";
 
-if(g.name==="Karate")return;
+if(g.name==="Karate"){
+return;
+}
 
-equippedModel=
-g.type==="car"
+equippedModel=g.type==="car"
 ?createVehicle(g.name)
 :createWeapon(g.name);
 
@@ -688,7 +1142,7 @@ playerModel.add(equippedModel);
 updateModel();
 
 /* =========================================
-   ISLAND DECORATIONS
+   TREES AND ROCKS
 ========================================= */
 
 function tree(parent,x,z){
@@ -703,37 +1157,39 @@ parent.add(t);
 }
 
 function rock(parent,x,z,ice=false){
-const m=new THREE.Mesh(
+const mesh=new THREE.Mesh(
 new THREE.DodecahedronGeometry(random(1,3)),
 material(ice?0xe9f9ff:0x857258)
 );
 
-m.position.set(x,1,z);
-parent.add(m);
+mesh.position.set(x,1,z);
+parent.add(mesh);
 }
+
+/* =========================================
+   BUILD BIG ISLANDS
+========================================= */
 
 function buildIsland(place){
 const root=new THREE.Group();
+
 root.position.x=place.x;
 world.add(root);
 
-// Large land
 box(root,240,7,240,place.color,0,-3.5,0);
 box(root,248,2,248,0xdac997,0,-6,0);
 
-// Road
 box(root,10,.1,225,0x80745b,0,.12,0);
 
 for(let z=-108;z<110;z+=14){
 box(root,.3,.04,6,0xffe7a1,0,.2,z);
 }
 
-// Building
 box(root,13,7,11,0x526c8b,-25,3.5,-25);
 box(root,14,.6,12,0xc7d8e9,-25,7.3,-25);
 
-// Quest Master
 const questMaster=avatar(0x3795f4);
+
 questMaster.position.set(0,.1,-10);
 root.add(questMaster);
 
@@ -741,17 +1197,17 @@ const qm=nameTag("QUEST MASTER","#ffe37e");
 qm.position.set(0,8,-10);
 root.add(qm);
 
-// Island sign
 const sign=nameTag(place.name.toUpperCase()+" ISLAND");
 sign.position.set(0,12,-106);
 root.add(sign);
 
-// Decorative trees and rocks
 for(let i=0;i<170;i++){
 const x=random(-112,112);
 const z=random(-112,112);
 
-if(Math.abs(x)<14||Math.hypot(x,z)<30)continue;
+if(Math.abs(x)<14||Math.hypot(x,z)<30){
+continue;
+}
 
 if(place.name==="Jungle"){
 tree(root,x,z);
@@ -781,6 +1237,7 @@ side:THREE.DoubleSide
 
 ocean.rotation.x=-Math.PI/2;
 ocean.position.y=-2;
+
 world.add(ocean);
 
 /* =========================================
@@ -802,14 +1259,14 @@ if(Math.hypot(x-player.x,z-player.z)<SAFE_RADIUS){
 return false;
 }
 
-// Keep NPCs far apart.
 return enemies.every(e=>
 Math.hypot(e.x-x,e.z-z)>=NPC_DISTANCE
 );
 }
 
 function spawnEnemy(template,place,boss=false){
-let x,z,found=false;
+let x,z;
+let found=false;
 
 for(let i=0;i<150;i++){
 x=place.x+random(-108,108);
@@ -831,7 +1288,9 @@ break;
 }
 }
 
-if(!found)return;
+if(!found){
+return;
+}
 
 const model=avatar(
 template.color,
@@ -851,16 +1310,17 @@ boss?"#ffe67a":"#ffffff"
 
 title.position.set(0,boss?8:6,0);
 model.add(title);
+
 world.add(model);
 
 enemies.push({
 ...template,
 island:place.name,
-boss,
-x,
-z,
+boss:boss,
+x:x,
+z:z,
 maxHp:template.hp,
-model,
+model:model,
 lastHit:0
 });
 }
@@ -886,7 +1346,9 @@ spawnEnemy(place.boss,place,true);
 
 function maintainSpawns(){
 for(const place of islands){
-const local=enemies.filter(e=>e.island===place.name);
+const local=enemies.filter(
+e=>e.island===place.name
+);
 
 if(!local.some(e=>e.boss)){
 spawnEnemy(place.boss,place,true);
@@ -904,11 +1366,13 @@ place
 }
 
 /* =========================================
-   LEVELS AND XP
+   LEVEL AND EXPERIENCE
 ========================================= */
 
 function gainXP(value){
-if(player.level>=MAX_LEVEL)return;
+if(player.level>=MAX_LEVEL){
+return;
+}
 
 player.xp+=value;
 
@@ -921,20 +1385,20 @@ player.level++;
 player.statPoints+=3;
 player.hp=maxHP();
 
-notify(
-"⭐ LEVEL "+player.level+"! +3 STAT POINTS"
-);
+notify("⭐ LEVEL "+player.level+"! +3 STAT POINTS");
 }
 
 if(player.level>=MAX_LEVEL){
 player.level=MAX_LEVEL;
 player.xp=0;
+
 notify("🏆 MAX LEVEL 150!");
 }
 }
 
 /* =========================================
-   ENEMY DEFEATS AND QUEST REWARDS
+   KILL ENEMY
+   3X QUEST XP
 ========================================= */
 
 function killEnemy(enemy){
@@ -944,18 +1408,19 @@ enemies.splice(enemies.indexOf(enemy),1);
 player.kills++;
 player.cash+=enemy.cash;
 
-// Normal XP from defeating an enemy.
+// Normal enemy XP
 gainXP(enemy.xp);
 
-// Unique item drops.
+// Item drops
 const drop=drops[enemy.name];
 
 if(drop&&Math.random()<(enemy.boss?.7:.4)){
 player.items[drop]=(player.items[drop]||0)+1;
+
 notify("🎒 FOUND "+drop+"!");
 }
 
-// Check active quest progress.
+// Quest completion
 if(
 player.quest&&
 player.quest.island===enemy.island&&
@@ -974,21 +1439,20 @@ q=>q.name===player.quest.name
 
 player.cash+=q.cash;
 
-// =====================================
-// VERSION 1.9 QUEST XP BOOST
-// EVERY QUEST GIVES FIVE TIMES MORE XP
-// =====================================
+/* =========================================
+   GIVE 3X QUEST XP HERE
+========================================= */
 
-const boostedQuestXP=q.xp*QUEST_XP_MULTIPLIER;
+const rewardedXP=q.xp*QUEST_XP_MULTIPLIER;
 
-gainXP(boostedQuestXP);
+gainXP(rewardedXP);
 
 player.questsDone++;
 player.quest=null;
 
 notify(
 "🏆 QUEST COMPLETE! +"+
-boostedQuestXP.toLocaleString()+
+rewardedXP.toLocaleString()+
 " XP!"
 );
 }
@@ -998,7 +1462,7 @@ save();
 }
 
 /* =========================================
-   COMBAT AND ABILITIES
+   COMBAT
 ========================================= */
 
 const cooldown=[0,0,0,0,0,0];
@@ -1006,12 +1470,14 @@ const cooldownTimes=[.4,2,3.5,5,7,12];
 const energyCosts=[0,10,18,25,35,55];
 
 function effect(x,z,color){
-const m=sphere(scene,2,color,x,2,z);
+const mesh=sphere(scene,2,color,x,2,z);
 
-m.material.transparent=true;
-m.material.opacity=.6;
+mesh.material.transparent=true;
+mesh.material.opacity=.6;
 
-setTimeout(()=>scene.remove(m),350);
+setTimeout(()=>{
+scene.remove(mesh);
+},350);
 }
 
 function attack(i){
@@ -1055,7 +1521,6 @@ const count=i>=4?6:i>=2?3:1;
 
 for(const enemy of targets.slice(0,count)){
 enemy.hp-=damage;
-
 effect(enemy.x,enemy.z,it.color);
 
 if(enemy.hp<=0){
@@ -1073,7 +1538,7 @@ notify("⚡ "+it.moves[i]+"!");
 }
 
 /* =========================================
-   NPC ATTACK DISTANCE
+   NPCS ATTACK ONLY WHEN VERY CLOSE
 ========================================= */
 
 function updateEnemies(dt,time){
@@ -1086,12 +1551,10 @@ continue;
 
 const d=dist(e,player);
 
-// NPCs do not chase from far away.
 if(d>NPC_DETECTION){
 continue;
 }
 
-// NPCs only chase when close.
 if(d>NPC_ATTACK){
 const speed=e.boss?2.2:2.8;
 
@@ -1111,14 +1574,15 @@ e.z=nz;
 }
 
 e.model.position.set(e.x,0,e.z);
+
 e.model.rotation.y=Math.atan2(
 player.x-e.x,
 player.z-e.z
 );
 
-// NPC attack.
 if(d<NPC_ATTACK&&time-e.lastHit>1.5){
 e.lastHit=time;
+
 player.hp-=e.damage;
 
 if(player.hp<=0){
@@ -1128,7 +1592,6 @@ player.x=safe.x;
 player.z=0;
 player.hp=maxHP();
 player.energy=maxEnergy();
-
 player.cash=Math.max(0,player.cash-40);
 
 notify("❤️ Respawned safely!");
@@ -1143,8 +1606,13 @@ save();
 ========================================= */
 
 function acceptQuest(placeName,name){
-const place=islands.find(i=>i.name===placeName);
-const q=place?.quests.find(q=>q.name===name);
+const place=islands.find(
+i=>i.name===placeName
+);
+
+const q=place?.quests.find(
+q=>q.name===name
+);
 
 if(!q||player.level<q.level){
 return;
@@ -1152,7 +1620,7 @@ return;
 
 player.quest={
 island:placeName,
-name,
+name:name,
 count:q.count,
 progress:0
 };
@@ -1180,7 +1648,7 @@ openMenu("quests");
 }
 
 /* =========================================
-   MENU HELPERS
+   MENUS
 ========================================= */
 
 function closeMenu(){
@@ -1213,10 +1681,6 @@ card.append(h,p,b);
 root.append(card);
 }
 
-/* =========================================
-   ALL GAME MENUS
-========================================= */
-
 function openMenu(type){
 const root=$("menuBody");
 root.replaceChildren();
@@ -1233,7 +1697,8 @@ travel:"🏝 Islands"
 $("menuTitle").textContent=names[type]||"Menu";
 
 /* =========================================
-   QUEST MENU - SHOWS BOOSTED XP
+   QUEST MENU
+   DISPLAY 3X XP REWARDS
 ========================================= */
 
 if(type==="quests"){
@@ -1247,7 +1712,7 @@ const active=
 player.quest?.island===p.name&&
 player.quest?.name===q.name;
 
-const boostedXP=q.xp*QUEST_XP_MULTIPLIER;
+const rewardedXP=q.xp*QUEST_XP_MULTIPLIER;
 
 addCard(
 root,
@@ -1255,7 +1720,7 @@ q.name+" Quest",
 "Level "+q.level+
 " | Defeat "+q.count+
 " | $"+q.cash.toLocaleString()+
-" | ⭐ "+boostedXP.toLocaleString()+" XP (5× BOOST!)",
+" | ⭐ "+rewardedXP.toLocaleString()+" XP",
 active?"✓ Active":"Accept Quest",
 ()=>acceptQuest(p.name,q.name),
 player.level<q.level||active
@@ -1339,7 +1804,7 @@ player.statPoints<1
 }
 
 /* =========================================
-   ITEM INVENTORY
+   INVENTORY
 ========================================= */
 
 if(type==="items"){
@@ -1356,7 +1821,7 @@ true
 }
 
 /* =========================================
-   REBIRTH SYSTEM
+   REBIRTH MENU
 ========================================= */
 
 if(type==="rebirth"){
@@ -1391,9 +1856,7 @@ if(!confirm(
 return;
 }
 
-// Reset everything except rebirth progress.
 player=fresh(number);
-
 player.hp=maxHP();
 player.energy=maxEnergy();
 
@@ -1410,7 +1873,7 @@ done||player.rebirth!==i
 }
 
 /* =========================================
-   ISLAND TRAVEL MENU
+   ISLAND TRAVEL
 ========================================= */
 
 if(type==="travel"){
@@ -1428,7 +1891,6 @@ return;
 
 player.x=p.x;
 player.z=0;
-
 player.hp=maxHP();
 player.energy=maxEnergy();
 
@@ -1448,7 +1910,7 @@ $("modal").classList.add("open");
 }
 
 /* =========================================
-   MOVEMENT SYSTEM
+   PLAYER MOVEMENT
 ========================================= */
 
 const keys=new Set();
@@ -1512,7 +1974,6 @@ Math.abs(nx-p.x)<118&&
 Math.abs(nz)<118
 );
 
-// Prevent early entry into locked islands.
 if(!target||player.level>=target.level){
 player.x=nx;
 player.z=nz;
@@ -1521,7 +1982,6 @@ player.z=nz;
 playerModel.rotation.y=Math.atan2(-vx,-vz);
 }
 
-// Regenerate energy.
 player.energy=Math.min(
 maxEnergy(),
 player.energy+12*dt
@@ -1533,7 +1993,6 @@ island()?0:-1.2,
 player.z
 );
 
-// Third-person camera.
 const desired=new THREE.Vector3(
 player.x+Math.sin(angle)*18,
 15,
@@ -1549,7 +2008,7 @@ camera.lookAt(player.x,2.5,player.z);
 }
 
 /* =========================================
-   HUD UPDATE
+   HUD
 ========================================= */
 
 function updateHUD(){
@@ -1577,8 +2036,8 @@ player.level===MAX_LEVEL
 $("quest").textContent=player.quest
 ?"📜 "+player.quest.name+" "+
 player.quest.progress+"/"+player.quest.count+
-" | 🚀 5× QUEST XP"
-:"📜 No active quest. Visit the Quest Master. 🚀 Quests give 5× XP!";
+" | 3× Quest XP"
+:"📜 No active quest. Visit the Quest Master. Quests give 3× XP!";
 
 for(let i=0;i<6;i++){
 const remaining=Math.max(
@@ -1635,7 +2094,7 @@ renderer.render(scene,camera);
 }
 
 /* =========================================
-   KEYBOARD CONTROLS
+   KEYBOARD
 ========================================= */
 
 window.addEventListener("keydown",e=>{
@@ -1676,7 +2135,7 @@ keys.clear();
 });
 
 /* =========================================
-   MOBILE CONTROLS
+   MOBILE BUTTONS
 ========================================= */
 
 document.querySelectorAll("[data-key]").forEach(button=>{
@@ -1702,7 +2161,7 @@ keys.delete(k);
 });
 
 /* =========================================
-   CAMERA DRAG
+   CAMERA CONTROL
 ========================================= */
 
 let dragging=false;
@@ -1718,14 +2177,16 @@ dragging=false;
 });
 
 window.addEventListener("pointermove",e=>{
-if(!dragging)return;
+if(!dragging){
+return;
+}
 
 angle+=(e.clientX-mouseX)*.005;
 mouseX=e.clientX;
 });
 
 /* =========================================
-   SCREEN RESIZE
+   RESIZE
 ========================================= */
 
 window.addEventListener("resize",()=>{
@@ -1743,9 +2204,7 @@ $("start").style.display="none";
 playing=true;
 updateHUD();
 
-notify(
-"🚗 Welcome to Blox Cars v1.9! Quests give 5× XP!"
-);
+notify("🚗 Welcome to Blox Cars v1.9! QUEST XP: 3×!");
 };
 
 spawnInitial();
