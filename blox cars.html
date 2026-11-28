@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blox Cars — Version 1.8 Stats Update</title>
+<title>Blox Cars — Version 1.9</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#081628;color:white;font-family:Arial,sans-serif}
@@ -54,20 +54,18 @@ footer button{min-width:43px;touch-action:none}
 .card p{color:#cddded;font-size:12px}
 .card button{width:100%}
 .itemIcon{font-size:42px;text-align:center;padding:8px}
-.rarity-Common{color:#d2dce5}
-.rarity-Uncommon{color:#73ec9d}
-.rarity-Rare{color:#68cfff}
-.rarity-Legendary{color:#ffd35a}
-.rarity-Mythical{color:#d7a0ff}
 .statCard{background:#203d60;border:1px solid #58799c;border-radius:10px;padding:13px;margin-bottom:10px}
 .statCard h3{margin:0 0 6px;color:#ffdf80}
 .statCard p{font-size:12px;color:#c6dbea}
 .statButtons{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .statButtons button{padding:8px 3px;background:#2878ad;font-weight:bold}
-.statButtons button:hover{background:#3998ce}
 .statValue{font-size:21px;font-weight:bold;color:#9ce5ff}
 .statPoints{background:#24486a;border:1px solid #5297c3;padding:14px;text-align:center;border-radius:10px;margin-bottom:15px}
 .statPoints strong{font-size:30px;color:#ffda64;display:block}
+.rebirthCard{border:2px solid #d5a94b;background:linear-gradient(135deg,#273d60,#4a345b)}
+.rebirthCard h3{color:#ffdb73}
+.rebirthBonus{font-size:19px!important;color:#8fffbb!important;font-weight:bold}
+.warning{color:#ff9fa7!important;font-weight:bold}
 @media(max-width:720px){
 aside{width:150px;padding:6px}
 .logo{font-size:14px}
@@ -88,7 +86,7 @@ footer button{flex:1;min-width:0;padding:5px}
 <button data-menu="inventory">🎒 Items</button>
 <button data-menu="stats">📊 Stats</button>
 <button data-menu="quests">Quests</button>
-<button data-menu="rebirth">Rebirths</button>
+<button data-menu="rebirth">🔄 Rebirths</button>
 <button data-menu="story">Bulletins</button>
 <span id="stats"></span>
 </header>
@@ -99,16 +97,17 @@ footer button{flex:1;min-width:0;padding:5px}
 <div id="help">
 WASD — Move | J — Attack | E — Quest<br>
 Z X C F V — Abilities | Drag — Camera<br>
-📊 Every level = +3 stat points
+🔄 Rebirths permanently increase health and damage
 </div>
 <div id="overlay">
 <div>
 <h1>🚗 BLOX CARS</h1>
-<h2>VERSION 1.8 — STATS UPDATE</h2>
+<h2>VERSION 1.9 — REBIRTH UPDATE</h2>
 <p>
 🌴 Jungle • 🏜️ Benge • ❄️ Ice<br>
-🎒 Collect eight unique mob items<br>
-📊 Earn 3 stat points every level<br>
+🎒 Eight collectible items<br>
+📊 Three stat points every level<br>
+🔄 Five powerful rebirths<br>
 ⭐ Maximum Level: 150
 </p>
 <button id="start" class="gold">▶ START ADVENTURE</button>
@@ -123,17 +122,13 @@ Z X C F V — Abilities | Drag — Camera<br>
 <div class="bar"><i id="enBar"></i></div>
 <h3>⭐ XP <span id="xpText"></span></h3>
 <div class="bar"><i id="xpBar"></i></div>
-
 <h3>⚔️ EQUIPMENT</h3>
 <select id="equipment"></select>
-
 <h3>💥 ABILITIES</h3>
 <div id="abilities"></div>
-
 <h3>📜 QUEST</h3>
 <p id="questInfo"></p>
 <button id="questButton">E — Quest Master</button>
-
 <h3>🌍 ISLAND TRAVEL</h3>
 <div class="travel">
 <button data-travel="Jungle">Jungle</button>
@@ -183,20 +178,38 @@ const keys=["m1","z","x","c","f","v"];
 const costs=[0,10,18,24,35,60];
 const cooldownMs=[300,1500,3000,4300,7000,13000];
 const damageScale=[1,1.5,2,2.5,3.3,5.5];
-const rebirthPrices=[5000,15000,35000,75000,150000];
 
 // ========================================
-// VERSION 1.8 — STAT SYSTEM
+// VERSION 1.9 — REBIRTH DEFINITIONS
+// ========================================
+
+const REBIRTHS=[
+{number:1,level:30,money:5000,bonus:.20},
+{number:2,level:60,money:20000,bonus:.40},
+{number:3,level:90,money:50000,bonus:.60},
+{number:4,level:120,money:100000,bonus:.80},
+{number:5,level:150,money:200000,bonus:1.00}
+];
+
+function rebirthMultiplier(){
+return 1+player.rebirths*.20;
+}
+
+function rebirthBonusPercent(){
+return player.rebirths*20;
+}
+
+// ========================================
+// STATS — VERSION 1.8
 // ========================================
 
 const STAT_TYPES=[
-{id:"melee",name:"Melee",emoji:"🥊",description:"Increases Karate damage and maximum energy."},
-{id:"defense",name:"Defense",emoji:"❤️",description:"Increases maximum health."},
-{id:"sword",name:"Sword",emoji:"⚔️",description:"Increases Knife, Katana, and Scythe damage."},
-{id:"gun",name:"Gun",emoji:"🔫",description:"Increases Revolver and Sniper damage."},
-{id:"car",name:"Car",emoji:"🚗",description:"Increases Flyer, Rus, and Slap damage."}
+{id:"melee",name:"Melee",emoji:"🥊",description:"Increases Karate damage and energy."},
+{id:"defense",name:"Defense",emoji:"❤️",description:"Increases health."},
+{id:"sword",name:"Sword",emoji:"⚔️",description:"Increases sword damage."},
+{id:"gun",name:"Gun",emoji:"🔫",description:"Increases gun damage."},
+{id:"car",name:"Car",emoji:"🚗",description:"Increases vehicle damage."}
 ];
-
 function defaultStats(){
 return{melee:0,defense:0,sword:0,gun:0,car:0};
 }
@@ -222,7 +235,7 @@ Legendary:"#ffd35a",Mythical:"#d7a0ff"
 };
 
 // ========================================
-// THREE ISLANDS — VERSION 1.6
+// ISLANDS AND ENEMIES
 // ========================================
 
 const islands=[
@@ -304,9 +317,9 @@ const byName=new Map(items.map(i=>[i.name,i]));
 // PLAYER AND SAVING
 // ========================================
 
-function freshPlayer(){
+function freshPlayer(rebirths=0){
 return{
-level:1,xp:0,cash:0,rebirths:0,
+level:1,xp:0,cash:0,rebirths,
 hp:120,energy:100,x:-260,z:0,
 equipped:"Karate",owned:["Karate"],
 kills:0,bossKills:0,questsDone:0,
@@ -350,10 +363,8 @@ const count=Number(player.items[item.id]);
 player.items[item.id]=Number.isFinite(count)&&count>0?Math.floor(count):0;
 }
 
-// Stats migration from versions 1.0–1.7
 if(!player.stats||typeof player.stats!=="object")
 player.stats=defaultStats();
-
 for(const s of STAT_TYPES)
 player.stats[s.id]=clamp(Math.floor(Number(player.stats[s.id])||0),0,STAT_MAX);
 
@@ -367,8 +378,10 @@ player.statPoints=earnedPoints-spentPoints;
 }
 
 function gear(){return byName.get(player.equipped)||items[8];}
-function maxHP(){return 120+(player.level-1)*15+player.rebirths*40+player.stats.defense*5;}
-function maxEnergy(){return 100+player.rebirths*15+player.stats.melee*2;}
+function maxHP(){
+return Math.floor((120+(player.level-1)*15+player.stats.defense*5)*rebirthMultiplier());
+}
+function maxEnergy(){return 100+player.stats.melee*2;}
 function xpNeeded(){return 100+player.level*45;}
 function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
 function currentIsland(){
@@ -384,10 +397,8 @@ return q&&islands.flatMap(i=>i.quests.map(d=>({...d,island:i.name})))
 }
 function itemCount(id){return Math.max(0,player.items[id]||0);}
 function totalItems(){return Object.values(ITEM_DROPS).reduce((n,i)=>n+itemCount(i.id),0);}
-
 function statDamageMultiplier(it){
-const type=it.type==="style"?"melee":
-it.type==="car"?"car":it.type;
+const type=it.type==="style"?"melee":it.type==="car"?"car":it.type;
 return 1+player.stats[type]*.02;
 }
 
@@ -427,7 +438,7 @@ g.append(c);
 }
 
 // ========================================
-// THREE.JS ENGINE
+// THREE.JS 3D ENGINE
 // ========================================
 
 const scene=new THREE.Scene();
@@ -499,7 +510,7 @@ spr.scale.set(6,1.5,1);return spr;
 }
 
 // ========================================
-// 3D CHARACTERS
+// 3D AVATARS
 // ========================================
 
 function avatar(color=0x279fff,kind="player"){
@@ -677,7 +688,7 @@ playerAvatar.body.visible=false;
 }
 
 // ========================================
-// THREE ISLANDS AND SEA
+// THREE ISLANDS AND OCEAN
 // ========================================
 
 function tree(parent,x,z){
@@ -746,7 +757,7 @@ waves.push(w);
 islands.forEach(makeIsland);
 
 // ========================================
-// ENEMIES
+// ENEMY SPAWNING
 // ========================================
 
 function spawnEnemy(template,place,boss=false){
@@ -777,7 +788,6 @@ world.add(a.root);
 enemies.push({...template,place:place.name,boss,x,z,
 maxHp:template.hp,lastHit:0,avatar:a,hpBar:hp});
 }
-
 function spawnInitial(){
 enemies.forEach(e=>world.remove(e.avatar.root));
 enemies.length=0;
@@ -799,7 +809,7 @@ spawnEnemy(place.enemies[i%place.enemies.length],place);
 }
 
 // ========================================
-// EFFECTS
+// VISUAL EFFECTS
 // ========================================
 
 function effectSphere(pos,color,size=1,life=.4){
@@ -857,7 +867,6 @@ function awardMobItem(enemy){
 const item=ITEM_DROPS[enemy.name];
 if(!item)return;
 player.items[item.id]=itemCount(item.id)+1;
-
 const pos=new THREE.Vector3(enemy.x,enemy.boss?5:3,enemy.z);
 effectSphere(pos,item.color,1.2,.6);
 for(let i=0;i<3;i++)
@@ -866,7 +875,6 @@ effectRing(pos.clone(),item.color,1.5+i*1.1,.5+i*.1);
 const popup=label("+1 "+item.name,
 "#"+item.color.toString(16).padStart(6,"0"));
 popup.position.copy(pos);popup.position.y+=2;scene.add(popup);
-
 let life=1.5;
 function animatePopup(){
 life-=1/60;popup.position.y+=.03;
@@ -882,7 +890,7 @@ save();
 }
 
 // ========================================
-// COMBAT — STATS AFFECT DAMAGE
+// COMBAT — REBIRTH DAMAGE BONUS
 // ========================================
 
 function attack(key){
@@ -906,7 +914,6 @@ combo=combo%4+1;comboTime=now;
 const range=index===0?it.range:Math.max(it.range,18)+index*9;
 const targets=enemies.filter(e=>distance(e,player)<=range)
 .sort((a,b)=>distance(a,player)-distance(b,player));
-
 const facing=playerAvatar.root.rotation.y;
 const dir=new THREE.Vector3(-Math.sin(facing),0,-Math.cos(facing));
 const origin=new THREE.Vector3(player.x,2.4,player.z);
@@ -953,10 +960,10 @@ effectRing(targetPos,it.color,3+i*2,.6);
 const kind=it.kinds[index];
 const hits=index===0||kind==="shot"?1:kind==="rapid"?4:20;
 
-// VERSION 1.8: Stat multipliers increase damage
+// Permanent rebirth damage multiplier
 const damage=Math.floor(
 (it.damage*damageScale[index]+player.level*.8)*
-(1+player.rebirths*.2)*
+rebirthMultiplier()*
 statDamageMultiplier(it)
 )+(index===0&&combo===4?8:0);
 
@@ -976,7 +983,6 @@ enemy.hp-=amount;
 const ratio=clamp(enemy.hp/enemy.maxHp,0,1);
 enemy.hpBar.scale.x=Math.max(.001,ratio);
 enemy.hpBar.position.x=-(1-ratio)*1.25;
-
 const pos=new THREE.Vector3(enemy.x,enemy.boss?4:2.5,enemy.z);
 effectSphere(pos,0xffda70,.4,.3);
 if(enemy.hp>0)return;
@@ -987,12 +993,11 @@ player.cash+=Math.floor(enemy.cash*(1+player.rebirths*.1));
 player.kills++;if(enemy.boss)player.bossKills++;
 gainXP(enemy.xp);questKill(enemy);
 impact(pos,enemy.boss?0xffd465:0xd9eeff,enemy.boss?3:1);
-awardMobItem(enemy);
-save();
+awardMobItem(enemy);save();
 }
 
 // ========================================
-// LEVEL UP = 3 STAT POINTS
+// LEVEL UP
 // ========================================
 
 function gainXP(amount){
@@ -1000,28 +1005,19 @@ if(player.level>=MAX_LEVEL){
 player.level=MAX_LEVEL;player.xp=0;return;
 }
 player.xp+=amount;
-
 while(player.level<MAX_LEVEL&&player.xp>=xpNeeded()){
-player.xp-=xpNeeded();
-player.level++;
+player.xp-=xpNeeded();player.level++;
 player.statPoints+=3;
-player.hp=maxHP();
-player.energy=maxEnergy();
-
+player.hp=maxHP();player.energy=maxEnergy();
 notice("⭐ LEVEL UP! "+player.level+" — +3 STAT POINTS!");
 effectRing(new THREE.Vector3(player.x,1,player.z),0xffe365,4,.8);
 }
-
 if(player.level>=MAX_LEVEL){
 player.level=MAX_LEVEL;player.xp=0;
 notice("🏆 MAX LEVEL 150 REACHED!");
 }
 save();
 }
-
-// ========================================
-// ENEMY MOVEMENT
-// ========================================
 
 function updateEnemies(dt,now){
 for(const e of enemies){
@@ -1041,7 +1037,6 @@ e.avatar.root.rotation.y=Math.atan2(player.x-e.x,player.z-e.z)+Math.PI;
 e.avatar.walk+=dt*6;
 e.avatar.legs[0].rotation.x=Math.sin(e.avatar.walk)*.3;
 e.avatar.legs[1].rotation.x=-Math.sin(e.avatar.walk)*.3;
-
 if(d<5&&now-e.lastHit>1300){
 e.lastHit=now;player.hp-=e.damage;
 if(player.hp<=0){
@@ -1076,8 +1071,7 @@ q.progress++;
 if(q.progress<def.count)return;
 player.quest=null;player.questsDone++;
 player.cash+=def.cash;gainXP(def.xp);
-notice("🏆 "+def.target+" QUEST COMPLETED!");
-save();
+notice("🏆 "+def.target+" QUEST COMPLETED!");save();
 }
 function renderQuests(root){
 const place=currentIsland()||nearestIsland();
@@ -1104,7 +1098,141 @@ closeMenu();save();updateHUD();notice("Quest accepted: "+q.target);
 }
 
 // ========================================
-// STATS MENU — VERSION 1.8
+// VERSION 1.9 — FULL REBIRTH RESET
+// ========================================
+
+function performRebirth(number){
+const def=REBIRTHS[number-1];
+if(!def)return;
+if(player.rebirths!==number-1)return;
+
+if(player.level<def.level){
+notice("🔒 Need level "+def.level+"!");
+return;
+}
+if(player.cash<def.money){
+notice("💰 Need $"+def.money.toLocaleString()+"!");
+return;
+}
+
+const warning=
+"REBIRTH "+number+"\n\n"+
+"You will lose:\n"+
+"• All levels and XP\n"+
+"• All money\n"+
+"• All stat points and upgrades\n"+
+"• All purchased weapons and vehicles\n"+
+"• All collected mob items\n"+
+"• All quest and kill progress\n\n"+
+"You will KEEP:\n"+
+"• Your rebirth count\n"+
+"• Permanent health and damage bonuses\n\n"+
+"THIS CANNOT BE UNDONE. Continue?";
+
+if(!confirm(warning))return;
+
+// Keep only the new rebirth number.
+const newRebirths=player.rebirths+1;
+
+// Full progress reset.
+player=freshPlayer(newRebirths);
+
+// Restore appropriate starting health and energy.
+player.hp=maxHP();
+player.energy=maxEnergy();
+
+// Clear combat state.
+abilityTimers.clear();
+pressed.clear();
+combo=0;
+comboTime=0;
+selectedEquipment="";
+
+// Remove old effect meshes.
+for(const e of effects){
+scene.remove(e.mesh);
+e.mesh.geometry.dispose();
+e.mesh.material.dispose();
+}
+effects.length=0;
+
+// Equip starting Karate.
+equip3D();
+
+// Respawn all enemies and bosses.
+spawnInitial();
+
+// Save the reset immediately.
+save();
+updateHUD();
+openMenu("rebirth");
+
+notice(
+"🏆 REBIRTH "+newRebirths+" COMPLETE! "+
+"+"+rebirthBonusPercent()+"% HEALTH & DAMAGE!"
+);
+}
+
+function renderRebirths(root){
+const summary=node("div","","statPoints");
+summary.append(node("p","CURRENT REBIRTHS"));
+summary.append(node("strong",player.rebirths+" / 5"));
+summary.append(node("p",
+"Permanent Health Bonus: +"+rebirthBonusPercent()+"%"));
+summary.append(node("p",
+"Permanent Damage Bonus: +"+rebirthBonusPercent()+"%"));
+root.append(summary);
+
+const warning=node("p",
+"⚠️ REBIRTH FULLY RESETS LEVELS, MONEY, STATS, ITEMS, EQUIPMENT, AND QUESTS.",
+"warning");
+root.append(warning);
+
+const g=grid(root);
+
+for(const def of REBIRTHS){
+const done=player.rebirths>=def.number;
+const next=player.rebirths===def.number-1;
+const levelReady=player.level>=def.level;
+const moneyReady=player.cash>=def.money;
+const available=next&&levelReady&&moneyReady;
+
+const c=node("article","","card rebirthCard");
+c.append(node("h3","🔄 REBIRTH "+def.number));
+
+c.append(node("p","Required Level: "+def.level));
+c.append(node("p","Required Money: $"+def.money.toLocaleString()));
+c.append(node("p","Your Level: "+player.level));
+c.append(node("p","Your Money: $"+player.cash.toLocaleString()));
+
+const bonus=node("p",
+"+"+(def.bonus*100).toFixed(0)+"% HEALTH & DAMAGE",
+"rebirthBonus");
+c.append(bonus);
+
+c.append(node("p",done
+?"✓ Completed"
+:next
+?"Next Rebirth"
+:"🔒 Complete earlier rebirths first"
+));
+
+const b=button(
+done?"✓ Completed":
+!next?"🔒 Locked":
+!levelReady?"Need Level "+def.level:
+!moneyReady?"Need $"+def.money.toLocaleString():
+"🔄 REBIRTH NOW",
+()=>performRebirth(def.number),
+!available
+);
+c.append(b);
+g.append(c);
+}
+}
+
+// ========================================
+// STATS MENU
 // ========================================
 
 function spendStats(statId,amount){
@@ -1112,16 +1240,13 @@ if(!STAT_TYPES.some(s=>s.id===statId))return;
 const available=player.statPoints;
 const remaining=STAT_MAX-player.stats[statId];
 const spend=Math.min(amount,available,remaining);
-
-if(spend<=0){
-notice(available<=0?"No stat points available!":"Stat is at maximum!");
-return;
-}
+if(spend<=0){notice("No stat points available!");return;}
 
 player.stats[statId]+=spend;
 player.statPoints-=spend;
-player.hp=Math.min(maxHP(),player.hp+(statId==="defense"?spend*5:0));
-player.energy=Math.min(maxEnergy(),player.energy+(statId==="melee"?spend*2:0));
+
+if(statId==="defense")player.hp=Math.min(maxHP(),player.hp+spend*5*rebirthMultiplier());
+if(statId==="melee")player.energy=Math.min(maxEnergy(),player.energy+spend*2);
 
 save();updateHUD();openMenu("stats");
 notice("📊 +"+spend+" "+statId.toUpperCase()+"!");
@@ -1131,22 +1256,19 @@ function renderStatsMenu(root){
 const summary=node("div","","statPoints");
 summary.append(node("p","AVAILABLE STAT POINTS"));
 summary.append(node("strong",String(player.statPoints)));
-summary.append(node("p","Earn 3 points every time you level up."));
+summary.append(node("p","Earn 3 points every level."));
 root.append(summary);
 
 for(const stat of STAT_TYPES){
 const c=node("div","","statCard");
 c.append(node("h3",stat.emoji+" "+stat.name));
 c.append(node("p",stat.description));
-const value=node("div",
-player.stats[stat.id]+" / "+STAT_MAX,"statValue");
-c.append(value);
-
+c.append(node("div",player.stats[stat.id]+" / "+STAT_MAX,"statValue"));
 const buttons=node("div","","statButtons");
-for(const [label,amount] of [
+for(const [text,amount] of [
 ["+1",1],["+5",5],["+10",10],["MAX",Infinity]
 ]){
-const b=node("button",label);
+const b=node("button",text);
 b.disabled=player.statPoints<=0||player.stats[stat.id]>=STAT_MAX;
 b.onclick=()=>spendStats(stat.id,amount);
 buttons.append(b);
@@ -1154,15 +1276,12 @@ buttons.append(b);
 c.append(buttons);
 root.append(c);
 }
-
 const details=node("div","","card");
 details.append(node("h3","📈 Current Bonuses"));
 details.append(node("p","Maximum Health: "+maxHP()));
 details.append(node("p","Maximum Energy: "+maxEnergy()));
-details.append(node("p","Karate damage bonus: +"+player.stats.melee*2+"%"));
-details.append(node("p","Sword damage bonus: +"+player.stats.sword*2+"%"));
-details.append(node("p","Gun damage bonus: +"+player.stats.gun*2+"%"));
-details.append(node("p","Car damage bonus: +"+player.stats.car*2+"%"));
+details.append(node("p","Rebirth Damage Bonus: +"+rebirthBonusPercent()+"%"));
+details.append(node("p","Rebirth Health Bonus: +"+rebirthBonusPercent()+"%"));
 root.append(details);
 }
 
@@ -1182,38 +1301,44 @@ c.style.borderColor=RARITY_COLORS[item.rarity];
 c.style.borderWidth="2px";
 c.append(node("div",found?item.emoji:"❔","itemIcon"));
 c.append(node("h3",found?item.name:"Undiscovered Item"));
-const rarity=node("p",item.rarity,"rarity-"+item.rarity);
-rarity.style.fontWeight="bold";c.append(rarity);
+const rarity=node("p",item.rarity);
+rarity.style.color=RARITY_COLORS[item.rarity];
+c.append(rarity);
 c.append(node("p","Quantity: "+count));
 g.append(c);
 }
 }
 
 // ========================================
-// MENUS
+// MENUS AND SHOP
 // ========================================
 
 function closeMenu(){menu="";$("modal").hidden=true;}
 function openMenu(type){
 menu=type;pressed.clear();$("modal").hidden=false;
 const titles={
-home:"🚗 Blox Cars 1.8",shop:"🛒 Equipment Shop",
-inventory:"🎒 Items",stats:"📊 Stats",
-quests:"📜 Quests",rebirth:"🔄 Rebirths",
+home:"🚗 Blox Cars 1.9",
+shop:"🛒 Equipment Shop",
+inventory:"🎒 Items",
+stats:"📊 Stats",
+quests:"📜 Quests",
+rebirth:"🔄 REBIRTHS",
 story:"📖 Bulletins"
 };
 $("modalTitle").textContent=titles[type];
 const root=$("content");root.replaceChildren();
 
 if(type==="home"){
-root.append(node("h2","Version 1.8 — Stats Update"));
+root.append(node("h2","Version 1.9 — Rebirth Update"));
 [
-"Earn 3 stat points every level.",
-"Spend points on Melee, Defense, Sword, Gun, and Car.",
-"Each stat can reach 150.",
-"Use +1, +5, +10, or MAX to allocate points.",
-"Maximum player level: 150.",
-"All Version 1.7 collectible items are still available."
+"Five rebirths with increasing level and money requirements.",
+"Each rebirth gives a permanent +20% health and damage bonus.",
+"Rebirth 5 provides a total +100% health and damage.",
+"Rebirth fully resets all progress except rebirth count.",
+"Maximum level: 150.",
+"Three stat points every level.",
+"Eight collectible mob items.",
+"Three 3D islands with ocean between them."
 ].forEach(s=>root.append(node("p",s)));
 }
 if(type==="stats")renderStatsMenu(root);
@@ -1257,33 +1382,6 @@ selectedEquipment="";equip3D();
 save();updateHUD();notice("Equipped "+name);
 }
 
-function renderRebirths(root){
-const g=grid(root);
-rebirthPrices.forEach((price,index)=>{
-const n=index+1,done=player.rebirths>=n;
-card(g,"🔄 Rebirth "+n,[
-"Required level: "+n*10,
-"Cost: $"+price,
-"Damage bonus: +"+n*20+"%",
-"Items and equipment will be kept.",
-"Stat points reset with your level."
-],button(done?"✓ Completed":index===player.rebirths?"Buy":"🔒 Locked",()=>{
-if(index!==player.rebirths)return;
-if(player.level<n*10){notice("Need level "+n*10);return;}
-if(player.cash<price){notice("Not enough money!");return;}
-if(!confirm("Buy Rebirth "+n+"? Your stats will reset."))return;
-
-player.cash-=price;player.rebirths++;
-player.level=1;player.xp=0;player.quest=null;
-player.stats=defaultStats();player.statPoints=0;
-player.x=-260;player.z=0;
-player.hp=maxHP();player.energy=maxEnergy();
-save();updateHUD();openMenu("rebirth");
-notice("🏆 Rebirth "+n+" complete!");
-},done||index!==player.rebirths));
-});
-}
-
 function renderStory(root){
 [
 ["The Three Islands","Jungle, Benge, and Ice were separated by the Blox Ocean."],
@@ -1291,8 +1389,8 @@ function renderStory(root){
 ["Benge","Noobs, Bacons, and Bacon King await stronger adventurers."],
 ["Ice","Snow Men and Yeti guard the frozen island."],
 ["The Collector","Collect eight unique mob items."],
-["The Stat Master","Earn three stat points per level and create your own build."],
-["Five Rebirths","Rebirths offer permanent strength."]
+["The Stat Master","Earn three stat points per level."],
+["The Five Rebirths","Sacrifice all progress to gain permanent health and damage bonuses."]
 ].forEach(([title,description],i)=>{
 root.append(node("h3","Bulletin "+(i+1)+": "+title));
 root.append(node("p",description));
@@ -1318,7 +1416,7 @@ function updateHUD(){
 const it=gear();
 $("stats").textContent=
 "⭐ "+player.level+"/150  💰 $"+player.cash.toLocaleString()+
-"  📊 "+player.statPoints+"  🌍 "+(currentIsland()?.name||"Ocean");
+"  🔄 "+player.rebirths+"/5  🌍 "+(currentIsland()?.name||"Ocean");
 
 for(const [pre,value,max] of [
 ["hp",player.hp,maxHP()],
@@ -1406,7 +1504,6 @@ a.legs.forEach(l=>l.rotation.x*=.8);
 a.arms.forEach(l=>l.rotation.x*=.8);
 }
 player.energy=Math.min(maxEnergy(),player.energy+12*dt);
-
 const look=new THREE.Vector3(player.x,2,player.z);
 const desired=look.clone().add(new THREE.Vector3(
 Math.sin(cameraAngle)*15,9,Math.cos(cameraAngle)*15
@@ -1451,7 +1548,7 @@ requestAnimationFrame(frame);
 
 $("start").onclick=()=>{
 playing=true;$("overlay").hidden=true;
-resize();notice("Welcome to Blox Cars Version 1.8!");
+resize();notice("Welcome to Blox Cars Version 1.9!");
 };
 $("close").onclick=closeMenu;
 $("save").onclick=()=>save(false);
