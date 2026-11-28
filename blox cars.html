@@ -813,21 +813,40 @@ function interact(){
  save(true);
 }
 
-function questKill(e){
- const q=player.quest;
- if(!q||q.island!==e.island||q.target!==e.name)return;
+function questKill(e) {
+  const q = player.quest;
 
- q.progress++;
+  if (!q || q.island !== e.island || q.target !== e.name) return;
 
- const def=ISLANDS.find(i=>i.name===q.island).quest;
+  q.progress++;
 
- if(q.progress>=def.count){
-  player.cash+=def.cash;
+  const island = ISLANDS.find(i => i.name === q.island);
+  const isGorillaQuest = q.island === "Jungle" && q.target === "Gorilla";
+  const reward = isGorillaQuest
+    ? { count: 5, cash: 750, xp: 500 }
+    : island.quest;
+
+  if (q.progress < reward.count) return;
+
+  player.cash += reward.cash;
   player.questsDone++;
-  gainXP(def.xp);
-  player.quest=null;
-  notice("🏆 Quest complete! +$"+def.cash);
- }
+  gainXP(reward.xp);
+
+  if (q.island === "Jungle" && q.target === "Monkey") {
+    player.quest = {
+      island: "Jungle",
+      target: "Gorilla",
+      progress: 0
+    };
+    notice("🐒 Monkey quest complete! +$" + reward.cash +
+           " · New quest: defeat 5 Gorillas in the south!");
+  } else {
+    player.quest = null;
+    notice("🏆 Quest complete! +$" + reward.cash + " and +" + reward.xp + " XP!");
+  }
+
+  save(true);
+}
 }
 
 function gainXP(amount){
