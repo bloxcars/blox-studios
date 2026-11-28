@@ -3,2051 +3,2417 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Blox Academy 1.1 | Blox Studios</title>
+
+<title>Blox Academy v1.1 | Blox Studios</title>
 
 <style>
-:root{
-  --bg:#f3f0ff;
-  --panel:#ffffff;
-  --panel2:#ede9fe;
-  --text:#292447;
-  --muted:#64748b;
-  --line:#ddd6fe;
-  --accent:#7c3aed;
-  --green:#059669;
-  --gold:#facc15;
+:root {
+    --bg: #080e1d;
+    --card: #111c32;
+    --card2: #182743;
+    --border: #304362;
+    --blue: #38a0ff;
+    --purple: #a56cff;
+    --green: #25d99a;
+    --yellow: #ffca57;
+    --red: #ff6679;
+    --white: #f0f6ff;
+    --muted: #aabbd3;
 }
-body.dark{
-  --bg:#110f21;
-  --panel:#211d38;
-  --panel2:#30294d;
-  --text:#f7f3ff;
-  --muted:#b6b0cf;
-  --line:#50476d;
-  --accent:#a78bfa;
-  --green:#34d399;
-  --gold:#fbbf24;
+
+* {
+    box-sizing: border-box;
 }
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{
-  font-family:Arial,sans-serif;
-  color:var(--text);
-  background:var(--bg);
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--white);
 }
-h1,h2,h3{color:var(--accent)}
-button{
-  background:linear-gradient(100deg,#4f46e5,#a855f7);
-  border:0;
-  color:white;
-  padding:11px 17px;
-  border-radius:10px;
-  cursor:pointer;
-  font-weight:bold;
-  margin:4px;
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
 }
-button:hover{filter:brightness(1.1)}
-button:disabled{opacity:.5;cursor:not-allowed}
-.red{background:#e11d48}
-.green{background:#059669}
-.light{
-  background:var(--panel2);
-  color:var(--text);
+
+button {
+    cursor: pointer;
 }
-input,textarea,select{
-  display:block;
-  width:100%;
-  padding:11px;
-  border:2px solid var(--line);
-  border-radius:10px;
-  margin:8px 0 15px;
-  background:var(--panel);
-  color:var(--text);
-  font:inherit;
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
 }
-textarea{min-height:90px;resize:vertical}
-label{font-weight:bold}
-.card{
-  background:var(--panel);
-  border:2px solid var(--line);
-  border-radius:18px;
-  padding:22px;
-  margin:15px 0;
-  box-shadow:0 5px 20px #0001;
+
+.hidden {
+    display: none !important;
 }
-.item{
-  background:var(--panel2);
-  padding:14px;
-  border-radius:12px;
-  margin:10px 0;
+
+.auth {
+    min-height: 100vh;
+    padding: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background:
+        radial-gradient(circle at top left, #183b72, transparent 48%),
+        radial-gradient(circle at bottom right, #38235f, transparent 45%),
+        var(--bg);
 }
-.row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
+
+.auth-card {
+    width: min(490px, 100%);
+    padding: 32px;
+    border-radius: 24px;
+    background: #121e35;
+    border: 1px solid var(--border);
+    box-shadow: 0 25px 80px #0007;
 }
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:14px;
+
+.brand {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--blue);
 }
-.hidden{display:none!important}
-.small{color:var(--muted);font-size:13px}
-.badge{
-  background:#e9d5ff;
-  color:#6b21a8;
-  border-radius:20px;
-  padding:7px 12px;
-  font-weight:bold;
+
+.version {
+    display: inline-block;
+    padding: 5px 10px;
+    margin-top: 8px;
+    border-radius: 20px;
+    background: #234871;
+    color: #c9e8ff;
+    font-size: 12px;
 }
-.auth{
-  max-width:550px;
-  margin:30px auto;
-  padding:12px;
+
+h1, h2, h3 {
+    margin-top: 0;
 }
-.role{
-  background:var(--panel2);
-  text-align:center;
-  padding:25px;
-  border-radius:15px;
-  cursor:pointer;
+
+p {
+    line-height: 1.6;
 }
-.role:hover{outline:3px solid var(--accent)}
-header{
-  background:linear-gradient(110deg,#4f46e5,#9333ea,#ec4899);
-  color:white;
-  padding:17px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
+
+.muted {
+    color: var(--muted);
 }
-header h2{color:white;margin:0}
-.layout{
-  display:grid;
-  grid-template-columns:235px minmax(0,1fr);
+
+.small {
+    font-size: 12px;
 }
-aside{
-  background:linear-gradient(180deg,#312e81,#6d28d9);
-  min-height:calc(100vh - 75px);
-  padding:12px;
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-size: 14px;
+    font-weight: bold;
 }
-aside button{
-  display:block;
-  width:100%;
-  text-align:left;
-  background:transparent;
+
+input,
+textarea,
+select {
+    width: 100%;
+    padding: 13px;
+    color: white;
+    background: #0c1629;
+    border: 1px solid #3b5073;
+    border-radius: 11px;
+    outline: none;
 }
-aside button.active{
-  background:#fbbf24;
-  color:#422006;
+
+textarea {
+    min-height: 105px;
+    resize: vertical;
 }
-main{padding:20px;min-width:0}
-.hero{
-  background:linear-gradient(110deg,#2563eb,#7c3aed,#ec4899);
-  padding:27px;
-  border-radius:20px;
-  color:white;
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--blue);
 }
-.hero h1{color:white}
-.points{
-  background:linear-gradient(110deg,#facc15,#fb923c,#f472b6);
-  padding:25px;
-  border-radius:20px;
-  color:#713f12;
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 15px;
+    font-weight: bold;
+    background: var(--blue);
+    color: #061322;
 }
-.points h2{color:#713f12}
-.total{
-  font-size:43px;
-  font-weight:900;
+
+button:hover:not(:disabled) {
+    filter: brightness(1.1);
 }
-.progress{
-  height:16px;
-  background:#ffffff80;
-  border-radius:20px;
-  overflow:hidden;
+
+.secondary {
+    color: white;
+    background: #2a3c5b;
 }
-.progress div{
-  height:100%;
-  width:0%;
-  background:#7c3aed;
+
+.danger {
+    color: white;
+    background: #a63b53;
 }
-.reward{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:8px;
-  padding:12px;
-  margin:8px 0;
-  background:var(--panel2);
-  border-radius:10px;
+
+.success {
+    color: #061e15;
+    background: var(--green);
 }
-.modal-bg{
-  position:fixed;
-  inset:0;
-  background:#17134ba8;
-  display:grid;
-  place-items:center;
-  padding:12px;
-  z-index:20;
+
+.full {
+    width: 100%;
 }
-.modal{
-  background:var(--panel);
-  border-radius:20px;
-  padding:22px;
-  width:100%;
-  max-width:850px;
-  max-height:92vh;
-  overflow:auto;
+
+.row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
 }
-table{border-collapse:collapse;width:100%}
-th,td{
-  border:1px solid var(--line);
-  padding:10px;
-  text-align:left;
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
-th{background:#7c3aed;color:white}
-.stat{
-  background:var(--panel);
-  padding:20px;
-  border-radius:14px;
-  border:1px solid var(--line);
+
+.app {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 245px minmax(0, 1fr);
 }
-.stat strong{
-  display:block;
-  font-size:30px;
-  color:var(--accent);
-  margin:10px 0;
+
+.sidebar {
+    background: #101a2c;
+    border-right: 1px solid var(--border);
+    padding: 22px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
 }
-.achievement{
-  text-align:center;
-  padding:24px;
-  border:1px solid var(--line);
-  background:var(--panel);
-  border-radius:15px;
+
+.sidebar .brand {
+    font-size: 23px;
+    margin-bottom: 8px;
 }
-.achievement.locked{opacity:.45}
-.achievementIcon{font-size:45px}
-.certificate{
-  background:#fffdf3;
-  border:10px double #d5a535;
-  color:#3c3052;
-  padding:45px 20px;
-  text-align:center;
-  margin:20px auto;
-  max-width:850px;
+
+.nav {
+    text-align: left;
+    background: transparent;
+    color: var(--muted);
+    width: 100%;
+    padding: 13px;
 }
-.certificate h1{
-  font-size:clamp(30px,5vw,50px);
-  color:#a77b1b;
+
+.nav:hover,
+.nav.active {
+    background: #25436a;
+    color: white;
 }
-.certificate h2{color:#432c87}
-.certificate p{line-height:1.8}
-.option{
-  display:block;
-  width:100%;
-  text-align:left;
-  margin:9px 0;
-  background:var(--panel2);
-  color:var(--text);
+
+.side-bottom {
+    margin-top: auto;
 }
-.option.selected{
-  background:#7c3aed;
-  color:white;
+
+.main {
+    padding: 28px;
+    max-width: 1250px;
+    width: 100%;
+    margin: 0 auto;
 }
-@media(max-width:720px){
-  .layout{display:block}
-  aside{
-    display:flex;
-    overflow:auto;
-    min-height:0;
-    gap:4px;
-  }
-  aside button{
-    width:auto;
-    white-space:nowrap;
-  }
-  main{padding:12px}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
 }
-@media print{
-  header,aside,button,.noPrint{display:none!important}
-  .layout{display:block}
-  main{padding:0}
-  .certificate{page-break-inside:avoid}
+
+.tag {
+    background: #213c61;
+    color: #a9d8ff;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.tag.staff {
+    background: #47345f;
+    color: #e5c8ff;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 21px;
+    margin-bottom: 17px;
+}
+
+.card h3 {
+    margin-bottom: 12px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.stat {
+    background: linear-gradient(140deg, #172e54, #111b31);
+    border: 1px solid #355078;
+    border-radius: 17px;
+    padding: 24px;
+}
+
+.stat-number {
+    font-size: 34px;
+    font-weight: 900;
+    margin: 10px 0;
+    color: var(--yellow);
+}
+
+.hero {
+    background: linear-gradient(120deg, #174e99, #573c9d);
+    border-radius: 20px;
+    padding: 27px;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-size: clamp(27px, 4vw, 42px);
+}
+
+.progress {
+    height: 13px;
+    background: #0b1220;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--green));
+    border-radius: 20px;
+}
+
+.notice {
+    background: #1c3654;
+    border: 1px solid #39638f;
+    padding: 14px;
+    border-radius: 12px;
+    margin-bottom: 17px;
+}
+
+.post {
+    border-left: 4px solid var(--blue);
+}
+
+.post.homework {
+    border-left-color: var(--yellow);
+}
+
+.post.exam {
+    border-left-color: var(--red);
+}
+
+.post.announcement {
+    border-left-color: var(--purple);
+}
+
+.post.lesson {
+    border-left-color: var(--green);
+}
+
+.post-type {
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--yellow);
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.post-title {
+    font-size: 22px;
+    margin: 8px 0;
+}
+
+.post-body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.class-card {
+    background: var(--card2);
+    border: 1px solid #344c72;
+    padding: 19px;
+    border-radius: 15px;
+}
+
+.class-code {
+    background: #0c1525;
+    padding: 9px;
+    border-radius: 9px;
+    font-family: monospace;
+    color: var(--green);
+    display: inline-block;
+    margin: 7px 0;
+}
+
+.badge {
+    display: inline-block;
+    background: #3e325d;
+    color: #f3d6ff;
+    padding: 8px 13px;
+    border-radius: 20px;
+    margin: 4px;
+}
+
+.leader {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.leader:last-child {
+    border-bottom: 0;
+}
+
+.divider {
+    height: 1px;
+    background: var(--border);
+    margin: 18px 0;
+}
+
+.empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 35px 15px;
+}
+
+.error {
+    color: #ff8896;
+    margin-top: 10px;
+}
+
+.success-text {
+    color: var(--green);
+    margin-top: 10px;
+}
+
+.score {
+    color: var(--yellow);
+    font-weight: 900;
+}
+
+.option {
+    display: block;
+    margin: 10px 0;
+    padding: 12px;
+    background: #1d304f;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.option input {
+    width: auto;
+    margin-right: 10px;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 25px;
+    font-size: 12px;
+}
+
+@media (max-width: 760px) {
+    .app {
+        display: block;
+    }
+
+    .sidebar {
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 12px;
+        align-items: center;
+    }
+
+    .sidebar .brand {
+        width: 100%;
+    }
+
+    .nav {
+        width: auto;
+        font-size: 12px;
+        padding: 10px;
+    }
+
+    .side-bottom {
+        margin-left: auto;
+    }
+
+    .main {
+        padding: 15px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+
+    .card {
+        padding: 16px;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<!-- ACCOUNT SCREEN -->
-
 <section id="auth" class="auth">
+    <div class="auth-card">
+        <div class="brand">🎓 Blox Academy</div>
+        <span class="version">VERSION 1.1</span>
 
-  <div id="roles" class="card">
+        <h2 style="margin-top:22px">Welcome to Blox Academy</h2>
 
-    <h1>🎓 BLOX ACADEMY</h1>
-    <h2>Version 1.1</h2>
+        <p class="muted">
+            Learn, teach, earn achievements, and manage your academy.
+        </p>
 
-    <p>Choose your account type.</p>
+        <form id="auth-form">
+            <label for="account-name">Full Name</label>
+            <input id="account-name" maxlength="45" required
+                   placeholder="Enter your name">
 
-    <div class="grid">
+            <label for="account-school">Academy / School Name</label>
+            <input id="account-school" maxlength="55" required
+                   placeholder="Example: Blox International Academy">
 
-      <div class="role" onclick="chooseRole('teacher')">
-        <h1>👨‍🏫</h1>
-        <h2>Teacher</h2>
-        <p>Teacher or Principal</p>
-      </div>
+            <label for="account-role">Account Role</label>
+            <select id="account-role">
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+                <option value="principal">Principal</option>
+            </select>
 
-      <div class="role" onclick="chooseRole('student')">
-        <h1>🎒</h1>
-        <h2>Student</h2>
-        <p>Learn and earn points!</p>
-      </div>
+            <label for="account-pin">Account PIN</label>
+            <input id="account-pin" type="password" minlength="4"
+                   maxlength="20" required placeholder="At least 4 characters">
 
+            <button type="submit" class="full" style="margin-top:20px">
+                Continue to Academy
+            </button>
+        </form>
+
+        <div class="divider"></div>
+
+        <p class="muted small">
+            Have an account in this browser? Enter the same name,
+            school, role, and PIN to open it.
+        </p>
+
+        <p class="muted small">
+            This is a local demonstration. Accounts, roles, and PINs
+            are stored in the browser and are not secure or connected
+            to a real school server.
+        </p>
+
+        <p id="auth-error" class="error"></p>
     </div>
-
-  </div>
-
-  <div id="login" class="card hidden">
-
-    <h1>🎓 Blox Academy</h1>
-    <h2 id="authTitle">Sign In</h2>
-
-    <div id="registerFields" class="hidden">
-
-      <label>Full Name</label>
-      <input id="fullName">
-
-      <label>School Name</label>
-      <input id="schoolName">
-
-      <label>School Code</label>
-      <input id="schoolCode">
-
-      <label>Grade</label>
-
-      <select id="accountGrade">
-        <option value="">Select Grade</option>
-        <option>1</option><option>2</option>
-        <option>3</option><option>4</option>
-        <option>5</option><option>6</option>
-        <option>7</option><option>8</option>
-        <option>9</option><option>10</option>
-        <option>11</option><option>12</option>
-      </select>
-
-      <div id="positionField">
-
-        <label>Position</label>
-
-        <select id="position">
-          <option value="teacher">Teacher</option>
-          <option value="principal">Principal</option>
-        </select>
-
-      </div>
-
-    </div>
-
-    <label>Username</label>
-    <input id="username">
-
-    <label>Password</label>
-    <input id="password" type="password">
-
-    <p id="authError" style="color:#e11d48"></p>
-
-    <button onclick="submitAuth()" id="authButton">
-      Sign In
-    </button>
-
-    <button class="light" onclick="toggleRegister()" id="switchButton">
-      Create Account
-    </button>
-
-    <button class="light" onclick="backToRoles()">
-      Back
-    </button>
-
-    <p class="small">
-      Browser-local demonstration accounts.
-      Don't use a real password or private school information.
-      Real school accounts require a secure backend.
-    </p>
-
-  </div>
-
 </section>
 
-<!-- ACADEMY APPLICATION -->
+<div id="app" class="app hidden">
 
-<div id="app" class="hidden">
+    <aside class="sidebar">
+        <div class="brand">🎓 Blox Academy</div>
 
-  <header>
+        <button class="nav active" data-page="dashboard">
+            🏠 Dashboard
+        </button>
 
-    <h2>🎓 BLOX ACADEMY 1.1</h2>
+        <button class="nav" data-page="classes">
+            📚 Classes
+        </button>
 
-    <div class="row">
-      <span id="accountLabel"></span>
-      <span id="headerPoints" class="badge"></span>
-      <button class="light" onclick="toggleTheme()">🌙 / ☀️</button>
-      <button class="light" onclick="logout()">Log Out</button>
-    </div>
+        <button class="nav" data-page="feed">
+            📢 Academy Feed
+        </button>
 
-  </header>
+        <button class="nav" data-page="homework">
+            📝 Homework
+        </button>
 
-  <div class="layout">
+        <button class="nav" data-page="exams">
+            📋 Exams
+        </button>
 
-    <aside id="nav"></aside>
+        <button class="nav" data-page="leaderboard">
+            🏆 Leaderboard
+        </button>
 
-    <main id="content"></main>
+        <button class="nav" data-page="profile">
+            👤 My Profile
+        </button>
 
-  </div>
+        <button id="publish-nav" class="nav" data-page="publish">
+            ✨ Publish
+        </button>
 
+        <div class="side-bottom">
+            <button id="logout" class="secondary full">
+                🚪 Log Out
+            </button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <h2 id="page-title">Dashboard</h2>
+                <div id="school-label" class="muted"></div>
+            </div>
+
+            <div id="role-badge" class="tag">STUDENT</div>
+        </div>
+
+        <div id="content"></div>
+
+        <footer>
+            Blox Academy v1.1 © Blox Studios
+        </footer>
+    </main>
 </div>
-
-<div id="modalRoot"></div>
 
 <script>
 "use strict";
 
-/* =========================================
-            BLOX ACADEMY 1.1
-========================================= */
-
-const KEY = "blox_academy_data_v1";
-const SESSION = "blox_academy_session_v1";
-const THEME = "blox_academy_theme_v11";
+/* ================================================
+   BLOX ACADEMY VERSION 1.1
+   COMPLETE SINGLE-FILE DEMO
+================================================ */
 
 const $ = id => document.getElementById(id);
 
-const uid = () =>
-  crypto.randomUUID?.() ||
-  Date.now()+"-"+Math.random().toString(36).slice(2);
+const STORAGE_KEY = "blox_academy_data_v1";
+const SESSION_KEY = "blox_academy_session_v1";
 
-const esc = value =>
-  String(value ?? "").replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[char]));
+const MAX_LEVEL = 100;
 
-/* =========================================
-                 DATABASE
-========================================= */
+const REWARDS = {
+    lesson: 20,
+    homework: 40,
+    exam: 60
+};
 
-function initial() {
-  return {
-    users:[],
-    classes:[],
-    lessons:[],
-    assignments:[],
-    submissions:[],
-    exams:[],
-    attempts:[],
-    grades:[],
-    meetings:[],
-    announcements:[],
-    pointEvents:[],
-    timetable:[],
-    certificates:[]
-  };
+let db = {
+    users: [],
+    classes: [],
+    posts: [],
+    submissions: []
+};
+
+let currentUserId = null;
+let currentPage = "dashboard";
+
+/* ================================================
+   BASIC HELPERS
+================================================ */
+
+function uid() {
+    if (
+        typeof crypto !== "undefined" &&
+        typeof crypto.randomUUID === "function"
+    ) {
+        return crypto.randomUUID();
+    }
+
+    return Date.now().toString(36) +
+           Math.random().toString(36).slice(2);
+}
+
+function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[c]);
+}
+
+function normalize(value) {
+    return String(value || "").trim().toLowerCase();
+}
+
+function now() {
+    return new Date().toLocaleString();
+}
+
+function save() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    } catch (error) {
+        alert("Your browser could not save Academy data.");
+    }
 }
 
 function load() {
-  try {
-    const data = JSON.parse(localStorage.getItem(KEY));
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "null"
+        );
 
-    if (data && Array.isArray(data.users)) {
-      const defaults = initial();
-
-      for (const key of Object.keys(defaults)) {
-        if (!Array.isArray(data[key])) {
-          data[key] = [];
+        if (saved && typeof saved === "object") {
+            db.users = Array.isArray(saved.users) ? saved.users : [];
+            db.classes = Array.isArray(saved.classes) ? saved.classes : [];
+            db.posts = Array.isArray(saved.posts) ? saved.posts : [];
+            db.submissions = Array.isArray(saved.submissions)
+                ? saved.submissions
+                : [];
         }
-      }
 
-      return data;
+        currentUserId = sessionStorage.getItem(SESSION_KEY);
+
+    } catch (error) {
+        currentUserId = null;
     }
-  } catch (error) {
-    console.warn("Could not load academy data.",error);
-  }
-
-  return initial();
 }
 
-let db = load();
-
-let user = null;
-let role = "student";
-let registering = false;
-let page = "dashboard";
-
-let activeExam = null;
-let examIndex = 0;
-let examAnswers = [];
-
-function save() {
-  try {
-    localStorage.setItem(KEY,JSON.stringify(db));
-    return true;
-  } catch (error) {
-    alert("Storage is full.");
-    return false;
-  }
+function me() {
+    return db.users.find(u => u.id === currentUserId) || null;
 }
 
-const isTeacher = () => user?.role === "teacher";
-
-const isPrincipal = () => user?.position === "principal";
-
-const getClass = id => db.classes.find(c=>c.id===id);
-
-const nameOf = id =>
-  db.users.find(u=>u.id===id)?.name || "Unknown";
-
-const myClasses = () =>
-  db.classes.filter(c=>
-    isTeacher()
-      ? c.teacherId===user.id
-      : Array.isArray(c.students) && c.students.includes(user.id)
-  );
-
-const canTeach = id =>
-  isTeacher() && getClass(id)?.teacherId===user.id;
-
-const canAccess = id =>
-  myClasses().some(c=>c.id===id);
-
-const classOptions = () =>
-  myClasses().map(c=>
-    `<option value="${esc(c.id)}">${esc(c.name)} — Grade ${esc(c.grade)}</option>`
-  ).join("");
-
-const content = html => {
-  $("content").innerHTML = html;
-};
-
-const section = (title,button="") =>
-  `<div class="row"><h1>${title}</h1>${button}</div>`;
-
-const empty = text =>
-  `<div class="card">${esc(text)}</div>`;
-
-function modal(html) {
-  $("modalRoot").innerHTML = `
-    <div class="modal-bg">
-      <div class="modal">
-        <div class="row">
-          <h2>Blox Academy</h2>
-          <button class="light" onclick="closeModal()">✕</button>
-        </div>
-        ${html}
-      </div>
-    </div>
-  `;
+function isStudent() {
+    return me()?.role === "student";
 }
 
-function closeModal() {
-  $("modalRoot").innerHTML = "";
+function isTeacher() {
+    return me()?.role === "teacher";
 }
 
-/* =========================================
-                 ACCOUNTS
-========================================= */
-
-function chooseRole(selectedRole) {
-  role = selectedRole;
-  registering = false;
-
-  $("roles").classList.add("hidden");
-  $("login").classList.remove("hidden");
-  $("registerFields").classList.add("hidden");
-
-  $("positionField").classList.toggle(
-    "hidden",
-    role !== "teacher"
-  );
-
-  $("authTitle").textContent = "Sign In";
-  $("authButton").textContent = "Sign In";
-  $("switchButton").textContent = "Create Account";
-  $("authError").textContent = "";
+function isPrincipal() {
+    return me()?.role === "principal";
 }
 
-function backToRoles() {
-  $("login").classList.add("hidden");
-  $("roles").classList.remove("hidden");
+function isStaff() {
+    return isTeacher() || isPrincipal();
 }
 
-function toggleRegister() {
-  registering = !registering;
-
-  $("registerFields").classList.toggle(
-    "hidden",
-    !registering
-  );
-
-  $("authTitle").textContent =
-    registering ? "Create Account" : "Sign In";
-
-  $("authButton").textContent =
-    registering ? "Register" : "Sign In";
-
-  $("switchButton").textContent =
-    registering ? "Sign In Instead" : "Create Account";
+function sameSchool(user) {
+    const userNow = me();
+    return userNow &&
+        normalize(user.school) === normalize(userNow.school);
 }
 
-function submitAuth() {
-  const username = $("username").value.trim().toLowerCase();
-  const password = $("password").value;
+function schoolUsers() {
+    return db.users.filter(sameSchool);
+}
 
-  if (!username || !password) {
-    $("authError").textContent = "Enter username and password.";
-    return;
-  }
+function getClass(id) {
+    return db.classes.find(c => c.id === id);
+}
 
-  if (registering) {
-    const name = $("fullName").value.trim();
-    const schoolName = $("schoolName").value.trim();
-    const schoolCode = $("schoolCode").value.trim().toUpperCase();
-    const grade = $("accountGrade").value;
+function getPost(id) {
+    return db.posts.find(p => p.id === id);
+}
 
-    if (!name || !schoolName || !schoolCode || !grade) {
-      $("authError").textContent = "Complete all fields.";
-      return;
+function schoolClasses() {
+    return db.classes.filter(c => sameSchool(c));
+}
+
+function myClasses() {
+    const user = me();
+
+    if (!user) return [];
+
+    if (isPrincipal()) {
+        return schoolClasses();
     }
 
-    if (db.users.some(u=>u.username===username)) {
-      $("authError").textContent = "Username already exists.";
-      return;
+    if (isTeacher()) {
+        return schoolClasses().filter(
+            c => c.teacherId === user.id
+        );
     }
 
-    const account = {
-      id:uid(),
-      name,
-      schoolName,
-      schoolCode,
-      grade,
-      username,
-      password,
-      role,
-      position:role==="teacher"
-        ?$("position").value
-        :"student"
-    };
+    return schoolClasses().filter(
+        c => Array.isArray(c.students) &&
+             c.students.includes(user.id)
+    );
+}
 
-    db.users.push(account);
+function canManageClass(classId) {
+    const c = getClass(classId);
 
-    if (!save()) {
-      db.users.pop();
-      return;
+    if (!c || !sameSchool(c) || !isStaff()) {
+        return false;
     }
 
-    loginUser(account);
-  } else {
-    const account = db.users.find(u=>
-      u.username===username &&
-      u.password===password &&
-      u.role===role
+    if (isPrincipal()) {
+        return true;
+    }
+
+    return c.teacherId === me().id;
+}
+
+function canViewClass(classId) {
+    const c = getClass(classId);
+
+    if (!c || !sameSchool(c)) {
+        return false;
+    }
+
+    if (isPrincipal()) {
+        return true;
+    }
+
+    if (isTeacher()) {
+        return c.teacherId === me().id;
+    }
+
+    return Array.isArray(c.students) &&
+           c.students.includes(me().id);
+}
+
+function className(id) {
+    if (!id) return "Entire Academy";
+
+    return getClass(id)?.name || "Unknown Class";
+}
+
+function postVisible(post) {
+    if (!post || normalize(post.school) !== normalize(me()?.school)) {
+        return false;
+    }
+
+    if (!post.classId) {
+        return true;
+    }
+
+    return canViewClass(post.classId);
+}
+
+function visiblePosts() {
+    return db.posts
+        .filter(postVisible)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+function getSubmission(postId, userId = currentUserId) {
+    return db.submissions.find(
+        s => s.postId === postId &&
+             s.studentId === userId
+    );
+}
+
+/* ================================================
+   POINTS AND LEVELS
+   STUDENTS ONLY
+================================================ */
+
+function pointsForLevel(level) {
+    return Math.max(0, level - 1) * 100;
+}
+
+function academyLevel(points) {
+    return Math.min(
+        MAX_LEVEL,
+        Math.floor(Math.max(0, points) / 100) + 1
+    );
+}
+
+function getLevel(user) {
+    if (!user || user.role !== "student") {
+        return null;
+    }
+
+    return academyLevel(user.points || 0);
+}
+
+function getBadge(user) {
+    if (!user || user.role !== "student") {
+        return "Staff Member";
+    }
+
+    const level = getLevel(user);
+
+    if (level >= 75) return "👑 Academy Legend";
+    if (level >= 50) return "💎 Academy Master";
+    if (level >= 30) return "🔥 Academy Champion";
+    if (level >= 15) return "🥇 Gold Scholar";
+    if (level >= 8) return "🥈 Silver Scholar";
+    if (level >= 3) return "🥉 Bronze Scholar";
+
+    return "🌱 New Learner";
+}
+
+function awardPoints(studentId, amount, rewardId) {
+    const student = db.users.find(
+        u => u.id === studentId
     );
 
-    if (!account) {
-      $("authError").textContent = "Incorrect login.";
-      return;
+    /* IMPORTANT:
+       Staff NEVER receive Academy Points.
+    */
+    if (!student || student.role !== "student") {
+        return false;
     }
 
-    loginUser(account);
-  }
+    if (!Number.isFinite(amount) || amount <= 0) {
+        return false;
+    }
+
+    if (!Array.isArray(student.rewards)) {
+        student.rewards = [];
+    }
+
+    /* Each activity gives points only once. */
+    if (student.rewards.includes(rewardId)) {
+        return false;
+    }
+
+    const oldLevel = getLevel(student);
+
+    student.points = Math.max(
+        0,
+        Number(student.points || 0) + amount
+    );
+
+    student.rewards.push(rewardId);
+
+    save();
+
+    const newLevel = getLevel(student);
+
+    if (student.id === currentUserId) {
+        if (newLevel > oldLevel) {
+            alert(
+                "🎉 LEVEL UP!\n\n" +
+                "You reached Academy Level " + newLevel +
+                "!\n\n+" + amount + " Academy Points!"
+            );
+        } else {
+            alert(
+                "🎉 Great job!\n\n+" +
+                amount + " Academy Points!"
+            );
+        }
+    }
+
+    return true;
 }
 
-function loginUser(account) {
-  user = account;
+/* ================================================
+   AUTHENTICATION
+================================================ */
 
-  localStorage.setItem(SESSION,account.id);
+$("auth-form").addEventListener("submit", event => {
+    event.preventDefault();
 
-  $("auth").classList.add("hidden");
-  $("app").classList.remove("hidden");
+    const name = $("account-name").value.trim();
+    const school = $("account-school").value.trim();
+    const role = $("account-role").value;
+    const pin = $("account-pin").value;
 
-  showPage("dashboard");
-}
+    $("auth-error").textContent = "";
 
-function logout() {
-  user = null;
+    if (
+        !name ||
+        !school ||
+        pin.length < 4 ||
+        !["student", "teacher", "principal"].includes(role)
+    ) {
+        $("auth-error").textContent = "Please complete every field.";
+        return;
+    }
 
-  localStorage.removeItem(SESSION);
+    let user = db.users.find(u =>
+        normalize(u.name) === normalize(name) &&
+        normalize(u.school) === normalize(school) &&
+        u.role === role
+    );
 
-  closeModal();
+    if (user) {
+        if (user.pin !== pin) {
+            $("auth-error").textContent = "Incorrect account PIN.";
+            return;
+        }
+    } else {
+        user = {
+            id: uid(),
+            name,
+            school,
+            role,
+            pin,
+            points: 0,
+            rewards: [],
+            joinedAt: now()
+        };
 
-  $("app").classList.add("hidden");
-  $("auth").classList.remove("hidden");
-}
+        db.users.push(user);
+        save();
+    }
 
-/* =========================================
-               NAVIGATION
-========================================= */
+    currentUserId = user.id;
 
-const NAV_ITEMS = [
-  ["dashboard","🏠 Dashboard"],
-  ["school","🏫 School"],
-  ["classes","🏫 Classes"],
-  ["lessons","📚 Lessons"],
-  ["assignments","📝 Homework"],
-  ["exams","📋 Exams"],
-  ["grades","📊 Grades"],
-  ["reports","📄 Reports"],
-  ["timetable","📅 Timetable"],
-  ["achievements","🏆 Achievements"],
-  ["certificates","🎓 Certificates"],
-  ["meetings","📹 Meetings"],
-  ["announcements","📢 Announcements"]
-];
+    sessionStorage.setItem(SESSION_KEY, user.id);
 
-function showPage(name) {
-  page = name;
-  render();
-}
+    currentPage = "dashboard";
+
+    render();
+});
+
+$("logout").addEventListener("click", () => {
+    currentUserId = null;
+    sessionStorage.removeItem(SESSION_KEY);
+    currentPage = "dashboard";
+    render();
+});
+
+/* ================================================
+   NAVIGATION
+================================================ */
+
+document.querySelectorAll("[data-page]").forEach(button => {
+    button.addEventListener("click", () => {
+        const page = button.dataset.page;
+
+        if (page === "publish" && !isStaff()) {
+            return;
+        }
+
+        currentPage = page;
+        render();
+    });
+});
+
+const TITLES = {
+    dashboard: "🏠 Dashboard",
+    classes: "📚 My Classes",
+    feed: "📢 Academy Feed",
+    homework: "📝 Homework",
+    exams: "📋 Exams",
+    leaderboard: "🏆 Leaderboard",
+    profile: "👤 My Profile",
+    publish: "✨ Publish Content"
+};
 
 function render() {
-  if (!user) return;
+    const user = me();
 
-  $("accountLabel").textContent =
-    user.name+" • Grade "+user.grade;
-
-  $("headerPoints").textContent =
-    "⭐ "+pointsFor(user.id)+" Points";
-
-  const nav = $("nav");
-  nav.replaceChildren();
-
-  NAV_ITEMS.forEach(([id,label])=>{
-    const button = document.createElement("button");
-
-    button.textContent = label;
-
-    if (page===id) {
-      button.classList.add("active");
+    if (!user) {
+        $("auth").classList.remove("hidden");
+        $("app").classList.add("hidden");
+        return;
     }
 
-    button.onclick = ()=>showPage(id);
+    $("auth").classList.add("hidden");
+    $("app").classList.remove("hidden");
 
-    nav.appendChild(button);
-  });
+    $("page-title").textContent =
+        TITLES[currentPage] || "Blox Academy";
 
-  const views = {
-    dashboard,
-    school,
-    classes,
-    lessons,
-    assignments,
-    exams,
-    grades,
-    reports,
-    timetable,
-    achievements,
-    certificates,
-    meetings,
-    announcements
-  };
+    $("school-label").textContent =
+        user.school + " • Version 1.1";
 
-  (views[page] || dashboard)();
-}
+    $("role-badge").textContent = user.role.toUpperCase();
 
-/* =========================================
-                 POINTS
-========================================= */
+    $("role-badge").className =
+        "tag" + (isStaff() ? " staff" : "");
 
-const REWARDS = {
-  video:100,
-  homework:150,
-  exam:500,
-  report:1000,
-  meeting:50
-};
-
-function pointsFor(id) {
-  return db.pointEvents
-    .filter(e=>e.userId===id)
-    .reduce((sum,e)=>sum+(Number(e.points)||0),0);
-}
-
-function hasReward(id,type,activityId) {
-  return db.pointEvents.some(e=>
-    e.userId===id &&
-    e.type===type &&
-    e.activityId===activityId
-  );
-}
-
-function award(type,activityId,studentId=user.id) {
-  if (hasReward(studentId,type,activityId)) return;
-
-  db.pointEvents.push({
-    id:uid(),
-    userId:studentId,
-    type,
-    activityId,
-    points:REWARDS[type]||0,
-    created:Date.now()
-  });
-
-  save();
-}
-
-function levelFor(id) {
-  return Math.floor(pointsFor(id)/500)+1;
-}
-
-/* =========================================
-                 DASHBOARD
-========================================= */
-
-function dashboard() {
-  const points = pointsFor(user.id);
-  const level = levelFor(user.id);
-  const progress = points%500;
-
-  const classCount = myClasses().length;
-
-  const assignmentCount = db.assignments.filter(a=>
-    canAccess(a.classId)
-  ).length;
-
-  const announcementCount = db.announcements.filter(a=>
-    canAccess(a.classId)
-  ).length;
-
-  content(`
-    <div class="hero">
-      <h1>Welcome, ${esc(user.name)}! 🚀</h1>
-      <p>Welcome to Blox Academy Version 1.1.</p>
-      <p>Keep learning, achieving, and growing!</p>
-    </div>
-
-    <div class="grid">
-      <div class="stat">
-        ⭐ Total Points
-        <strong>${points}</strong>
-      </div>
-
-      <div class="stat">
-        🎓 Student Level
-        <strong>${level}</strong>
-      </div>
-
-      <div class="stat">
-        🏫 My Classes
-        <strong>${classCount}</strong>
-      </div>
-
-      <div class="stat">
-        📝 Homework
-        <strong>${assignmentCount}</strong>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>⭐ Level Progress</h2>
-      <div class="progress">
-        <div style="width:${progress/500*100}%"></div>
-      </div>
-      <p>${progress} / 500 points toward Level ${level+1}</p>
-    </div>
-
-    <div class="card">
-      <h2>📢 Academy Announcements</h2>
-      <p>${announcementCount} announcement(s) in your classes.</p>
-      <button onclick="showPage('announcements')">
-        View Announcements
-      </button>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h2>📚 Lessons</h2>
-        <p>Explore your class lessons.</p>
-        <button onclick="showPage('lessons')">Open Lessons</button>
-      </div>
-
-      <div class="card">
-        <h2>📋 Exams</h2>
-        <p>Practice your knowledge.</p>
-        <button onclick="showPage('exams')">Open Exams</button>
-      </div>
-
-      <div class="card">
-        <h2>🏆 Achievements</h2>
-        <p>Unlock exciting rewards.</p>
-        <button onclick="showPage('achievements')">See Badges</button>
-      </div>
-
-      <div class="card">
-        <h2>📅 Timetable</h2>
-        <p>Organize your study schedule.</p>
-        <button onclick="showPage('timetable')">View Timetable</button>
-      </div>
-    </div>
-  `);
-}
-
-/* =========================================
-                 SCHOOL
-========================================= */
-
-function school() {
-  const sameSchoolUsers = db.users.filter(u=>
-    u.schoolCode===user.schoolCode &&
-    u.schoolName===user.schoolName
-  );
-
-  content(`
-    ${section("🏫 My School")}
-
-    <div class="card">
-      <h2>${esc(user.schoolName)}</h2>
-      <p><strong>School Code:</strong> ${esc(user.schoolCode)}</p>
-      <p><strong>Your Role:</strong> ${esc(user.position)}</p>
-      <p><strong>Registered Demo Members:</strong> ${sameSchoolUsers.length}</p>
-      <p class="small">These members exist only in this browser's data.</p>
-    </div>
-  `);
-}
-
-/* =========================================
-                 CLASSES
-========================================= */
-
-function classes() {
-  const list = myClasses();
-
-  const createButton = isTeacher()
-    ? `<button onclick="newClass()">➕ Create Class</button>`
-    : `<button onclick="joinClassForm()">➕ Join Class</button>`;
-
-  let html = section("🏫 My Classes",createButton);
-
-  if (!list.length) {
-    html += empty("No classes yet.");
-  }
-
-  list.forEach(c=>{
-    html += `
-      <div class="card">
-        <h2>${esc(c.name)}</h2>
-        <p>Grade ${esc(c.grade)}</p>
-        <p>Teacher: ${esc(nameOf(c.teacherId))}</p>
-        <p>Class Code: ${esc(c.code)}</p>
-        <p>Students: ${(c.students||[]).length}</p>
-        ${canTeach(c.id)
-          ?`<button onclick="viewStudents('${esc(c.id)}')">View Students</button>`
-          :""}
-      </div>
-    `;
-  });
-
-  content(html);
-}
-
-function newClass() {
-  modal(`
-    <h2>Create Class</h2>
-    <label>Class Name</label>
-    <input id="newClassName">
-    <label>Grade</label>
-    <select id="newClassGrade">
-      ${Array.from({length:12},(_,i)=>
-        `<option>${i+1}</option>`
-      ).join("")}
-    </select>
-    <button onclick="createClass()">Create</button>
-  `);
-}
-
-function createClass() {
-  if (!isTeacher()) return;
-
-  const name = $("newClassName").value.trim();
-  const grade = $("newClassGrade").value;
-
-  if (!name) return alert("Enter class name.");
-
-  db.classes.push({
-    id:uid(),
-    name,
-    grade,
-    code:Math.random().toString(36).slice(2,8).toUpperCase(),
-    teacherId:user.id,
-    students:[]
-  });
-
-  save();
-  closeModal();
-  classes();
-}
-
-function joinClassForm() {
-  modal(`
-    <h2>Join Class</h2>
-    <label>Class Code</label>
-    <input id="joinCode">
-    <button onclick="joinClass()">Join</button>
-  `);
-}
-
-function joinClass() {
-  if (isTeacher()) return;
-
-  const code = $("joinCode").value.trim().toUpperCase();
-
-  const c = db.classes.find(c=>
-    c.code===code &&
-    String(c.grade)===String(user.grade) &&
-    db.users.find(u=>u.id===c.teacherId)?.schoolCode===user.schoolCode
-  );
-
-  if (!c) return alert("Class not found for your grade and school.");
-
-  if (!Array.isArray(c.students)) c.students=[];
-
-  if (!c.students.includes(user.id)) {
-    c.students.push(user.id);
-  }
-
-  save();
-  closeModal();
-  classes();
-}
-
-function viewStudents(id) {
-  if (!canTeach(id)) return;
-
-  const c = getClass(id);
-
-  modal(`
-    <h2>${esc(c.name)} — Students</h2>
-    ${(c.students||[]).map(studentId=>`
-      <div class="item">
-        ${esc(nameOf(studentId))}
-        • Level ${levelFor(studentId)}
-        • ${pointsFor(studentId)} points
-      </div>
-    `).join("") || "No students yet."}
-  `);
-}
-
-/* =========================================
-                 LESSONS
-========================================= */
-
-function lessons() {
-  const list = db.lessons.filter(l=>canAccess(l.classId));
-
-  let html = section(
-    "📚 Lessons",
-    isTeacher()
-      ?`<button onclick="newLesson()">➕ New Lesson</button>`
-      :""
-  );
-
-  if (!list.length) html+=empty("No lessons yet.");
-
-  list.forEach(l=>{
-    html+=`
-      <div class="card">
-        <h2>${esc(l.title)}</h2>
-        <p>${esc(l.description||l.content||"")}</p>
-        ${l.url?`<p><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Open Lesson Video</a></p>`:""}
-        ${!isTeacher()
-          ?`<button onclick="completeLesson('${esc(l.id)}')">
-             ✅ Complete Lesson
-            </button>`
-          :""}
-      </div>
-    `;
-  });
-
-  content(html);
-}
-
-function newLesson() {
-  if (!isTeacher() || !myClasses().length) return alert("Create a class first.");
-
-  modal(`
-    <h2>New Lesson</h2>
-    <label>Class</label>
-    <select id="lessonClass">${classOptions()}</select>
-    <label>Title</label>
-    <input id="lessonTitle">
-    <label>Description</label>
-    <textarea id="lessonDescription"></textarea>
-    <label>Video URL (Optional)</label>
-    <input id="lessonURL" placeholder="https://...">
-    <button onclick="saveLesson()">Publish Lesson</button>
-  `);
-}
-
-function saveLesson() {
-  if (!isTeacher()) return;
-
-  const classId = $("lessonClass").value;
-  const title = $("lessonTitle").value.trim();
-  const url = $("lessonURL").value.trim();
-
-  if (!canTeach(classId) || !title) return;
-
-  if (url && !/^https?:\/\//i.test(url)) {
-    return alert("Enter a valid http or https URL.");
-  }
-
-  db.lessons.push({
-    id:uid(),
-    classId,
-    title,
-    description:$("lessonDescription").value.trim(),
-    url,
-    teacherId:user.id,
-    created:Date.now()
-  });
-
-  save();
-  closeModal();
-  lessons();
-}
-
-function completeLesson(id) {
-  const lesson = db.lessons.find(l=>l.id===id);
-
-  if (!lesson || !canAccess(lesson.classId) || isTeacher()) return;
-
-  award("video",id);
-
-  alert("✅ Lesson complete! You earned points if this was your first completion.");
-
-  render();
-}
-
-/* =========================================
-                 HOMEWORK
-========================================= */
-
-function assignments() {
-  const list = db.assignments.filter(a=>canAccess(a.classId));
-
-  let html = section(
-    "📝 Homework",
-    isTeacher()
-      ?`<button onclick="newAssignment()">➕ Add Homework</button>`
-      :""
-  );
-
-  if (!list.length) html+=empty("No homework yet.");
-
-  list.forEach(a=>{
-    const submitted = db.submissions.some(s=>
-      s.assignmentId===a.id && s.studentId===user.id
+    $("publish-nav").classList.toggle(
+        "hidden",
+        !isStaff()
     );
 
-    html+=`
-      <div class="card">
-        <h2>${esc(a.title)}</h2>
-        <p>${esc(a.description||"")}</p>
-        <p class="small">Due: ${esc(a.due||"Not specified")}</p>
-        ${isTeacher()
-          ?`<button onclick="viewSubmissions('${esc(a.id)}')">View Submissions</button>`
-          :submitted
-            ?`<span class="badge">✅ Submitted</span>`
-            :`<button onclick="homeworkForm('${esc(a.id)}')">Submit Homework</button>`
-        }
-      </div>
-    `;
-  });
+    document.querySelectorAll(".nav").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.page === currentPage
+        );
+    });
 
-  content(html);
+    switch (currentPage) {
+        case "dashboard":
+            renderDashboard();
+            break;
+
+        case "classes":
+            renderClasses();
+            break;
+
+        case "feed":
+            renderFeed();
+            break;
+
+        case "homework":
+            renderHomework();
+            break;
+
+        case "exams":
+            renderExams();
+            break;
+
+        case "leaderboard":
+            renderLeaderboard();
+            break;
+
+        case "profile":
+            renderProfile();
+            break;
+
+        case "publish":
+            renderPublish();
+            break;
+
+        default:
+            currentPage = "dashboard";
+            renderDashboard();
+    }
 }
 
-function newAssignment() {
-  if (!isTeacher() || !myClasses().length) return alert("Create a class first.");
-
-  modal(`
-    <h2>New Homework</h2>
-    <label>Class</label>
-    <select id="homeworkClass">${classOptions()}</select>
-    <label>Title</label>
-    <input id="homeworkTitle">
-    <label>Instructions</label>
-    <textarea id="homeworkDescription"></textarea>
-    <label>Due Date</label>
-    <input id="homeworkDue" type="date">
-    <button onclick="saveHomework()">Publish Homework</button>
-  `);
+function go(page) {
+    currentPage = page;
+    render();
 }
 
-function saveHomework() {
-  if (!isTeacher()) return;
-
-  const classId = $("homeworkClass").value;
-  const title = $("homeworkTitle").value.trim();
-
-  if (!canTeach(classId) || !title) return;
-
-  db.assignments.push({
-    id:uid(),
-    classId,
-    title,
-    description:$("homeworkDescription").value.trim(),
-    due:$("homeworkDue").value,
-    teacherId:user.id
-  });
-
-  save();
-  closeModal();
-  assignments();
+function empty(text) {
+    return `<div class="card empty">${esc(text)}</div>`;
 }
 
-function homeworkForm(id) {
-  const a = db.assignments.find(a=>a.id===id);
-
-  if (!a || !canAccess(a.classId) || isTeacher()) return;
-
-  modal(`
-    <h2>${esc(a.title)}</h2>
-    <p>${esc(a.description||"")}</p>
-    <label>Your Answer</label>
-    <textarea id="homeworkAnswer"></textarea>
-    <button onclick="submitHomework('${esc(id)}')">Submit</button>
-  `);
-}
-
-function submitHomework(id) {
-  const a=db.assignments.find(a=>a.id===id);
-  const answer=$("homeworkAnswer").value.trim();
-
-  if (!a || !canAccess(a.classId) || isTeacher() || !answer) return;
-
-  if (db.submissions.some(s=>
-    s.assignmentId===id && s.studentId===user.id
-  )) return alert("Already submitted.");
-
-  db.submissions.push({
-    id:uid(),
-    assignmentId:id,
-    studentId:user.id,
-    answer,
-    created:Date.now()
-  });
-
-  award("homework",id);
-  save();
-  closeModal();
-  assignments();
-}
-
-function viewSubmissions(id) {
-  const a=db.assignments.find(a=>a.id===id);
-
-  if (!a || !canTeach(a.classId)) return;
-
-  const submissions=db.submissions.filter(s=>s.assignmentId===id);
-
-  modal(`
-    <h2>Homework Submissions</h2>
-    ${submissions.map(s=>`
-      <div class="item">
-        <strong>${esc(nameOf(s.studentId))}</strong>
-        <p>${esc(s.answer||"")}</p>
-      </div>
-    `).join("") || "No submissions yet."}
-  `);
-}
-
-/* =========================================
-                 EXAMS
-========================================= */
-
-function exams() {
-  const list = db.exams.filter(e=>canAccess(e.classId));
-
-  let html=section(
-    "📋 Exams",
-    isTeacher()
-      ?`<button onclick="newExam()">➕ New Practice Exam</button>`
-      :""
-  );
-
-  if (!list.length) html+=empty("No exams yet.");
-
-  list.forEach(e=>{
-    const attempt=db.attempts.find(a=>
-      a.examId===e.id && a.studentId===user.id
-    );
-
-    html+=`
-      <div class="card">
-        <h2>${esc(e.title)}</h2>
-        <p>${esc(e.description||"")}</p>
-        ${isTeacher()
-          ?`<button onclick="examResults('${esc(e.id)}')">View Results</button>`
-          :attempt
-            ?`<span class="badge">Completed</span>`
-            :`<button onclick="takeExam('${esc(e.id)}')">Start Exam</button>`
-        }
-      </div>
-    `;
-  });
-
-  content(html);
-}
-
-function newExam() {
-  if (!isTeacher() || !myClasses().length) return alert("Create a class first.");
-
-  modal(`
-    <h2>Create Practice Exam</h2>
-    <label>Class</label>
-    <select id="examClass">${classOptions()}</select>
-    <label>Title</label>
-    <input id="examTitle">
-    <label>Question</label>
-    <textarea id="examQuestion"></textarea>
-    <label>Option A</label><input id="optionA">
-    <label>Option B</label><input id="optionB">
-    <label>Option C</label><input id="optionC">
-    <label>Option D</label><input id="optionD">
-    <label>Correct Option</label>
-    <select id="examCorrect">
-      <option value="0">A</option>
-      <option value="1">B</option>
-      <option value="2">C</option>
-      <option value="3">D</option>
-    </select>
-    <button onclick="saveExam()">Publish Exam</button>
-  `);
-}
-
-function saveExam() {
-  if (!isTeacher()) return;
-
-  const classId=$("examClass").value;
-  const title=$("examTitle").value.trim();
-  const question=$("examQuestion").value.trim();
-
-  const options=[
-    $("optionA").value.trim(),
-    $("optionB").value.trim(),
-    $("optionC").value.trim(),
-    $("optionD").value.trim()
-  ];
-
-  if (!canTeach(classId) || !title || !question || options.some(x=>!x)) {
-    return alert("Complete the exam fields.");
-  }
-
-  db.exams.push({
-    id:uid(),
-    classId,
-    title,
-    description:"Practice multiple-choice exam",
-    questions:[{
-      id:uid(),
-      question,
-      options,
-      correct:Number($("examCorrect").value)
-    }],
-    teacherId:user.id
-  });
-
-  save();
-  closeModal();
-  exams();
-}
-
-function takeExam(id) {
-  const exam=db.exams.find(e=>e.id===id);
-
-  if (!exam || !canAccess(exam.classId) || isTeacher()) return;
-
-  if (db.attempts.some(a=>a.examId===id&&a.studentId===user.id)) {
-    return alert("You have already completed this exam.");
-  }
-
-  const questions=Array.isArray(exam.questions)?exam.questions:[];
-
-  if (!questions.length) {
-    return alert("This exam format requires the original Version 1.0 exam builder.");
-  }
-
-  if (!questions.every(q=>
-    Array.isArray(q.options) &&
-    Number.isInteger(q.correct)
-  )) {
-    return alert("This exam uses an older format not supported by the Version 1.1 practice player.");
-  }
-
-  activeExam=exam;
-  examIndex=0;
-  examAnswers=[];
-
-  renderExamQuestion();
-}
-
-function renderExamQuestion() {
-  if (!activeExam) return;
-
-  const question=activeExam.questions[examIndex];
-
-  const options=question.options.map((option,index)=>`
-    <button class="option ${examAnswers[examIndex]===index?"selected":""}"
-      onclick="chooseAnswer(${index})">
-      ${String.fromCharCode(65+index)}. ${esc(option)}
-    </button>
-  `).join("");
-
-  modal(`
-    <h2>${esc(activeExam.title)}</h2>
-    <p>Question ${examIndex+1} of ${activeExam.questions.length}</p>
-    <h3>${esc(question.question)}</h3>
-    ${options}
-    <button onclick="nextExamQuestion()">
-      ${examIndex===activeExam.questions.length-1?"Finish Exam":"Next →"}
-    </button>
-  `);
-}
-
-function chooseAnswer(index) {
-  examAnswers[examIndex]=index;
-  renderExamQuestion();
-}
-
-function nextExamQuestion() {
-  if (examAnswers[examIndex]===undefined) {
-    return alert("Choose an answer.");
-  }
-
-  if (examIndex<activeExam.questions.length-1) {
-    examIndex++;
-    renderExamQuestion();
-  } else {
-    finishExam();
-  }
-}
-
-function finishExam() {
-  const exam=activeExam;
-
-  const correct=exam.questions.reduce((score,q,index)=>
-    score+(examAnswers[index]===q.correct?1:0),0
-  );
-
-  const total=exam.questions.length;
-
-  db.attempts.push({
-    id:uid(),
-    examId:exam.id,
-    studentId:user.id,
-    answers:examAnswers,
-    score:correct,
-    total,
-    created:Date.now()
-  });
-
-  award("exam",exam.id);
-  save();
-
-  activeExam=null;
-  closeModal();
-
-  alert("Exam Complete! Score: "+correct+"/"+total);
-
-  exams();
-}
-
-function examResults(id) {
-  const exam=db.exams.find(e=>e.id===id);
-  if (!exam || !canTeach(exam.classId)) return;
-
-  const attempts=db.attempts.filter(a=>a.examId===id);
-
-  modal(`
-    <h2>Exam Results</h2>
-    ${attempts.map(a=>`
-      <div class="item">
-        ${esc(nameOf(a.studentId))}
-        — ${esc(a.score)} / ${esc(a.total)}
-      </div>
-    `).join("") || "No attempts yet."}
-  `);
-}
-
-/* =========================================
-                 GRADES
-========================================= */
-
-function grades() {
-  const list=db.grades.filter(g=>canAccess(g.classId));
-
-  let html=section(
-    "📊 Student Grades",
-    isTeacher()
-      ?`<button onclick="newGrade()">➕ Add Grade</button>`
-      :""
-  );
-
-  const visible=isTeacher()
-    ?list
-    :list.filter(g=>g.studentId===user.id);
-
-  if (!visible.length) html+=empty("No grades yet.");
-
-  visible.forEach(g=>{
-    html+=`
-      <div class="card">
-        <h3>${esc(g.subject||g.title||"Grade")}</h3>
-        <p>Student: ${esc(nameOf(g.studentId))}</p>
-        <p>Score: ${esc(g.score)} / ${esc(g.total||100)}</p>
-      </div>
-    `;
-  });
-
-  content(html);
-}
-
-function newGrade() {
-  if (!isTeacher() || !myClasses().length) return alert("Create a class first.");
-
-  modal(`
-    <h2>Add Student Grade</h2>
-    <label>Class</label>
-    <select id="gradeClass" onchange="fillGradeStudents()">
-      ${classOptions()}
-    </select>
-    <label>Student</label>
-    <select id="gradeStudent"></select>
-    <label>Subject</label>
-    <input id="gradeSubject">
-    <label>Score</label>
-    <input id="gradeScore" type="number" min="0" max="100">
-    <button onclick="saveGrade()">Save Grade</button>
-  `);
-
-  fillGradeStudents();
-}
-
-function fillGradeStudents() {
-  const c=getClass($("gradeClass").value);
-
-  $("gradeStudent").innerHTML=(c?.students||[])
-    .map(id=>`<option value="${esc(id)}">${esc(nameOf(id))}</option>`)
-    .join("");
-}
-
-function saveGrade() {
-  const classId=$("gradeClass").value;
-  const studentId=$("gradeStudent").value;
-  const score=Number($("gradeScore").value);
-  const subject=$("gradeSubject").value.trim();
-
-  if (
-    !canTeach(classId) ||
-    !getClass(classId)?.students?.includes(studentId) ||
-    !subject ||
-    !Number.isFinite(score) ||
-    score<0 || score>100
-  ) {
-    return alert("Enter valid grade details.");
-  }
-
-  db.grades.push({
-    id:uid(),
-    classId,
-    studentId,
-    subject,
-    score,
-    total:100,
-    teacherId:user.id
-  });
-
-  save();
-  closeModal();
-  grades();
-}
-
-/* =========================================
-                 REPORTS
-========================================= */
-
-function reports() {
-  const students=isTeacher()
-    ?db.users.filter(u=>
-      u.role==="student" &&
-      myClasses().some(c=>c.students?.includes(u.id))
-    )
-    :[user];
-
-  let html=section("📄 Report Cards");
-
-  students.forEach(student=>{
-    html+=`
-      <div class="card">
-        <h3>${esc(student.name)}</h3>
-        <button onclick="showReport('${esc(student.id)}')">
-          View Report
-        </button>
-      </div>
-    `;
-  });
-
-  content(html);
-}
-
-function showReport(studentId) {
-  if (
-    studentId!==user.id &&
-    !isTeacher()
-  ) return;
-
-  const student=db.users.find(u=>u.id===studentId);
-  if (!student) return;
-
-  const grades=db.grades.filter(g=>g.studentId===studentId);
-
-  const average=grades.length
-    ?grades.reduce((s,g)=>s+(Number(g.score)||0),0)/grades.length
-    :null;
-
-  content(`
-    <div class="card">
-      <h1>📄 Blox Academy Report Card</h1>
-      <h2>${esc(student.name)}</h2>
-      <p>Grade: ${esc(student.grade)}</p>
-      <p>School: ${esc(student.schoolName)}</p>
-
-      <table>
-        <tr><th>Subject</th><th>Score</th></tr>
-        ${grades.map(g=>`
-          <tr>
-            <td>${esc(g.subject)}</td>
-            <td>${esc(g.score)}/${esc(g.total||100)}</td>
-          </tr>
-        `).join("")}
-      </table>
-
-      <h2>Average: ${average===null?"No grades":average.toFixed(1)+"%"}</h2>
-
-      <button onclick="window.print()">🖨️ Print</button>
-      <button class="light" onclick="showPage('reports')">Back</button>
-    </div>
-  `);
-}
-
-/* =========================================
-             WEEKLY TIMETABLE
-========================================= */
-
-const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday"];
-
-function timetable() {
-  let html=section(
-    "📅 Weekly Timetable",
-    isTeacher()
-      ?`<button onclick="newTimetableEntry()">➕ Add Class Period</button>`
-      :""
-  );
-
-  const entries=db.timetable.filter(t=>canAccess(t.classId));
-
-  DAYS.forEach(day=>{
-    const daily=entries.filter(e=>e.day===day)
-      .sort((a,b)=>a.time.localeCompare(b.time));
-
-    html+=`
-      <div class="card">
-        <h2>${day}</h2>
-        ${daily.map(entry=>`
-          <div class="item">
-            <strong>${esc(entry.time)}</strong>
-            — ${esc(entry.subject)}
-            <span class="small">(${esc(getClass(entry.classId)?.name||"Class")})</span>
-          </div>
-        `).join("") || `<p class="small">No periods scheduled.</p>`}
-      </div>
-    `;
-  });
-
-  content(html);
-}
-
-function newTimetableEntry() {
-  if (!isTeacher() || !myClasses().length) return alert("Create a class first.");
-
-  modal(`
-    <h2>Add Timetable Period</h2>
-
-    <label>Class</label>
-    <select id="timeClass">${classOptions()}</select>
-
-    <label>Day</label>
-    <select id="timeDay">
-      ${DAYS.map(d=>`<option>${d}</option>`).join("")}
-    </select>
-
-    <label>Time</label>
-    <input id="timeValue" type="time">
-
-    <label>Subject</label>
-    <input id="timeSubject">
-
-    <button onclick="saveTimetable()">Save Period</button>
-  `);
-}
-
-function saveTimetable() {
-  const classId=$("timeClass").value;
-  const day=$("timeDay").value;
-  const time=$("timeValue").value;
-  const subject=$("timeSubject").value.trim();
-
-  if (!canTeach(classId) || !time || !subject) {
-    return alert("Complete the timetable.");
-  }
-
-  db.timetable.push({
-    id:uid(),
-    classId,
-    day,
-    time,
-    subject,
-    teacherId:user.id
-  });
-
-  save();
-  closeModal();
-  timetable();
-}
-
-/* =========================================
-               ACHIEVEMENTS
-========================================= */
-
-const BADGES = [
-  {
-    icon:"🌟",
-    title:"First Points",
-    description:"Earn your first 100 points",
-    check:id=>pointsFor(id)>=100
-  },
-  {
-    icon:"📚",
-    title:"Learning Star",
-    description:"Earn 500 points",
-    check:id=>pointsFor(id)>=500
-  },
-  {
-    icon:"🎓",
-    title:"Level Five",
-    description:"Reach Level 5",
-    check:id=>levelFor(id)>=5
-  },
-  {
-    icon:"📝",
-    title:"Homework Hero",
-    description:"Submit three homework assignments",
-    check:id=>db.submissions.filter(s=>s.studentId===id).length>=3
-  },
-  {
-    icon:"🏆",
-    title:"Exam Champion",
-    description:"Complete three exams",
-    check:id=>db.attempts.filter(a=>a.studentId===id).length>=3
-  },
-  {
-    icon:"💎",
-    title:"Point Master",
-    description:"Earn 5,000 points",
-    check:id=>pointsFor(id)>=5000
-  },
-  {
-    icon:"👑",
-    title:"Academy Legend",
-    description:"Reach Level 20",
-    check:id=>levelFor(id)>=20
-  }
-];
-
-function achievements() {
-  content(`
-    ${section("🏆 Achievements")}
-
-    <div class="grid">
-      ${BADGES.map(badge=>{
-        const unlocked=badge.check(user.id);
-
-        return `
-          <div class="achievement ${unlocked?"":"locked"}">
-            <div class="achievementIcon">
-              ${unlocked?badge.icon:"🔒"}
+/* ================================================
+   DASHBOARD
+================================================ */
+
+function renderDashboard() {
+    const user = me();
+
+    if (isStudent()) {
+        const points = user.points || 0;
+        const level = getLevel(user);
+
+        const currentStart = pointsForLevel(level);
+        const nextStart = pointsForLevel(level + 1);
+
+        const progress = level >= MAX_LEVEL
+            ? 100
+            : Math.min(
+                100,
+                Math.max(
+                    0,
+                    ((points - currentStart) /
+                     (nextStart - currentStart)) * 100
+                )
+            );
+
+        $("content").innerHTML = `
+            <div class="hero">
+                <h1>Welcome back, ${esc(user.name)}! 🚀</h1>
+                <p>Ready to become an Academy Legend?</p>
+                <h3>${esc(getBadge(user))}</h3>
             </div>
-            <h3>${esc(badge.title)}</h3>
-            <p>${esc(badge.description)}</p>
-            <strong>${unlocked?"✅ Unlocked":"🔒 Locked"}</strong>
-          </div>
+
+            <div class="grid">
+                <div class="stat">
+                    <div>⭐ Academy Points</div>
+                    <div class="stat-number">${points}</div>
+                    <div class="muted small">Earn points by learning.</div>
+                </div>
+
+                <div class="stat">
+                    <div>🎓 Academy Level</div>
+                    <div class="stat-number">${level}</div>
+                    <div class="muted small">Maximum Level ${MAX_LEVEL}</div>
+                </div>
+
+                <div class="stat">
+                    <div>📚 Joined Classes</div>
+                    <div class="stat-number">${myClasses().length}</div>
+                    <div class="muted small">Keep studying!</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📈 Level Progress</h3>
+                <div class="progress">
+                    <div class="progress-fill"
+                         style="width:${progress}%"></div>
+                </div>
+                <p class="muted">
+                    ${
+                        level >= MAX_LEVEL
+                        ? "You reached the maximum Academy Level!"
+                        : `${points - currentStart} / 100 points toward Level ${level + 1}`
+                    }
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>🎯 Ways to Earn Points</h3>
+                <p>📖 Complete a lesson: <b>+20 points</b></p>
+                <p>📝 Submit homework: <b>+40 points</b></p>
+                <p>📋 Complete an exam correctly: <b>+60 points</b></p>
+                <p class="muted small">
+                    Each activity rewards points once.
+                    Repeating it does not give more points.
+                </p>
+
+                <div class="row">
+                    <button onclick="go('classes')">
+                        Find Classes
+                    </button>
+                    <button onclick="go('feed')" class="secondary">
+                        Start Learning
+                    </button>
+                </div>
+            </div>
         `;
-      }).join("")}
-    </div>
-  `);
+
+        return;
+    }
+
+    const roleName = isPrincipal() ? "Principal" : "Teacher";
+
+    $("content").innerHTML = `
+        <div class="hero">
+            <h1>Welcome, ${esc(roleName)} ${esc(user.name)}! 👋</h1>
+            <p>
+                Manage your Academy and help students succeed.
+            </p>
+        </div>
+
+        <div class="grid">
+            <div class="stat">
+                <div>📚 Managed Classes</div>
+                <div class="stat-number">${myClasses().length}</div>
+            </div>
+
+            <div class="stat">
+                <div>📢 Your Posts</div>
+                <div class="stat-number">${
+                    db.posts.filter(
+                        p => p.authorId === user.id
+                    ).length
+                }</div>
+            </div>
+
+            <div class="stat">
+                <div>🎓 School Students</div>
+                <div class="stat-number">${
+                    schoolUsers().filter(
+                        u => u.role === "student"
+                    ).length
+                }</div>
+            </div>
+        </div>
+
+        <div class="notice">
+            👨‍🏫 Staff accounts do not receive Academy Points
+            or Academy Levels. Only students can earn them.
+        </div>
+
+        <div class="card">
+            <h3>🛠️ Academy Management</h3>
+            <div class="row">
+                <button onclick="go('classes')">
+                    Manage Classes
+                </button>
+
+                <button onclick="go('publish')">
+                    Create New Post
+                </button>
+
+                <button onclick="go('leaderboard')" class="secondary">
+                    Student Leaderboard
+                </button>
+            </div>
+        </div>
+    `;
 }
 
-/* =========================================
-              CERTIFICATES
-========================================= */
+/* ================================================
+   CLASSES
+================================================ */
 
-function certificates() {
-  const points=pointsFor(user.id);
-  const level=levelFor(user.id);
+function generateClassCode() {
+    let code;
 
-  const eligible=level>=10;
+    do {
+        code = "BLOX-" +
+            Math.random()
+                .toString(36)
+                .slice(2, 8)
+                .toUpperCase();
+    } while (
+        db.classes.some(c => c.code === code)
+    );
 
-  content(`
-    ${section("🎓 Certificates")}
-
-    <div class="card">
-      <h2>Graduation Achievement</h2>
-      <p>Reach Level 10 to unlock an academy achievement certificate.</p>
-      <p>Your Level: <strong>${level}</strong></p>
-      <p>Your Points: <strong>${points}</strong></p>
-
-      ${eligible
-        ?`<button onclick="viewCertificate()">🎓 View Certificate</button>`
-        :`<span class="badge">🔒 Requires Level 10</span>`
-      }
-    </div>
-
-    <p class="small">
-      Certificates are Blox Academy achievement awards,
-      not official school diplomas or qualifications.
-    </p>
-  `);
+    return code;
 }
 
-function viewCertificate() {
-  if (levelFor(user.id)<10) return;
+function createClass(event) {
+    event.preventDefault();
 
-  content(`
-    <div class="certificate">
+    if (!isStaff()) {
+        alert("Only teachers and principals can create classes.");
+        return;
+    }
 
-      <h1>🎓 CERTIFICATE</h1>
+    const name = $("class-name").value.trim();
+    const subject = $("class-subject").value.trim();
 
-      <h2>OF ACHIEVEMENT</h2>
+    if (!name || !subject) {
+        alert("Enter a class name and subject.");
+        return;
+    }
 
-      <p>This certificate is proudly presented to</p>
+    db.classes.push({
+        id: uid(),
+        name,
+        subject,
+        school: me().school,
+        teacherId: me().id,
+        students: [],
+        code: generateClassCode(),
+        createdAt: Date.now()
+    });
 
-      <h1>${esc(user.name)}</h1>
-
-      <p>
-        For reaching Level ${levelFor(user.id)}
-        and earning ${pointsFor(user.id)} points
-        in Blox Academy.
-      </p>
-
-      <h2>🏆 CONGRATULATIONS! 🏆</h2>
-
-      <p>Blox Studios • Blox Academy Version 1.1</p>
-
-      <p>${new Date().toLocaleDateString()}</p>
-
-    </div>
-
-    <div class="noPrint">
-      <button onclick="window.print()">🖨️ Print Certificate</button>
-      <button class="light" onclick="showPage('certificates')">Back</button>
-    </div>
-  `);
+    save();
+    renderClasses();
 }
 
-/* =========================================
-                 MEETINGS
-========================================= */
+function joinClass(event) {
+    event.preventDefault();
 
-function meetings() {
-  const list=db.meetings.filter(m=>canAccess(m.classId));
+    if (!isStudent()) {
+        alert("Only students can join using a class code.");
+        return;
+    }
 
-  let html=section(
-    "📹 Meetings",
-    isTeacher()
-      ?`<button onclick="newMeeting()">➕ Add Meeting</button>`
-      :""
-  );
+    const code = $("join-code").value.trim().toUpperCase();
 
-  if (!list.length) html+=empty("No meetings scheduled.");
+    const c = schoolClasses().find(
+        item => item.code === code
+    );
 
-  list.forEach(m=>{
-    html+=`
-      <div class="card">
-        <h2>${esc(m.title)}</h2>
-        <p>${esc(m.date||"")}</p>
-        ${m.url
-          ?`<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">
-              Open Meeting Link
-            </a>`
-          :`<p>No meeting link.</p>`
+    if (!c) {
+        alert("Class not found. Check the code and school name.");
+        return;
+    }
+
+    if (!Array.isArray(c.students)) {
+        c.students = [];
+    }
+
+    if (c.students.includes(me().id)) {
+        alert("You already joined this class.");
+        return;
+    }
+
+    c.students.push(me().id);
+
+    save();
+    alert("🎉 You joined " + c.name + "!");
+    renderClasses();
+}
+
+function leaveClass(classId) {
+    if (!isStudent()) return;
+
+    const c = getClass(classId);
+
+    if (!c || !canViewClass(classId)) return;
+
+    if (!confirm("Leave " + c.name + "?")) return;
+
+    c.students = (c.students || []).filter(
+        id => id !== me().id
+    );
+
+    save();
+    renderClasses();
+}
+
+function renderClasses() {
+    let html = "";
+
+    if (isStaff()) {
+        html += `
+            <div class="card">
+                <h3>➕ Create a Class</h3>
+
+                <form onsubmit="createClass(event)">
+                    <label>Class Name</label>
+                    <input id="class-name"
+                           placeholder="Example: Grade 5A"
+                           maxlength="60"
+                           required>
+
+                    <label>Subject</label>
+                    <input id="class-subject"
+                           placeholder="Example: Mathematics"
+                           maxlength="60"
+                           required>
+
+                    <button type="submit" style="margin-top:17px">
+                        Create Class
+                    </button>
+                </form>
+            </div>
+        `;
+    }
+
+    if (isStudent()) {
+        html += `
+            <div class="card">
+                <h3>🔑 Join a Class</h3>
+                <p class="muted">
+                    Ask your teacher for the class code.
+                </p>
+
+                <form onsubmit="joinClass(event)">
+                    <input id="join-code"
+                           placeholder="BLOX-XXXXXX"
+                           maxlength="20"
+                           required>
+
+                    <button type="submit" style="margin-top:14px">
+                        Join Class
+                    </button>
+                </form>
+            </div>
+        `;
+    }
+
+    const classes = myClasses();
+
+    html += "<h3>📚 My Classes</h3>";
+
+    if (!classes.length) {
+        html += empty(
+            isStudent()
+            ? "You have not joined any classes yet."
+            : "You have not created any classes yet."
+        );
+    } else {
+        html += '<div class="grid">';
+
+        for (const c of classes) {
+            const teacher = db.users.find(
+                u => u.id === c.teacherId
+            );
+
+            html += `
+                <div class="class-card">
+                    <h3>📚 ${esc(c.name)}</h3>
+
+                    <p class="muted">
+                        ${esc(c.subject)}
+                    </p>
+
+                    <p class="small">
+                        Teacher: ${esc(teacher?.name || "Unknown")}
+                    </p>
+
+                    <p class="small">
+                        👨‍🎓 ${(c.students || []).length} Students
+                    </p>
+
+                    ${
+                        canManageClass(c.id)
+                        ? `
+                            <div class="class-code">
+                                ${esc(c.code)}
+                            </div>
+                            <p class="muted small">
+                                Give this code to your students.
+                            </p>
+                        `
+                        : ""
+                    }
+
+                    ${
+                        isStudent()
+                        ? `
+                            <button class="secondary"
+                                onclick='leaveClass(${JSON.stringify(c.id)})'>
+                                Leave Class
+                            </button>
+                        `
+                        : ""
+                    }
+                </div>
+            `;
         }
-      </div>
+
+        html += "</div>";
+    }
+
+    $("content").innerHTML = html;
+}
+
+/* ================================================
+   POSTING SYSTEM
+   TEACHERS AND PRINCIPALS ONLY
+================================================ */
+
+function classOptions() {
+    let html = "";
+
+    if (isPrincipal()) {
+        html += `
+            <option value="">
+                🌍 Entire Academy
+            </option>
+        `;
+    }
+
+    for (const c of myClasses()) {
+        html += `
+            <option value="${esc(c.id)}">
+                ${esc(c.name)} — ${esc(c.subject)}
+            </option>
+        `;
+    }
+
+    return html;
+}
+
+function renderPublish() {
+    if (!isStaff()) {
+        $("content").innerHTML = empty(
+            "Students cannot publish Academy content."
+        );
+        return;
+    }
+
+    if (!isPrincipal() && !myClasses().length) {
+        $("content").innerHTML = `
+            <div class="notice">
+                Create a class before publishing content.
+            </div>
+
+            <button onclick="go('classes')">
+                Create a Class
+            </button>
+        `;
+        return;
+    }
+
+    $("content").innerHTML = `
+        <div class="notice">
+            🔒 Only teachers and principals can publish content.
+            Students can view and complete activities.
+        </div>
+
+        <div class="card">
+            <h2>✨ Create New Post</h2>
+
+            <form id="publish-form"
+                  onsubmit="publishPost(event)">
+
+                <label>Post Type</label>
+
+                <select id="post-type"
+                        onchange="updatePostFields()">
+                    <option value="announcement">
+                        📢 Announcement
+                    </option>
+
+                    <option value="lesson">
+                        📖 Lesson
+                    </option>
+
+                    <option value="homework">
+                        📝 Homework
+                    </option>
+
+                    <option value="exam">
+                        📋 Exam
+                    </option>
+                </select>
+
+                <label>Publish To</label>
+
+                <select id="post-class" required>
+                    ${classOptions()}
+                </select>
+
+                <label>Title</label>
+
+                <input id="post-title"
+                       maxlength="100"
+                       placeholder="Enter the post title"
+                       required>
+
+                <label>Description / Instructions</label>
+
+                <textarea id="post-description"
+                          maxlength="10000"
+                          required
+                          placeholder="Write your content here..."></textarea>
+
+                <div id="exam-builder" class="hidden">
+                    <div class="divider"></div>
+
+                    <h3>📋 Exam Question</h3>
+
+                    <label>Question</label>
+
+                    <input id="exam-question"
+                           maxlength="500"
+                           placeholder="Example: What is 5 × 8?">
+
+                    <label>Answer A</label>
+                    <input id="exam-a" maxlength="200">
+
+                    <label>Answer B</label>
+                    <input id="exam-b" maxlength="200">
+
+                    <label>Answer C</label>
+                    <input id="exam-c" maxlength="200">
+
+                    <label>Answer D</label>
+                    <input id="exam-d" maxlength="200">
+
+                    <label>Correct Answer</label>
+
+                    <select id="exam-correct">
+                        <option value="0">A</option>
+                        <option value="1">B</option>
+                        <option value="2">C</option>
+                        <option value="3">D</option>
+                    </select>
+                </div>
+
+                <button type="submit" style="margin-top:20px">
+                    🚀 Publish Post
+                </button>
+            </form>
+        </div>
     `;
-  });
 
-  content(html);
+    updatePostFields();
 }
 
-function newMeeting() {
-  if (!isTeacher() || !myClasses().length) return alert("Create a class first.");
+function updatePostFields() {
+    const type = $("post-type")?.value;
 
-  modal(`
-    <h2>New Meeting</h2>
-    <label>Class</label>
-    <select id="meetingClass">${classOptions()}</select>
-    <label>Title</label><input id="meetingTitle">
-    <label>Date and Time</label><input id="meetingDate" type="datetime-local">
-    <label>Meeting URL</label><input id="meetingURL">
-    <button onclick="saveMeeting()">Save Meeting</button>
-  `);
+    $("exam-builder")?.classList.toggle(
+        "hidden",
+        type !== "exam"
+    );
 }
 
-function saveMeeting() {
-  const classId=$("meetingClass").value;
-  const title=$("meetingTitle").value.trim();
-  const url=$("meetingURL").value.trim();
+function publishPost(event) {
+    event.preventDefault();
 
-  if (!canTeach(classId) || !title) return;
+    /* Verify permission at action time too. */
+    if (!isStaff()) {
+        alert("Students cannot publish posts.");
+        return;
+    }
 
-  if (url && !/^https?:\/\//i.test(url)) {
-    return alert("Enter a valid meeting URL.");
-  }
+    const type = $("post-type").value;
+    const classId = $("post-class").value;
+    const title = $("post-title").value.trim();
+    const description = $("post-description").value.trim();
 
-  db.meetings.push({
-    id:uid(),
-    classId,
-    title,
-    date:$("meetingDate").value,
-    url,
-    teacherId:user.id
-  });
+    if (!["announcement", "lesson", "homework", "exam"].includes(type)) {
+        return;
+    }
 
-  save();
-  closeModal();
-  meetings();
+    if (!title || !description) {
+        alert("Please complete the post.");
+        return;
+    }
+
+    if (!classId && !isPrincipal()) {
+        alert("Only principals can post to the entire Academy.");
+        return;
+    }
+
+    if (classId && !canManageClass(classId)) {
+        alert("You cannot publish to this class.");
+        return;
+    }
+
+    let question = null;
+
+    if (type === "exam") {
+        const q = $("exam-question").value.trim();
+
+        const options = [
+            $("exam-a").value.trim(),
+            $("exam-b").value.trim(),
+            $("exam-c").value.trim(),
+            $("exam-d").value.trim()
+        ];
+
+        const correct = Number($("exam-correct").value);
+
+        if (!q || options.some(a => !a)) {
+            alert("Complete the exam question and all answers.");
+            return;
+        }
+
+        question = {
+            text: q,
+            options,
+            correct
+        };
+    }
+
+    db.posts.push({
+        id: uid(),
+        type,
+        classId: classId || null,
+        school: me().school,
+        title,
+        description,
+        question,
+        authorId: me().id,
+        authorName: me().name,
+        createdAt: Date.now(),
+        date: now()
+    });
+
+    save();
+
+    alert("✅ Published successfully!");
+
+    currentPage = "feed";
+    render();
 }
 
-/* =========================================
-               ANNOUNCEMENTS
-========================================= */
+/* ================================================
+   POST CARDS
+================================================ */
 
-function announcements() {
-  const list=db.announcements.filter(a=>canAccess(a.classId));
+function postCard(post) {
+    const submitted = getSubmission(post.id);
 
-  let html=section(
-    "📢 Announcements",
-    isTeacher()
-      ?`<button onclick="newAnnouncement()">➕ Announce</button>`
-      :""
-  );
+    let action = "";
 
-  if (!list.length) html+=empty("No announcements yet.");
+    if (isStudent()) {
+        if (post.type === "lesson") {
+            action = submitted
+                ? `<p class="success-text">✅ Lesson Completed</p>`
+                : `
+                    <button
+                        onclick='completeLesson(${JSON.stringify(post.id)})'>
+                        ✅ Mark Lesson Complete (+20)
+                    </button>
+                `;
+        }
 
-  list.forEach(a=>{
-    html+=`
-      <div class="card">
-        <h2>${esc(a.title)}</h2>
-        <p>${esc(a.body||a.content||"")}</p>
-        <p class="small">By ${esc(nameOf(a.teacherId||a.authorId))}</p>
-      </div>
+        if (post.type === "homework") {
+            action = submitted
+                ? `
+                    <p class="success-text">
+                        ✅ Homework Submitted
+                    </p>
+
+                    <p class="muted small">
+                        Your answer:
+                        ${esc(submitted.answer)}
+                    </p>
+                `
+                : `
+                    <textarea
+                        id="answer-${esc(post.id)}"
+                        placeholder="Write your homework answer...">
+                    </textarea>
+
+                    <button
+                        onclick='submitHomework(${JSON.stringify(post.id)})'>
+                        📤 Submit Homework (+40)
+                    </button>
+                `;
+        }
+
+        if (post.type === "exam") {
+            action = examAction(post, submitted);
+        }
+    }
+
+    if (isStaff() && post.type === "homework") {
+        const submissions = db.submissions.filter(
+            s => s.postId === post.id &&
+                 s.type === "homework"
+        );
+
+        action = `
+            <p class="muted">
+                📝 ${submissions.length} homework submission(s)
+            </p>
+        `;
+
+        if (post.authorId === me().id || isPrincipal()) {
+            for (const submission of submissions) {
+                const student = db.users.find(
+                    u => u.id === submission.studentId
+                );
+
+                action += `
+                    <div class="notice">
+                        <b>${esc(student?.name || "Student")}</b>
+
+                        <div class="post-body">
+                            ${esc(submission.answer)}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+    }
+
+    if (isStaff() && post.type === "exam") {
+        const attempts = db.submissions.filter(
+            s => s.postId === post.id &&
+                 s.type === "exam"
+        );
+
+        action = `
+            <p class="muted">
+                📊 ${attempts.length} exam attempt(s)
+            </p>
+        `;
+    }
+
+    const icon = {
+        announcement: "📢",
+        lesson: "📖",
+        homework: "📝",
+        exam: "📋"
+    }[post.type] || "📄";
+
+    return `
+        <article class="card post ${esc(post.type)}">
+            <div class="post-type">
+                ${icon} ${esc(post.type)}
+            </div>
+
+            <h3 class="post-title">
+                ${esc(post.title)}
+            </h3>
+
+            <div class="muted small">
+                By ${esc(post.authorName)}
+                • ${esc(post.date)}
+                • ${esc(className(post.classId))}
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="post-body">
+                ${esc(post.description)}
+            </div>
+
+            ${
+                action
+                ? `<div class="divider"></div>${action}`
+                : ""
+            }
+
+            ${
+                isStaff() &&
+                (
+                    post.authorId === me().id ||
+                    isPrincipal()
+                )
+                ? `
+                    <div class="divider"></div>
+
+                    <button class="danger"
+                        onclick='deletePost(${JSON.stringify(post.id)})'>
+                        🗑️ Delete Post
+                    </button>
+                `
+                : ""
+            }
+        </article>
     `;
-  });
-
-  content(html);
 }
 
-function newAnnouncement() {
-  if (!isTeacher() || !myClasses().length) return alert("Create a class first.");
+/* ================================================
+   LESSONS
+================================================ */
 
-  modal(`
-    <h2>New Announcement</h2>
-    <label>Class</label>
-    <select id="announcementClass">${classOptions()}</select>
-    <label>Title</label>
-    <input id="announcementTitle">
-    <label>Message</label>
-    <textarea id="announcementBody"></textarea>
-    <button onclick="saveAnnouncement()">Publish</button>
-  `);
+function completeLesson(postId) {
+    if (!isStudent()) {
+        return;
+    }
+
+    const post = getPost(postId);
+
+    if (
+        !post ||
+        post.type !== "lesson" ||
+        !postVisible(post) ||
+        getSubmission(postId)
+    ) {
+        return;
+    }
+
+    db.submissions.push({
+        id: uid(),
+        type: "lesson",
+        postId,
+        studentId: me().id,
+        submittedAt: now()
+    });
+
+    awardPoints(
+        me().id,
+        REWARDS.lesson,
+        "lesson:" + postId
+    );
+
+    save();
+    render();
 }
 
-function saveAnnouncement() {
-  const classId=$("announcementClass").value;
-  const title=$("announcementTitle").value.trim();
-  const body=$("announcementBody").value.trim();
+/* ================================================
+   HOMEWORK
+================================================ */
 
-  if (!canTeach(classId) || !title || !body) {
-    return alert("Complete the announcement.");
-  }
+function submitHomework(postId) {
+    if (!isStudent()) {
+        return;
+    }
 
-  db.announcements.push({
-    id:uid(),
-    classId,
-    title,
-    body,
-    teacherId:user.id,
-    created:Date.now()
-  });
+    const post = getPost(postId);
 
-  save();
-  closeModal();
-  announcements();
+    if (
+        !post ||
+        post.type !== "homework" ||
+        !postVisible(post) ||
+        getSubmission(postId)
+    ) {
+        return;
+    }
+
+    const input = $("answer-" + postId);
+
+    if (!input) return;
+
+    const answer = input.value.trim();
+
+    if (!answer) {
+        alert("Write your homework answer first.");
+        return;
+    }
+
+    db.submissions.push({
+        id: uid(),
+        type: "homework",
+        postId,
+        studentId: me().id,
+        answer,
+        submittedAt: now()
+    });
+
+    awardPoints(
+        me().id,
+        REWARDS.homework,
+        "homework:" + postId
+    );
+
+    save();
+    render();
 }
 
-/* =========================================
-                 DARK MODE
-========================================= */
+/* ================================================
+   EXAMS
+================================================ */
 
-function toggleTheme() {
-  document.body.classList.toggle("dark");
+function examAction(post, submission) {
+    if (submission) {
+        return `
+            <div class="notice">
+                <h3>📊 Exam Result</h3>
 
-  localStorage.setItem(
-    THEME,
-    document.body.classList.contains("dark")
-      ?"dark"
-      :"light"
-  );
+                <p>
+                    Your Score:
+                    <span class="score">
+                        ${submission.correct ? "100%" : "0%"}
+                    </span>
+                </p>
+
+                <p>
+                    ${
+                        submission.correct
+                        ? "✅ Correct answer! +60 points"
+                        : "❌ Incorrect answer. No points awarded."
+                    }
+                </p>
+
+                <p class="muted small">
+                    This exam has already been submitted.
+                </p>
+            </div>
+        `;
+    }
+
+    const q = post.question;
+
+    if (!q || !Array.isArray(q.options)) {
+        return "<p>This exam has no valid question.</p>";
+    }
+
+    let options = "";
+
+    q.options.forEach((answer, index) => {
+        options += `
+            <label class="option">
+                <input type="radio"
+                       name="exam-${esc(post.id)}"
+                       value="${index}">
+                ${String.fromCharCode(65 + index)}.
+                ${esc(answer)}
+            </label>
+        `;
+    });
+
+    return `
+        <div class="notice">
+            <h3>📋 Exam Question</h3>
+
+            <p><b>${esc(q.text)}</b></p>
+
+            ${options}
+
+            <button
+                onclick='submitExam(${JSON.stringify(post.id)})'>
+                Submit Exam
+            </button>
+        </div>
+    `;
 }
 
-/* =========================================
-                 STARTUP
-========================================= */
+function submitExam(postId) {
+    if (!isStudent()) {
+        return;
+    }
 
-if (localStorage.getItem(THEME)==="dark") {
-  document.body.classList.add("dark");
+    const post = getPost(postId);
+
+    if (
+        !post ||
+        post.type !== "exam" ||
+        !postVisible(post) ||
+        !post.question ||
+        getSubmission(postId)
+    ) {
+        return;
+    }
+
+    const selected = document.querySelector(
+        `input[name="exam-${CSS.escape(postId)}"]:checked`
+    );
+
+    if (!selected) {
+        alert("Choose an answer first.");
+        return;
+    }
+
+    const answer = Number(selected.value);
+
+    const correct = answer === post.question.correct;
+
+    db.submissions.push({
+        id: uid(),
+        type: "exam",
+        postId,
+        studentId: me().id,
+        answer,
+        correct,
+        submittedAt: now()
+    });
+
+    if (correct) {
+        awardPoints(
+            me().id,
+            REWARDS.exam,
+            "exam:" + postId
+        );
+    } else {
+        alert(
+            "Exam submitted!\n\n" +
+            "Your answer was incorrect.\n" +
+            "Score: 0%"
+        );
+    }
+
+    save();
+    render();
 }
 
-const savedSession=localStorage.getItem(SESSION);
+/* ================================================
+   DELETE POSTS
+================================================ */
 
-if (savedSession) {
-  const account=db.users.find(u=>u.id===savedSession);
+function deletePost(postId) {
+    if (!isStaff()) {
+        return;
+    }
 
-  if (account) {
-    loginUser(account);
-  } else {
-    localStorage.removeItem(SESSION);
-  }
+    const post = getPost(postId);
+
+    if (
+        !post ||
+        !postVisible(post) ||
+        (
+            post.authorId !== me().id &&
+            !isPrincipal()
+        )
+    ) {
+        return;
+    }
+
+    if (!confirm("Delete this post permanently?")) {
+        return;
+    }
+
+    db.posts = db.posts.filter(
+        p => p.id !== postId
+    );
+
+    db.submissions = db.submissions.filter(
+        s => s.postId !== postId
+    );
+
+    /*
+       Previously earned points stay earned.
+       Deleting a post does not remove a student's
+       historical points or level.
+    */
+
+    save();
+    render();
 }
 
-/* =========================================
-          BLOX ACADEMY VERSION 1.1
-                BLOX STUDIOS
-========================================= */
+/* ================================================
+   FEED
+================================================ */
+
+function renderFeed() {
+    const posts = visiblePosts();
+
+    let html = `
+        <div class="notice">
+            📢 Academy announcements, lessons,
+            homework, and exams appear here.
+        </div>
+    `;
+
+    if (isStaff()) {
+        html += `
+            <div class="card">
+                <button onclick="go('publish')">
+                    ✨ Create a Post
+                </button>
+            </div>
+        `;
+    }
+
+    if (!posts.length) {
+        html += empty("No posts available yet.");
+    } else {
+        html += posts.map(postCard).join("");
+    }
+
+    $("content").innerHTML = html;
+}
+
+/* ================================================
+   HOMEWORK PAGE
+================================================ */
+
+function renderHomework() {
+    const posts = visiblePosts().filter(
+        p => p.type === "homework"
+    );
+
+    let html = `
+        <div class="notice">
+            📝 Students can submit each homework assignment once.
+            Teachers and principals can review submissions.
+        </div>
+    `;
+
+    if (isStaff()) {
+        html += `
+            <button onclick="go('publish')"
+                    style="margin-bottom:18px">
+                ➕ Post Homework
+            </button>
+        `;
+    }
+
+    html += posts.length
+        ? posts.map(postCard).join("")
+        : empty("No homework available.");
+
+    $("content").innerHTML = html;
+}
+
+/* ================================================
+   EXAMS PAGE
+================================================ */
+
+function renderExams() {
+    const posts = visiblePosts().filter(
+        p => p.type === "exam"
+    );
+
+    let html = `
+        <div class="notice">
+            📋 Each exam can be submitted once.
+            Correct answers earn students 60 Academy Points.
+        </div>
+    `;
+
+    if (isStaff()) {
+        html += `
+            <button onclick="go('publish')"
+                    style="margin-bottom:18px">
+                ➕ Create Exam
+            </button>
+        `;
+    }
+
+    html += posts.length
+        ? posts.map(postCard).join("")
+        : empty("No exams available.");
+
+    $("content").innerHTML = html;
+}
+
+/* ================================================
+   STUDENT LEADERBOARD ONLY
+================================================ */
+
+function renderLeaderboard() {
+    const students = schoolUsers()
+        .filter(user => user.role === "student")
+        .sort((a, b) =>
+            (b.points || 0) - (a.points || 0)
+        );
+
+    let html = `
+        <div class="hero">
+            <h1>🏆 Academy Leaderboard</h1>
+            <p>
+                The best students in your Academy!
+            </p>
+        </div>
+
+        <div class="notice">
+            🎓 Only student accounts appear here.
+            Teachers and principals cannot earn
+            Academy Points or Academy Levels.
+        </div>
+
+        <div class="card">
+    `;
+
+    if (!students.length) {
+        html += `
+            <div class="empty">
+                No students have joined yet.
+            </div>
+        `;
+    } else {
+        students.forEach((student, index) => {
+            const rankIcon = [
+                "🥇",
+                "🥈",
+                "🥉"
+            ][index] || "⭐";
+
+            html += `
+                <div class="leader">
+                    <div>
+                        <b>
+                            ${rankIcon}
+                            #${index + 1}
+                            ${esc(student.name)}
+                        </b>
+
+                        <div class="muted small">
+                            ${esc(getBadge(student))}
+                            • Level ${getLevel(student)}
+                        </div>
+                    </div>
+
+                    <div class="score">
+                        ${student.points || 0} XP
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    html += "</div>";
+
+    $("content").innerHTML = html;
+}
+
+/* ================================================
+   PROFILE
+================================================ */
+
+function renderProfile() {
+    const user = me();
+
+    let html = `
+        <div class="hero">
+            <h1>👤 ${esc(user.name)}</h1>
+
+            <p>
+                ${esc(user.school)}
+            </p>
+
+            <span class="tag">
+                ${esc(user.role.toUpperCase())}
+            </span>
+        </div>
+
+        <div class="card">
+            <h3>📋 Account Information</h3>
+
+            <p><b>Name:</b> ${esc(user.name)}</p>
+
+            <p><b>School:</b> ${esc(user.school)}</p>
+
+            <p><b>Role:</b> ${esc(user.role)}</p>
+
+            <p><b>Joined:</b> ${esc(user.joinedAt)}</p>
+        </div>
+    `;
+
+    if (isStudent()) {
+        const points = user.points || 0;
+        const level = getLevel(user);
+
+        html += `
+            <div class="card">
+                <h3>⭐ Student Progress</h3>
+
+                <p>
+                    <b>Academy Points:</b>
+                    ${points}
+                </p>
+
+                <p>
+                    <b>Academy Level:</b>
+                    ${level}
+                </p>
+
+                <p>
+                    <b>Achievement:</b>
+                    ${esc(getBadge(user))}
+                </p>
+
+                <p>
+                    <b>Completed Activities:</b>
+                    ${(user.rewards || []).length}
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>🏅 Academy Badges</h3>
+
+                <div class="badge">
+                    🌱 Level 1
+                </div>
+
+                ${
+                    level >= 3
+                    ? '<div class="badge">🥉 Bronze</div>'
+                    : ""
+                }
+
+                ${
+                    level >= 8
+                    ? '<div class="badge">🥈 Silver</div>'
+                    : ""
+                }
+
+                ${
+                    level >= 15
+                    ? '<div class="badge">🥇 Gold</div>'
+                    : ""
+                }
+
+                ${
+                    level >= 30
+                    ? '<div class="badge">🔥 Champion</div>'
+                    : ""
+                }
+
+                ${
+                    level >= 50
+                    ? '<div class="badge">💎 Master</div>'
+                    : ""
+                }
+
+                ${
+                    level >= 75
+                    ? '<div class="badge">👑 Legend</div>'
+                    : ""
+                }
+            </div>
+        `;
+    } else {
+        html += `
+            <div class="card">
+                <h3>👨‍🏫 Staff Profile</h3>
+
+                <p>
+                    Your role is to manage Academy learning.
+                </p>
+
+                <div class="notice">
+                    Academy Points: Not available
+                    <br>
+                    Academy Level: Not available
+                    <br>
+                    Student Badges: Not available
+                </div>
+            </div>
+        `;
+    }
+
+    $("content").innerHTML = html;
+}
+
+/* ================================================
+   START APPLICATION
+================================================ */
+
+load();
+
+if (currentUserId && !me()) {
+    currentUserId = null;
+    sessionStorage.removeItem(SESSION_KEY);
+}
+
+render();
 
 </script>
 
