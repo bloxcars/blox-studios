@@ -1,151 +1,83 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blox Tuisen | Blox Studios</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Blox Tuition 1.1 | Blox Studios</title>
 <style>
 :root{
- --bg:#081321;
- --panel:#12243a;
- --panel2:#1b3350;
- --line:#304d6d;
- --text:#f2f8ff;
- --muted:#aac2dc;
- --blue:#38a7ff;
- --green:#31c993;
- --gold:#ffca62;
+ --bg:#081321;--panel:#12243a;--panel2:#1b3350;
+ --line:#304d6d;--text:#f2f8ff;--muted:#aac2dc;
+ --blue:#38a7ff;--green:#31c993;--gold:#ffca62;
+}
+body.light{
+ --bg:#f2f6fc;--panel:#fff;--panel2:#e6effb;
+ --line:#cbd9ec;--text:#14243b;--muted:#64758d;
+ --blue:#087cdd;--green:#10966d;--gold:#b98116;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,sans-serif;
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 button,input,select,textarea{font:inherit}
-button{
- cursor:pointer;border:1px solid var(--line);
- background:var(--panel2);color:var(--text);
- border-radius:10px;padding:11px 15px;
-}
-button:hover{filter:brightness(1.15)}
-button:disabled{opacity:.5;cursor:default}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:11px 15px}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.5;cursor:not-allowed}
 .primary{background:var(--blue);border:0;color:#061525;font-weight:bold}
-.danger{background:#7c2839}
-header{
- display:flex;justify-content:space-between;
- align-items:center;gap:15px;flex-wrap:wrap;
- background:#0e2036;border-bottom:1px solid var(--line);
- padding:16px 5%;
-}
+.danger{background:#9c334a;color:#fff}
+.green{background:var(--green);color:#06271e;font-weight:bold}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;background:var(--panel);border-bottom:1px solid var(--line);padding:16px 5%}
 .logo{font-size:25px;font-weight:900;color:var(--blue)}
 .small{font-size:12px;color:var(--muted)}
-nav{display:flex;gap:8px;flex-wrap:wrap}
+nav{display:flex;gap:7px;flex-wrap:wrap}
+nav button{font-size:12px}
 main{max-width:1250px;margin:auto;padding:25px 18px}
-.hero{
- padding:45px 25px;text-align:center;
- background:linear-gradient(135deg,#163e68,#10223b);
- border:1px solid var(--line);border-radius:20px;
-}
+.hero{padding:42px 25px;text-align:center;background:linear-gradient(135deg,#163e68,#10223b);border:1px solid var(--line);border-radius:20px;color:white}
 .hero h1{font-size:clamp(30px,5vw,50px);margin:0 0 12px}
-.hero p{color:var(--muted);line-height:1.6}
-.hero strong{color:var(--blue)}
-.stats{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:12px;margin:22px 0;
-}
-.stat{
- background:var(--panel);padding:20px;
- border:1px solid var(--line);border-radius:13px;text-align:center;
-}
+.hero p{color:#b8d1ef;line-height:1.6}
+.hero strong{color:#59c8ff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.stat{background:var(--panel);padding:20px;border:1px solid var(--line);border-radius:13px;text-align:center}
 .stat b{font-size:25px;color:var(--blue)}
 .stat div{color:var(--muted);font-size:12px;margin-top:6px}
 h2{margin-top:30px}
-.filters{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));
- gap:12px;background:var(--panel);padding:18px;
- border:1px solid var(--line);border-radius:14px;
-}
-label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-input,select,textarea{
- width:100%;padding:12px;border-radius:9px;
- background:#09192b;color:var(--text);
- border:1px solid var(--line);outline:0;
-}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;background:var(--panel);padding:18px;border:1px solid var(--line);border-radius:14px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+input,select,textarea{width:100%;padding:12px;border-radius:9px;background:var(--panel2);color:var(--text);border:1px solid var(--line);outline:0}
 input:focus,select:focus,textarea:focus{border-color:var(--blue)}
 textarea{min-height:90px;resize:vertical}
-#listings{
- display:grid;
- grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
- gap:17px;margin-top:20px;
-}
-.teacher{
- background:var(--panel);border:1px solid var(--line);
- border-radius:16px;padding:19px;
- display:flex;flex-direction:column;gap:12px;
-}
+#listings{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:17px;margin-top:20px}
+.teacher{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px;display:flex;flex-direction:column;gap:12px}
 .teacherTop{display:flex;gap:12px;align-items:center}
-.avatar{
- width:53px;height:53px;border-radius:14px;
- background:linear-gradient(135deg,#1687e5,#39c3bc);
- display:grid;place-items:center;font-size:26px;flex-shrink:0;
-}
+.avatar{width:53px;height:53px;border-radius:14px;background:linear-gradient(135deg,#1687e5,#39c3bc);display:grid;place-items:center;font-size:26px;flex-shrink:0}
 .teacher h3{margin:0 0 5px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{
- background:#233e5c;color:#d9ecff;
- border-radius:30px;padding:6px 9px;font-size:12px;
-}
+.tag{background:var(--panel2);border-radius:30px;padding:6px 9px;font-size:12px}
 .description{color:var(--muted);font-size:14px;line-height:1.6}
-.priceBox{
- background:#09192b;padding:13px;border-radius:10px;
- margin-top:auto;
-}
+.priceBox{background:var(--panel2);padding:13px;border-radius:10px;margin-top:auto}
 .price{font-size:26px;font-weight:bold;color:var(--green)}
 .old{color:var(--muted);text-decoration:line-through}
 .discount{color:var(--gold);font-size:12px}
-.cardActions{display:flex;gap:8px}
+.cardActions{display:flex;gap:8px;flex-wrap:wrap}
 .cardActions button{flex:1}
 .page{display:none}
 .page.active{display:block}
-.panel{
- background:var(--panel);border:1px solid var(--line);
- padding:22px;border-radius:15px;max-width:800px;margin:20px auto;
-}
-.formGrid{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:15px;
-}
+.panel{background:var(--panel);border:1px solid var(--line);padding:22px;border-radius:15px;max-width:900px;margin:20px auto}
+.formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .full{grid-column:1/-1}
 .help{color:var(--muted);font-size:12px;line-height:1.6}
-.offer{
- border:1px solid var(--line);border-radius:12px;
- padding:14px;margin:12px 0;background:#0c1b2f;
-}
+.offer{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:var(--panel2)}
 .offer h3{margin:0 0 8px}
-.offer p{color:var(--muted);font-size:13px}
-.modal{
- position:fixed;inset:0;z-index:20;background:#000a;
- display:none;align-items:center;justify-content:center;padding:15px;
-}
+.offer p{color:var(--muted);font-size:13px;white-space:pre-wrap}
+.modal{position:fixed;inset:0;z-index:20;background:#000a;display:none;align-items:center;justify-content:center;padding:15px}
 .modal.open{display:flex}
-.modalContent{
- background:var(--panel);border:1px solid var(--line);
- border-radius:16px;padding:22px;width:min(500px,100%);
- max-height:90vh;overflow:auto;
-}
+.modalContent{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto}
 .modalHead{display:flex;justify-content:space-between;align-items:center}
 .empty{text-align:center;color:var(--muted);padding:35px}
-footer{
- text-align:center;padding:25px;color:var(--muted);
- border-top:1px solid var(--line);font-size:12px;
-}
-#toast{
- position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
- background:#185b84;padding:13px 20px;border-radius:10px;
- display:none;z-index:30;max-width:90%;text-align:center;
-}
+.progress{height:12px;background:var(--panel2);border-radius:20px;overflow:hidden}
+.progressFill{height:100%;background:var(--green);width:0}
+.rating{color:var(--gold);font-weight:bold}
+footer{text-align:center;padding:25px;color:var(--muted);border-top:1px solid var(--line);font-size:12px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#185b84;color:white;padding:13px 20px;border-radius:10px;display:none;z-index:30;max-width:90%;text-align:center}
 @media(max-width:650px){
  .stats{grid-template-columns:1fr 1fr}
  .formGrid{grid-template-columns:1fr}
@@ -157,103 +89,91 @@ footer{
 }
 </style>
 </head>
+
 <body>
 
 <header>
  <div>
-  <div class="logo">🎓 BLOX TUISEN</div>
-  <div class="small">A Blox Studios Project</div>
+  <div class="logo">🎓 BLOX TUITION</div>
+  <div class="small">Blox Studios • Version 1.1</div>
  </div>
+
  <nav>
-  <button onclick="showPage('home')">🏠 Find Teachers</button>
-  <button onclick="showPage('teacher')">👨‍🏫 Teacher Dashboard</button>
+  <button onclick="showPage('home')">🏠 Tutors</button>
+  <button onclick="showPage('teacher')">👨‍🏫 Teach</button>
   <button onclick="showPage('requests')">📨 Enquiries</button>
+  <button onclick="showPage('bookings')">📅 Bookings</button>
+  <button onclick="showPage('homework')">📝 Homework</button>
+  <button onclick="showPage('progress')">📊 Progress</button>
+  <button onclick="showPage('messages')">💬 Messages</button>
+  <button onclick="showPage('profile')">👤 Profile</button>
+  <button onclick="toggleTheme()">🌙 / ☀️</button>
  </nav>
 </header>
 
 <main>
 
+<!-- HOME -->
+
 <section id="home" class="page active">
+
  <div class="hero">
   <h1>Find the <strong>Right Tutor</strong></h1>
-  <p>
-   Compare monthly prices, discover tuition deals,
-   and find online or in-person teachers.
-  </p>
+  <p>Explore subjects, compare monthly prices, discover tutors,
+     and plan your learning journey.</p>
   <button class="primary" onclick="showPage('teacher')">
    + Post a Tuition Offer
   </button>
  </div>
 
  <div class="stats">
-  <div class="stat">
-   <b id="teacherCount">0</b>
-   <div>Available Offers</div>
-  </div>
-  <div class="stat">
-   <b id="subjectCount">0</b>
-   <div>Subjects</div>
-  </div>
-  <div class="stat">
-   <b id="lowestPrice">—</b>
-   <div>Lowest Monthly Fee (SAR)</div>
-  </div>
+  <div class="stat"><b id="teacherCount">0</b><div>Available Offers</div></div>
+  <div class="stat"><b id="subjectCount">0</b><div>Subjects</div></div>
+  <div class="stat"><b id="lowestPrice">—</b><div>Lowest Monthly Fee (SAR)</div></div>
  </div>
 
  <h2>🔎 Find a Tutor</h2>
 
  <div class="filters">
   <div>
-   <label for="search">Search</label>
-   <input id="search" placeholder="Teacher or subject..."
-          oninput="renderListings()">
+   <label>Search</label>
+   <input id="search" placeholder="Teacher or subject..." oninput="renderListings()">
   </div>
-
   <div>
-   <label for="filterSubject">Subject</label>
+   <label>Subject</label>
    <select id="filterSubject" onchange="renderListings()">
     <option value="">All Subjects</option>
-    <option>Mathematics</option>
-    <option>Science</option>
-    <option>English</option>
-    <option>Arabic</option>
-    <option>Islamic Studies</option>
-    <option>Social Studies</option>
-    <option>Computer Studies</option>
-    <option>French</option>
-    <option>Other</option>
+    <option>Mathematics</option><option>Science</option>
+    <option>English</option><option>Arabic</option>
+    <option>Islamic Studies</option><option>Social Studies</option>
+    <option>Computer Studies</option><option>French</option><option>Other</option>
    </select>
   </div>
-
   <div>
-   <label for="filterGrade">Grade</label>
+   <label>Grade</label>
    <select id="filterGrade" onchange="renderListings()">
     <option value="">All Grades</option>
    </select>
   </div>
-
   <div>
-   <label for="filterMode">Tuition Type</label>
+   <label>Tuition Type</label>
    <select id="filterMode" onchange="renderListings()">
     <option value="">Online & In Person</option>
-    <option value="Online">Online</option>
-    <option value="In Person">In Person</option>
+    <option>Online</option><option>In Person</option>
    </select>
   </div>
-
   <div>
-   <label for="maxPrice">Maximum Monthly Fee (SAR)</label>
-   <input id="maxPrice" type="number" min="0"
-          placeholder="Any price" oninput="renderListings()">
+   <label>Maximum Fee (SAR)</label>
+   <input id="maxPrice" type="number" min="0" placeholder="Any price" oninput="renderListings()">
   </div>
-
   <div>
-   <label for="sort">Sort By</label>
+   <label>Sort By</label>
    <select id="sort" onchange="renderListings()">
     <option value="new">Newest</option>
     <option value="low">Lowest Price</option>
     <option value="high">Highest Price</option>
     <option value="name">Teacher Name</option>
+    <option value="rating">Highest Rating</option>
    </select>
   </div>
  </div>
@@ -262,134 +182,193 @@ footer{
  <div id="listings"></div>
 </section>
 
+<!-- TEACHER DASHBOARD -->
+
 <section id="teacher" class="page">
+
  <div class="panel">
   <h1>👨‍🏫 Teacher Dashboard</h1>
-  <p class="description">
-   Create a tuition offer that parents can compare.
-  </p>
+  <p class="description">Create a tuition offer that parents can compare.</p>
 
   <form id="offerForm" onsubmit="addOffer(event)">
    <div class="formGrid">
 
     <div>
-     <label for="teacherName">Teacher Display Name *</label>
-     <input id="teacherName" required maxlength="60"
-            placeholder="Example: Teacher Ahmed">
+     <label>Teacher Display Name *</label>
+     <input id="teacherName" required maxlength="60">
     </div>
 
     <div>
-     <label for="subject">Subject *</label>
+     <label>Subject *</label>
      <select id="subject" required>
       <option value="">Select Subject</option>
-      <option>Mathematics</option>
-      <option>Science</option>
-      <option>English</option>
-      <option>Arabic</option>
-      <option>Islamic Studies</option>
-      <option>Social Studies</option>
-      <option>Computer Studies</option>
-      <option>French</option>
-      <option>Other</option>
+      <option>Mathematics</option><option>Science</option>
+      <option>English</option><option>Arabic</option>
+      <option>Islamic Studies</option><option>Social Studies</option>
+      <option>Computer Studies</option><option>French</option><option>Other</option>
      </select>
     </div>
 
     <div>
-     <label for="minGrade">From Grade *</label>
+     <label>From Grade *</label>
      <select id="minGrade" required></select>
     </div>
 
     <div>
-     <label for="maxGrade">To Grade *</label>
+     <label>To Grade *</label>
      <select id="maxGrade" required></select>
     </div>
 
     <div>
-     <label for="mode">Tuition Type *</label>
-     <select id="mode" required>
-      <option value="Online">Online</option>
-      <option value="In Person">In Person</option>
-      <option value="Both">Both</option>
+     <label>Tuition Type *</label>
+     <select id="mode">
+      <option>Online</option>
+      <option>In Person</option>
+      <option>Both</option>
      </select>
     </div>
 
     <div>
-     <label for="city">City / Area</label>
-     <input id="city" maxlength="60"
-            placeholder="Example: Jazan">
+     <label>City / Area</label>
+     <input id="city" maxlength="60" placeholder="Example: Jazan">
     </div>
 
     <div>
-     <label for="price">Monthly Fee (SAR) *</label>
-     <input id="price" type="number" min="1" max="100000"
-            required placeholder="Example: 300">
+     <label>Monthly Fee (SAR) *</label>
+     <input id="price" type="number" min="1" max="100000" required>
     </div>
 
     <div>
-     <label for="discount">Discount (%)</label>
-     <input id="discount" type="number" min="0" max="90"
-            value="0">
+     <label>Discount (%)</label>
+     <input id="discount" type="number" min="0" max="90" value="0">
     </div>
 
     <div>
-     <label for="experience">Years of Experience</label>
-     <input id="experience" type="number" min="0" max="70"
-            value="0">
+     <label>Experience (Years)</label>
+     <input id="experience" type="number" min="0" max="70" value="0">
     </div>
 
     <div>
-     <label for="schedule">Available Times</label>
-     <input id="schedule" maxlength="100"
-            placeholder="Example: Sun–Thu, 5–7 PM">
+     <label>Available Times</label>
+     <input id="schedule" maxlength="100" placeholder="Sun–Thu, 5–7 PM">
     </div>
 
     <div class="full">
-     <label for="details">Offer Description *</label>
-     <textarea id="details" required maxlength="1000"
-       placeholder="Describe your teaching experience, lesson schedule, and what is included in the monthly fee."></textarea>
+     <label>Description *</label>
+     <textarea id="details" maxlength="1000" required></textarea>
     </div>
 
     <div class="full">
      <p class="help">
-      Use a professional display name. Do not publish personal
-      phone numbers, home addresses, or student information.
-      This prototype does not verify teacher identities.
+      This prototype does not verify teaching qualifications.
+      Do not publish private phone numbers or home addresses.
      </p>
-     <button class="primary" type="submit">
-      🚀 Publish Tuition Offer
-     </button>
+     <button class="primary" type="submit">🚀 Publish Offer</button>
     </div>
+
    </div>
   </form>
  </div>
 
  <div class="panel">
   <h2>📋 Published Offers</h2>
-  <p class="help">
-   This demo shows all offers stored in this browser.
-   It does not provide separate teacher accounts.
-  </p>
   <div id="myOffers"></div>
  </div>
+
 </section>
+
+<!-- ENQUIRIES -->
 
 <section id="requests" class="page">
  <div class="panel">
-  <h1>📨 Parent Enquiries</h1>
-  <p class="description">
-   View tuition enquiries created in this browser.
-   They are not sent to teachers online.
-  </p>
+  <h1>📨 Tuition Enquiries</h1>
+  <p class="description">Local demo enquiries. They are not delivered online.</p>
   <div id="requestList"></div>
+ </div>
+</section>
+
+<!-- BOOKINGS -->
+
+<section id="bookings" class="page">
+ <div class="panel">
+  <h1>📅 Lesson Bookings</h1>
+  <p class="help">Bookings are saved locally and do not reserve time with a real tutor.</p>
+  <div id="bookingList"></div>
+ </div>
+</section>
+
+<!-- HOMEWORK -->
+
+<section id="homework" class="page">
+ <div class="panel">
+  <h1>📝 Homework Planner</h1>
+  <form onsubmit="addHomework(event)">
+   <label>Homework Title</label>
+   <input id="homeworkTitle" maxlength="100" required>
+   <label>Subject</label>
+   <input id="homeworkSubject" maxlength="60" required>
+   <label>Due Date</label>
+   <input id="homeworkDue" type="date" required>
+   <button class="primary" type="submit">➕ Add Homework</button>
+  </form>
+  <div id="homeworkList"></div>
+ </div>
+</section>
+
+<!-- PROGRESS -->
+
+<section id="progress" class="page">
+ <div class="panel">
+  <h1>📊 Student Progress</h1>
+  <h2 id="progressSummary">0% Complete</h2>
+  <div class="progress"><div class="progressFill" id="progressFill"></div></div>
+  <div id="progressDetails"></div>
+ </div>
+</section>
+
+<!-- MESSAGES -->
+
+<section id="messages" class="page">
+ <div class="panel">
+  <h1>💬 Tuition Messages</h1>
+  <p class="help">Local notes and messages only. They are not sent to another person.</p>
+  <label>Conversation / Tutor</label>
+  <input id="messageRecipient" maxlength="60" placeholder="Tutor display name">
+  <label>Message</label>
+  <textarea id="messageText" maxlength="1000"></textarea>
+  <button class="primary" onclick="sendMessage()">💬 Save Message</button>
+  <div id="messageList"></div>
+ </div>
+</section>
+
+<!-- PROFILE -->
+
+<section id="profile" class="page">
+ <div class="panel">
+  <h1>👤 My Profile</h1>
+  <label>Display Name</label>
+  <input id="profileName" maxlength="40">
+  <label>Grade</label>
+  <select id="profileGrade"></select>
+  <label>Favorite Subject</label>
+  <select id="profileSubject">
+   <option>Mathematics</option><option>Science</option>
+   <option>English</option><option>Arabic</option>
+   <option>Computer Studies</option><option>Other</option>
+  </select>
+  <button class="primary" onclick="saveProfile()">💾 Save Profile</button>
+  <p class="help">Saved in this browser only.</p>
  </div>
 </section>
 
 </main>
 
 <footer>
- 🎓 Blox Tuisen Version 1.0 • Blox Studios<br>
- Browser prototype • No payments or online bookings
+ 🎓 BLOX TUITION VERSION 1.1 • BLOX STUDIOS
+ <p>Browser prototype • No real bookings, payments, or online messages</p>
 </footer>
+
+<!-- ENQUIRY MODAL -->
 
 <div id="enquiryModal" class="modal">
  <div class="modalContent">
@@ -397,39 +376,42 @@ footer{
    <h2>📨 Request Tuition</h2>
    <button onclick="closeModal()">✕</button>
   </div>
-
   <p id="selectedTutor" class="description"></p>
 
   <form onsubmit="submitEnquiry(event)">
-   <label for="parentName">Parent / Guardian Name *</label>
-   <input id="parentName" required maxlength="80">
-
-   <br><br>
-   <label for="studentGrade">Student Grade *</label>
+   <label>Parent / Guardian Display Name *</label>
+   <input id="parentName" maxlength="80" required>
+   <label>Student Grade</label>
    <select id="studentGrade" required></select>
-
-   <br><br>
-   <label for="preferredMode">Preferred Tuition Type *</label>
-   <select id="preferredMode" required>
-    <option>Online</option>
-    <option>In Person</option>
+   <label>Preferred Tuition Type</label>
+   <select id="preferredMode">
+    <option>Online</option><option>In Person</option>
    </select>
-
-   <br><br>
-   <label for="enquiryMessage">Message to Teacher</label>
-   <textarea id="enquiryMessage" maxlength="500"
-    placeholder="Ask about the timetable or teaching approach."></textarea>
-
-   <p class="help">
-    This is a local demonstration. Do not enter private
-    contact details or information identifying a child.
-    A parent or guardian should manage real tuition enquiries.
-   </p>
-
-   <button class="primary" type="submit">
-    Send Demo Enquiry
-   </button>
+   <label>Message</label>
+   <textarea id="enquiryMessage" maxlength="500"></textarea>
+   <p class="help">Use fictional test details. A parent or guardian should manage real tutoring arrangements.</p>
+   <button class="primary" type="submit">Save Demo Enquiry</button>
   </form>
+ </div>
+</div>
+
+<!-- BOOKING MODAL -->
+
+<div id="bookingModal" class="modal">
+ <div class="modalContent">
+  <div class="modalHead">
+   <h2>📅 Schedule Demo Lesson</h2>
+   <button onclick="closeBookingModal()">✕</button>
+  </div>
+  <p id="bookingTutor" class="description"></p>
+  <label>Date</label>
+  <input id="bookingDate" type="date">
+  <label>Time</label>
+  <input id="bookingTime" type="time">
+  <label>Lesson Subject</label>
+  <input id="bookingSubject" maxlength="80">
+  <p class="help">This does not contact or reserve a real tutor.</p>
+  <button class="primary" onclick="saveBooking()">📅 Save Booking</button>
  </div>
 </div>
 
@@ -438,72 +420,142 @@ footer{
 <script>
 "use strict";
 
+/* =========================================
+               BLOX TUITION 1.1
+========================================= */
+
 const $=id=>document.getElementById(id);
+
+/* ORIGINAL STORAGE KEYS */
 
 const OFFERS_KEY="blox_tuisen_offers_v1";
 const ENQUIRIES_KEY="blox_tuisen_enquiries_v1";
 
-function load(key){
+/* NEW STORAGE KEYS */
+
+const BOOKINGS_KEY="blox_tuition_bookings_11";
+const HOMEWORK_KEY="blox_tuition_homework_11";
+const MESSAGES_KEY="blox_tuition_messages_11";
+const REVIEWS_KEY="blox_tuition_reviews_11";
+const PROFILE_KEY="blox_tuition_profile_11";
+const THEME_KEY="blox_tuition_theme_11";
+
+/* =========================================
+                    DATA
+========================================= */
+
+function load(key,fallback=[]){
  try{
-  const data=JSON.parse(localStorage.getItem(key));
-  return Array.isArray(data)?data:[];
- }catch(e){
-  return [];
+  const value=JSON.parse(localStorage.getItem(key));
+  return value??fallback;
+ }catch(error){
+  return fallback;
  }
 }
 
 let offers=load(OFFERS_KEY);
 let enquiries=load(ENQUIRIES_KEY);
-let selectedOfferId=null;
+let bookings=load(BOOKINGS_KEY);
+let homework=load(HOMEWORK_KEY);
+let messages=load(MESSAGES_KEY);
+let reviews=load(REVIEWS_KEY);
 
-function save(){
- try{
-  localStorage.setItem(OFFERS_KEY,JSON.stringify(offers));
-  localStorage.setItem(ENQUIRIES_KEY,JSON.stringify(enquiries));
- }catch(e){
-  toast("Storage unavailable. Changes may not be saved.");
- }
-}
+let profile=load(PROFILE_KEY,{
+ name:"Student",
+ grade:5,
+ subject:"Mathematics"
+});
+
+let selectedOfferId=null;
+let selectedBookingOfferId=null;
 
 function id(){
  return Date.now().toString(36)+
   Math.random().toString(36).slice(2,9);
 }
 
-function toast(message){
- const element=$("toast");
- element.textContent=message;
- element.style.display="block";
- clearTimeout(toast.timer);
- toast.timer=setTimeout(()=>{
-  element.style.display="none";
- },3500);
+function save(){
+ try{
+  localStorage.setItem(OFFERS_KEY,JSON.stringify(offers));
+  localStorage.setItem(ENQUIRIES_KEY,JSON.stringify(enquiries));
+  localStorage.setItem(BOOKINGS_KEY,JSON.stringify(bookings));
+  localStorage.setItem(HOMEWORK_KEY,JSON.stringify(homework));
+  localStorage.setItem(MESSAGES_KEY,JSON.stringify(messages));
+  localStorage.setItem(REVIEWS_KEY,JSON.stringify(reviews));
+  localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));
+  return true;
+ }catch(error){
+  toast("Browser storage is full.");
+  return false;
+ }
 }
+
+function toast(text){
+ const box=$("toast");
+ box.textContent=text;
+ box.style.display="block";
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>box.style.display="none",3000);
+}
+
+function element(tag,className,text){
+ const node=document.createElement(tag);
+ if(className)node.className=className;
+ if(text!==undefined)node.textContent=String(text);
+ return node;
+}
+
+function money(value){
+ return Number(value).toLocaleString("en-SA")+" SAR";
+}
+
+function discountedPrice(o){
+ return Math.round(
+  Number(o.price)*(1-(Number(o.discount)||0)/100)
+ );
+}
+
+/* =========================================
+                 NAVIGATION
+========================================= */
 
 function showPage(name){
  document.querySelectorAll(".page").forEach(page=>{
   page.classList.toggle("active",page.id===name);
  });
 
- if(name==="home")renderListings();
- if(name==="teacher")renderMyOffers();
- if(name==="requests")renderEnquiries();
+ const renders={
+  home:renderListings,
+  teacher:renderMyOffers,
+  requests:renderEnquiries,
+  bookings:renderBookings,
+  homework:renderHomework,
+  progress:renderProgress,
+  messages:renderMessages,
+  profile:renderProfile
+ };
+
+ if(renders[name])renders[name]();
 
  window.scrollTo(0,0);
 }
 
+/* =========================================
+                 GRADES
+========================================= */
+
 function initializeGrades(){
- const selectors=[
-  $("filterGrade"),$("minGrade"),
-  $("maxGrade"),$("studentGrade")
+ const selects=[
+  $("filterGrade"),$("minGrade"),$("maxGrade"),
+  $("studentGrade"),$("profileGrade")
  ];
 
  for(let grade=1;grade<=12;grade++){
-  selectors.forEach(select=>{
+  selects.forEach(select=>{
    const option=document.createElement("option");
    option.value=grade;
    option.textContent="Grade "+grade;
-   select.append(option);
+   select.appendChild(option);
   });
  }
 
@@ -511,16 +563,9 @@ function initializeGrades(){
  $("maxGrade").value="6";
 }
 
-function discountedPrice(offer){
- return Math.round(
-  Number(offer.price)*
-  (1-Number(offer.discount)/100)
- );
-}
-
-function money(value){
- return Number(value).toLocaleString("en-SA")+" SAR";
-}
+/* =========================================
+                  OFFERS
+========================================= */
 
 function addOffer(event){
  event.preventDefault();
@@ -531,17 +576,17 @@ function addOffer(event){
  const discount=Number($("discount").value);
 
  if(minGrade>maxGrade){
-  toast("The starting grade cannot exceed the ending grade.");
+  toast("Starting grade cannot exceed ending grade.");
   return;
  }
 
  if(!Number.isFinite(price)||price<1||price>100000){
-  toast("Enter a valid monthly fee.");
+  toast("Invalid monthly price.");
   return;
  }
 
  if(!Number.isFinite(discount)||discount<0||discount>90){
-  toast("Discount must be between 0% and 90%.");
+  toast("Discount must be from 0% to 90%.");
   return;
  }
 
@@ -562,19 +607,20 @@ function addOffer(event){
  };
 
  if(!offer.name||!offer.description){
-  toast("Complete all required fields.");
+  toast("Complete required fields.");
   return;
  }
 
  offers.unshift(offer);
- save();
- $("offerForm").reset();
 
+ save();
+
+ $("offerForm").reset();
  $("minGrade").value="1";
  $("maxGrade").value="6";
  $("discount").value="0";
 
- toast("Tuition offer published in this browser!");
+ toast("Tuition offer saved!");
  showPage("home");
 }
 
@@ -589,6 +635,36 @@ function renderStats(){
   :"—";
 }
 
+/* =========================================
+                RATINGS
+========================================= */
+
+function offerReviews(offerId){
+ return reviews.filter(r=>r.offerId===offerId);
+}
+
+function ratingText(offerId){
+ const list=offerReviews(offerId);
+
+ if(!list.length)return "☆ No ratings yet";
+
+ const average=list.reduce((sum,r)=>sum+r.stars,0)/list.length;
+
+ return "⭐ "+average.toFixed(1)+" / 5 ("+list.length+")";
+}
+
+function ratingValue(offerId){
+ const list=offerReviews(offerId);
+
+ if(!list.length)return 0;
+
+ return list.reduce((sum,r)=>sum+r.stars,0)/list.length;
+}
+
+/* =========================================
+                SEARCH
+========================================= */
+
 function renderListings(){
  renderStats();
 
@@ -601,9 +677,9 @@ function renderListings(){
 
  let filtered=offers.filter(o=>{
   const matchesSearch=
-   o.name.toLowerCase().includes(search)||
-   o.subject.toLowerCase().includes(search)||
-   o.city.toLowerCase().includes(search);
+   String(o.name).toLowerCase().includes(search)||
+   String(o.subject).toLowerCase().includes(search)||
+   String(o.city||"").toLowerCase().includes(search);
 
   const matchesSubject=!subject||o.subject===subject;
 
@@ -623,32 +699,19 @@ function renderListings(){
   if(sort==="low")return discountedPrice(a)-discountedPrice(b);
   if(sort==="high")return discountedPrice(b)-discountedPrice(a);
   if(sort==="name")return a.name.localeCompare(b.name);
+  if(sort==="rating")return ratingValue(b.id)-ratingValue(a.id);
   return b.created-a.created;
  });
 
  const root=$("listings");
  root.replaceChildren();
 
- if(filtered.length===0){
-  const empty=document.createElement("div");
-  empty.className="empty";
-  empty.textContent=offers.length===0
-   ?"No teachers have posted yet. Create the first tuition offer!"
-   :"No offers match your search.";
-  root.append(empty);
+ if(!filtered.length){
+  root.append(element("div","empty","No matching tuition offers found."));
   return;
  }
 
- filtered.forEach(offer=>{
-  root.append(createTeacherCard(offer));
- });
-}
-
-function element(tag,className,text){
- const el=document.createElement(tag);
- if(className)el.className=className;
- if(text!==undefined)el.textContent=text;
- return el;
+ filtered.forEach(o=>root.append(createTeacherCard(o)));
 }
 
 function createTeacherCard(o){
@@ -656,11 +719,14 @@ function createTeacherCard(o){
 
  const top=element("div","teacherTop");
  const avatar=element("div","avatar","👨‍🏫");
+
  const identity=element("div");
  identity.append(
   element("h3","",o.name),
-  element("div","small",o.subject)
+  element("div","small",o.subject),
+  element("div","rating",ratingText(o.id))
  );
+
  top.append(avatar,identity);
 
  const tags=element("div","tags");
@@ -668,22 +734,15 @@ function createTeacherCard(o){
  [
   "Grades "+o.minGrade+"–"+o.maxGrade,
   o.mode,
-  o.city||"Location not specified",
+  o.city||"Area not specified",
   o.experience+" years experience"
- ].forEach(text=>{
-  tags.append(element("span","tag",text));
- });
+ ].forEach(text=>tags.append(element("span","tag",text)));
 
  const description=element("div","description",o.description);
-
- const schedule=element(
-  "div","small",
-  "🕒 "+(o.schedule||"Schedule: Ask teacher")
- );
+ const schedule=element("div","small","🕒 "+(o.schedule||"Ask about schedule"));
 
  const priceBox=element("div","priceBox");
- const price=element("div","price",money(discountedPrice(o))+"/month");
- priceBox.append(price);
+ priceBox.append(element("div","price",money(discountedPrice(o))+"/month"));
 
  if(o.discount>0){
   priceBox.append(
@@ -694,23 +753,31 @@ function createTeacherCard(o){
 
  const actions=element("div","cardActions");
 
- const enquire=element("button","primary","Request Tuition");
+ const enquire=element("button","primary","📨 Enquire");
  enquire.onclick=()=>openEnquiry(o.id);
 
- actions.append(enquire);
+ const booking=element("button","","📅 Plan Lesson");
+ booking.onclick=()=>openBooking(o.id);
 
- card.append(
-  top,tags,description,schedule,priceBox,actions
- );
+ const rate=element("button","","⭐ Rate");
+ rate.onclick=()=>rateTutor(o.id);
+
+ actions.append(enquire,booking,rate);
+
+ card.append(top,tags,description,schedule,priceBox,actions);
 
  return card;
 }
+
+/* =========================================
+                MY OFFERS
+========================================= */
 
 function renderMyOffers(){
  const root=$("myOffers");
  root.replaceChildren();
 
- if(offers.length===0){
+ if(!offers.length){
   root.append(element("div","empty","No offers published yet."));
   return;
  }
@@ -720,26 +787,61 @@ function renderMyOffers(){
 
   card.append(
    element("h3","",o.name+" — "+o.subject),
-   element("p","",
-    "Grades "+o.minGrade+"–"+o.maxGrade+
-    " • "+o.mode+" • "+money(discountedPrice(o))+"/month"
-   )
+   element("p","","Grades "+o.minGrade+"–"+o.maxGrade+
+    " • "+o.mode+" • "+money(discountedPrice(o))+"/month")
   );
 
   const remove=element("button","danger","Delete Offer");
+
   remove.onclick=()=>{
-   if(!confirm("Delete this tuition offer?"))return;
+   if(!confirm("Delete this local offer?"))return;
 
    offers=offers.filter(item=>item.id!==o.id);
    save();
    renderMyOffers();
-   toast("Offer deleted.");
   };
 
   card.append(remove);
   root.append(card);
  });
 }
+
+/* =========================================
+               TUTOR RATINGS
+========================================= */
+
+function rateTutor(offerId){
+ const offer=offers.find(o=>o.id===offerId);
+ if(!offer)return;
+
+ const value=prompt(
+  "Rate "+offer.name+" from 1 to 5 stars:"
+ );
+
+ if(value===null)return;
+
+ const stars=Number(value);
+
+ if(!Number.isInteger(stars)||stars<1||stars>5){
+  toast("Enter a whole number from 1 to 5.");
+  return;
+ }
+
+ reviews.push({
+  id:id(),
+  offerId,
+  stars,
+  created:Date.now()
+ });
+
+ save();
+ renderListings();
+ toast("⭐ Rating saved locally!");
+}
+
+/* =========================================
+               ENQUIRIES
+========================================= */
 
 function openEnquiry(offerId){
  const offer=offers.find(o=>o.id===offerId);
@@ -748,8 +850,8 @@ function openEnquiry(offerId){
  selectedOfferId=offerId;
 
  $("selectedTutor").textContent=
-  offer.name+" • "+offer.subject+" • "+
-  money(discountedPrice(offer))+"/month";
+  offer.name+" • "+offer.subject+
+  " • "+money(discountedPrice(offer))+"/month";
 
  $("studentGrade").value=String(offer.minGrade);
 
@@ -768,22 +870,18 @@ function submitEnquiry(event){
  event.preventDefault();
 
  const offer=offers.find(o=>o.id===selectedOfferId);
-
- if(!offer){
-  toast("Teacher offer not found.");
-  return;
- }
+ if(!offer)return;
 
  const grade=Number($("studentGrade").value);
  const mode=$("preferredMode").value;
 
  if(grade<offer.minGrade||grade>offer.maxGrade){
-  toast("This teacher does not teach the selected grade.");
+  toast("This tutor does not teach that grade.");
   return;
  }
 
  if(offer.mode!=="Both"&&offer.mode!==mode){
-  toast("This tuition type is not offered by the teacher.");
+  toast("This tuition type is unavailable.");
   return;
  }
 
@@ -802,7 +900,7 @@ function submitEnquiry(event){
  };
 
  if(!request.parent){
-  toast("Enter a parent or guardian name.");
+  toast("Enter a guardian display name.");
   return;
  }
 
@@ -810,10 +908,11 @@ function submitEnquiry(event){
  save();
 
  closeModal();
+
  $("parentName").value="";
  $("enquiryMessage").value="";
 
- toast("Demo enquiry saved! It was not sent online.");
+ toast("Demo enquiry saved locally!");
  showPage("requests");
 }
 
@@ -821,34 +920,29 @@ function renderEnquiries(){
  const root=$("requestList");
  root.replaceChildren();
 
- if(enquiries.length===0){
-  root.append(
-   element("div","empty","No enquiries have been created.")
-  );
+ if(!enquiries.length){
+  root.append(element("div","empty","No enquiries yet."));
   return;
  }
 
- enquiries.forEach(request=>{
+ enquiries.forEach(r=>{
   const card=element("div","offer");
 
   card.append(
-   element("h3","",request.teacher+" — "+request.subject),
-   element("p","",
-    "Parent: "+request.parent+
-    "\nGrade: "+request.grade+
-    "\nTuition: "+request.mode+
-    "\nMonthly Fee: "+money(request.monthlyFee)+
-    "\nStatus: "+request.status
-   ),
-   element("p","",request.message||"No message provided.")
+   element("h3","",r.teacher+" — "+r.subject),
+   element("p","","Guardian: "+r.parent+
+    "\nGrade: "+r.grade+
+    "\nType: "+r.mode+
+    "\nFee: "+money(r.monthlyFee)+
+    "\nStatus: "+r.status),
+   element("p","",r.message||"No message")
   );
 
-  const remove=element("button","danger","Delete Enquiry");
+  const remove=element("button","danger","Delete");
 
   remove.onclick=()=>{
-   if(!confirm("Delete this enquiry?"))return;
-
-   enquiries=enquiries.filter(r=>r.id!==request.id);
+   if(!confirm("Delete enquiry?"))return;
+   enquiries=enquiries.filter(x=>x.id!==r.id);
    save();
    renderEnquiries();
   };
@@ -858,17 +952,349 @@ function renderEnquiries(){
  });
 }
 
+/* =========================================
+             LESSON BOOKINGS
+========================================= */
+
+function openBooking(offerId){
+ const offer=offers.find(o=>o.id===offerId);
+ if(!offer)return;
+
+ selectedBookingOfferId=offerId;
+
+ $("bookingTutor").textContent=
+  offer.name+" — "+offer.subject;
+
+ $("bookingSubject").value=offer.subject;
+
+ $("bookingModal").classList.add("open");
+}
+
+function closeBookingModal(){
+ $("bookingModal").classList.remove("open");
+ selectedBookingOfferId=null;
+}
+
+function saveBooking(){
+ const offer=offers.find(o=>o.id===selectedBookingOfferId);
+ if(!offer)return;
+
+ const date=$("bookingDate").value;
+ const time=$("bookingTime").value;
+ const subject=$("bookingSubject").value.trim();
+
+ if(!date||!time||!subject){
+  toast("Complete booking details.");
+  return;
+ }
+
+ bookings.unshift({
+  id:id(),
+  offerId:offer.id,
+  tutor:offer.name,
+  subject,
+  date,
+  time,
+  status:"Demo booking — not confirmed",
+  created:Date.now()
+ });
+
+ save();
+ closeBookingModal();
+
+ $("bookingDate").value="";
+ $("bookingTime").value="";
+
+ toast("📅 Demo booking saved!");
+ showPage("bookings");
+}
+
+function renderBookings(){
+ const root=$("bookingList");
+ root.replaceChildren();
+
+ if(!bookings.length){
+  root.append(element("div","empty","No lessons planned."));
+  return;
+ }
+
+ bookings.forEach(booking=>{
+  const card=element("div","offer");
+
+  card.append(
+   element("h3","",booking.tutor+" — "+booking.subject),
+   element("p","","📅 "+booking.date+" at "+booking.time),
+   element("p","",booking.status)
+  );
+
+  const when=new Date(booking.date+"T"+booking.time);
+
+  if(Number.isFinite(when.getTime())){
+   const hours=(when-Date.now())/3600000;
+
+   if(hours>=0&&hours<=24){
+    card.append(element("p","discount","🔔 Lesson planned within 24 hours!"));
+   }
+  }
+
+  const remove=element("button","danger","Cancel Demo Booking");
+  remove.onclick=()=>{
+   if(!confirm("Remove this booking?"))return;
+   bookings=bookings.filter(b=>b.id!==booking.id);
+   save();
+   renderBookings();
+  };
+
+  card.append(remove);
+  root.append(card);
+ });
+}
+
+/* =========================================
+             HOMEWORK PLANNER
+========================================= */
+
+function addHomework(event){
+ event.preventDefault();
+
+ const title=$("homeworkTitle").value.trim();
+ const subject=$("homeworkSubject").value.trim();
+ const due=$("homeworkDue").value;
+
+ if(!title||!subject||!due)return;
+
+ homework.unshift({
+  id:id(),
+  title,
+  subject,
+  due,
+  completed:false
+ });
+
+ save();
+
+ $("homeworkTitle").value="";
+ $("homeworkSubject").value="";
+ $("homeworkDue").value="";
+
+ renderHomework();
+ toast("Homework added!");
+}
+
+function renderHomework(){
+ const root=$("homeworkList");
+ root.replaceChildren();
+
+ if(!homework.length){
+  root.append(element("div","empty","No homework yet."));
+  return;
+ }
+
+ homework.forEach(task=>{
+  const card=element("div","offer");
+
+  card.append(
+   element("h3","",task.title),
+   element("p","",task.subject+" • Due: "+task.due),
+   element("p","",task.completed?"✅ Completed":"⏳ Not completed")
+  );
+
+  const toggle=element(
+   "button",
+   task.completed?"":"green",
+   task.completed?"Mark Incomplete":"✅ Complete"
+  );
+
+  toggle.onclick=()=>{
+   task.completed=!task.completed;
+   save();
+   renderHomework();
+  };
+
+  const remove=element("button","danger","Delete");
+  remove.onclick=()=>{
+   homework=homework.filter(t=>t.id!==task.id);
+   save();
+   renderHomework();
+  };
+
+  card.append(toggle,remove);
+  root.append(card);
+ });
+}
+
+/* =========================================
+              PROGRESS TRACKING
+========================================= */
+
+function renderProgress(){
+ const total=homework.length;
+ const complete=homework.filter(t=>t.completed).length;
+ const percent=total?Math.round(complete/total*100):0;
+
+ $("progressSummary").textContent=
+  percent+"% Homework Complete";
+
+ $("progressFill").style.width=percent+"%";
+
+ const root=$("progressDetails");
+ root.replaceChildren();
+
+ root.append(
+  element("h3","","Completed: "+complete+" / "+total),
+  element("p","description",
+   "Track your progress by completing tasks in your homework planner.")
+ );
+
+ const subjects=[...new Set(homework.map(t=>t.subject))];
+
+ subjects.forEach(subject=>{
+  const tasks=homework.filter(t=>t.subject===subject);
+  const done=tasks.filter(t=>t.completed).length;
+
+  root.append(
+   element("div","offer",
+    subject+": "+done+" / "+tasks.length+" completed")
+  );
+ });
+}
+
+/* =========================================
+              LOCAL MESSAGES
+========================================= */
+
+function sendMessage(){
+ const recipient=$("messageRecipient").value.trim();
+ const text=$("messageText").value.trim();
+
+ if(!recipient||!text){
+  toast("Enter a recipient label and message.");
+  return;
+ }
+
+ messages.unshift({
+  id:id(),
+  recipient,
+  text,
+  sender:profile.name,
+  created:Date.now()
+ });
+
+ save();
+
+ $("messageText").value="";
+ renderMessages();
+
+ toast("Message saved locally — not sent online.");
+}
+
+function renderMessages(){
+ const root=$("messageList");
+ root.replaceChildren();
+
+ if(!messages.length){
+  root.append(element("div","empty","No local messages yet."));
+  return;
+ }
+
+ messages.forEach(m=>{
+  const card=element("div","offer");
+
+  card.append(
+   element("h3","","To: "+m.recipient),
+   element("p","",m.text),
+   element("p","small",
+    "By "+m.sender+" • "+new Date(m.created).toLocaleString())
+  );
+
+  const remove=element("button","danger","Delete");
+  remove.onclick=()=>{
+   messages=messages.filter(x=>x.id!==m.id);
+   save();
+   renderMessages();
+  };
+
+  card.append(remove);
+  root.append(card);
+ });
+}
+
+/* =========================================
+                 PROFILE
+========================================= */
+
+function renderProfile(){
+ $("profileName").value=profile.name;
+ $("profileGrade").value=profile.grade;
+ $("profileSubject").value=profile.subject;
+}
+
+function saveProfile(){
+ const name=$("profileName").value.trim();
+ const grade=Number($("profileGrade").value);
+ const subject=$("profileSubject").value;
+
+ if(!name){
+  toast("Enter a display name.");
+  return;
+ }
+
+ profile={name,grade,subject};
+ save();
+ toast("👤 Profile saved!");
+}
+
+/* =========================================
+                THEME
+========================================= */
+
+function toggleTheme(){
+ document.body.classList.toggle("light");
+
+ localStorage.setItem(
+  THEME_KEY,
+  document.body.classList.contains("light")
+   ?"light"
+   :"dark"
+ );
+}
+
+/* =========================================
+             CLOSE MODALS
+========================================= */
+
 $("enquiryModal").addEventListener("click",event=>{
  if(event.target===$("enquiryModal"))closeModal();
 });
 
-document.addEventListener("keydown",event=>{
- if(event.key==="Escape")closeModal();
+$("bookingModal").addEventListener("click",event=>{
+ if(event.target===$("bookingModal"))closeBookingModal();
 });
 
-initializeGrades();
-renderListings();
-</script>
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"){
+  closeModal();
+  closeBookingModal();
+ }
+});
 
+/* =========================================
+                 STARTUP
+========================================= */
+
+initializeGrades();
+
+if(localStorage.getItem(THEME_KEY)==="light"){
+ document.body.classList.add("light");
+}
+
+renderListings();
+
+/* =========================================
+             BLOX TUITION 1.1
+               BLOX STUDIOS
+========================================= */
+
+</script>
 </body>
 </html>
