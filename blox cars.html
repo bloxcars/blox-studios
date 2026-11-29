@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blox Cars v1.9 | Blox Studios</title>
+<title>Blox Cars v1.9 | Winter Event</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071322;color:white;font-family:Arial,sans-serif;overflow:hidden}
+body{margin:0;background:#071322;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 button,input,select{font:inherit}
 button{border:0;border-radius:10px;background:#2387ef;color:white;padding:10px 13px;font-weight:bold;cursor:pointer}
 button:hover{filter:brightness(1.15)}
@@ -15,7 +15,7 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #54769c;
 label{display:block;text-align:left;font-size:13px;color:#d4e3f6}
 .hidden{display:none!important}
 #game{position:fixed;inset:0}
-#hud{position:fixed;left:12px;top:12px;background:#08172de9;padding:13px;border:1px solid #41658e;border-radius:13px;line-height:1.65;font-size:13px;min-width:205px}
+#hud{position:fixed;left:12px;top:12px;background:#08172de9;padding:13px;border:1px solid #41658e;border-radius:13px;font-size:13px;line-height:1.55;min-width:205px}
 .bar{height:9px;background:#263348;border-radius:9px;overflow:hidden;margin:3px 0 8px}
 .fill{height:100%;width:100%}
 #health{background:#33d86f}
@@ -25,16 +25,16 @@ label{display:block;text-align:left;font-size:13px;color:#d4e3f6}
 #toolbar button{background:#162b48;border:1px solid #49678e}
 #abilities{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:8px;background:#08172de9;border-radius:12px}
 #abilities button{min-width:49px;background:#355783}
-#quest{position:fixed;bottom:82px;left:12px;max-width:300px;background:#08172de9;padding:12px;border-radius:12px;font-size:13px}
-#toast{position:fixed;top:105px;left:50%;transform:translateX(-50%);background:#123455;border:1px solid #6bb8ff;padding:12px 20px;border-radius:12px;z-index:12;text-align:center;max-width:90vw}
+#quest{position:fixed;bottom:82px;left:12px;max-width:310px;background:#08172de9;padding:12px;border-radius:12px;font-size:13px}
+#toast{position:fixed;top:110px;left:50%;transform:translateX(-50%);background:#123455;border:1px solid #6bb8ff;padding:12px 20px;border-radius:12px;z-index:12;text-align:center;max-width:90vw}
 #modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:20;padding:15px}
 #modal.open{display:grid}
-#window{width:min(750px,100%);max-height:88vh;overflow:auto;background:#12223b;border:1px solid #58739b;border-radius:19px;padding:22px}
+#window{width:min(760px,100%);max-height:88vh;overflow:auto;background:#12223b;border:1px solid #58739b;border-radius:19px;padding:22px}
 .card{padding:14px;border-radius:12px;border:1px solid #415d83;background:#1b3151;margin:10px 0}
 .card p{color:#c4d1e3;line-height:1.5}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #auth{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at top,#21518c,#071322 70%);padding:18px;overflow:auto}
-.auth-card{width:min(455px,100%);background:#11233df2;border:1px solid #537db1;padding:25px;border-radius:20px;box-shadow:0 20px 80px #0009}
+.auth-card{width:min(455px,100%);background:#11233df2;border:1px solid #537db1;padding:25px;border-radius:20px}
 .auth-card h1{text-align:center;color:#80c5ff;margin:0}
 .auth-card h3{text-align:center}
 .auth-tabs{display:flex;gap:8px;margin:18px 0}
@@ -49,45 +49,68 @@ label{display:block;text-align:left;font-size:13px;color:#d4e3f6}
 #start p{line-height:1.8}
 #mobile{display:none;position:fixed;right:7px;bottom:90px;grid-template-columns:repeat(3,44px);gap:5px}
 #mobile button{height:44px;background:#174477cf}
+
+/* IMPROVED WINTER DECORATIONS */
+.snowflake{
+position:fixed;
+top:-30px;
+pointer-events:none;
+z-index:5;
+color:#fff;
+text-shadow:0 0 8px #a5eaff,0 0 16px #72cfff;
+animation:snowfall linear infinite;
+}
+@keyframes snowfall{
+from{transform:translateY(-10vh) rotate(0deg)}
+to{transform:translateY(115vh) rotate(360deg)}
+}
+#eventBanner{
+position:fixed;
+top:8px;
+left:50%;
+transform:translateX(-50%);
+z-index:8;
+background:linear-gradient(90deg,#164b83,#348ec7);
+border:1px solid #a3eeff;
+border-radius:12px;
+padding:8px 17px;
+font-size:12px;
+font-weight:bold;
+pointer-events:none;
+text-align:center;
+box-shadow:0 0 18px #56bdff44;
+}
 @media(max-width:700px){
 #hud{font-size:10px;min-width:140px;padding:8px}
-#toolbar{top:165px;right:6px;gap:4px}
+#toolbar{top:170px;right:6px;gap:4px}
 #toolbar button{font-size:10px;padding:6px}
 #abilities{bottom:4px;padding:5px;gap:3px}
 #abilities button{min-width:39px;font-size:10px;padding:8px}
 #mobile{display:grid}
 #quest{bottom:145px;font-size:10px}
+#eventBanner{top:auto;bottom:58px;font-size:9px;padding:5px 8px}
 }
 </style>
 </head>
 <body>
 
-<!-- ACCOUNT SCREEN -->
-
 <section id="auth">
 <div class="auth-card">
 <h1>🚗 BLOX CARS</h1>
 <h3>Blox Studios Account</h3>
-
 <div class="auth-tabs">
-<button type="button" id="signInTab" class="active">Sign In</button>
-<button type="button" id="signUpTab">Sign Up</button>
+<button id="signInTab" class="active" type="button">Sign In</button>
+<button id="signUpTab" type="button">Sign Up</button>
 </div>
-
 <form id="authForm">
-
-<label for="username">Username</label>
-<input id="username" required minlength="3" maxlength="20" autocomplete="username" placeholder="Your Blox Cars username">
-
-<label for="password">Password</label>
-<input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Your password">
-
+<label>Username</label>
+<input id="username" required minlength="3" maxlength="20" autocomplete="username" placeholder="Username">
+<label>Password</label>
+<input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Password">
 <div id="signupFields" class="hidden">
-
-<label for="confirmPassword">Confirm Password</label>
-<input id="confirmPassword" type="password" placeholder="Repeat your password">
-
-<label for="country">Country</label>
+<label>Confirm Password</label>
+<input id="confirmPassword" type="password" placeholder="Repeat password">
+<label>Country</label>
 <select id="country">
 <option value="SA">🇸🇦 Saudi Arabia</option>
 <option value="AE">🇦🇪 United Arab Emirates</option>
@@ -97,50 +120,34 @@ label{display:block;text-align:left;font-size:13px;color:#d4e3f6}
 <option value="BH">🇧🇭 Bahrain</option>
 <option value="OM">🇴🇲 Oman</option>
 <option value="JO">🇯🇴 Jordan</option>
-<option value="IQ">🇮🇶 Iraq</option>
 <option value="US">🇺🇸 United States</option>
 <option value="GB">🇬🇧 United Kingdom</option>
-<option value="IN">🇮🇳 India</option>
-<option value="PK">🇵🇰 Pakistan</option>
-<option value="OTHER">🌍 Other Country</option>
+<option value="OTHER">🌍 Other</option>
 </select>
-
-<label for="religion">Religion (optional)</label>
+<label>Religion (optional)</label>
 <select id="religion">
 <option value="">Prefer not to say</option>
-<option value="Islam">☪️ Islam</option>
-<option value="Christianity">✝️ Christianity</option>
-<option value="Hinduism">🕉️ Hinduism</option>
-<option value="Buddhism">☸️ Buddhism</option>
-<option value="Judaism">✡️ Judaism</option>
+<option value="Islam">Islam</option>
+<option value="Christianity">Christianity</option>
+<option value="Hinduism">Hinduism</option>
+<option value="Buddhism">Buddhism</option>
+<option value="Judaism">Judaism</option>
 <option value="Other">Other</option>
 <option value="None">No religion</option>
 </select>
-
-<p class="note">
-If Islam is selected, the Events menu shows Eid al-Fitr, Eid al-Adha, and national days only. You can change your preferences later.
-</p>
-
 </div>
-
 <p id="authError" class="error"></p>
-
 <button id="authSubmit" class="auth-submit" type="submit">SIGN IN</button>
-
 </form>
-
 <p class="note">
-This is a local browser demo. Accounts do not transfer between devices.
-Religion is optional and stored only in this browser.
-Do not use a password from another website.
+Local browser accounts only. Progress does not sync between devices.
+Religion is optional. Don't reuse an important password.
 </p>
-
 </div>
 </section>
 
-<!-- GAME -->
-
 <div id="game"></div>
+<div id="eventBanner" class="hidden">❄️ WINTER EVENT — SNOW BOSS INVASION ❄️</div>
 
 <div id="hud">
 <div id="information">Loading...</div>
@@ -156,7 +163,7 @@ Do not use a password from another website.
 <button onclick="openMenu('items')">🎒 Items</button>
 <button onclick="openMenu('rebirth')">🔄 Rebirth</button>
 <button onclick="openMenu('travel')">🏝 Islands</button>
-<button onclick="openMenu('events')">🎉 Events</button>
+<button onclick="openMenu('events')">❄️ Snow Event</button>
 <button onclick="openMenu('settings')">⚙️ Settings</button>
 <button onclick="save(true)">💾 Save</button>
 <button onclick="signOut()">🚪 Sign Out</button>
@@ -199,7 +206,7 @@ Do not use a password from another website.
 🌴 Jungle • 🏜️ Benge • ❄️ Ice<br>
 ✈️ Flyer • 🚌 Rus • 🛻 Slap<br>
 ⚔️ Swords • 🔫 Guns • 👑 Bosses<br>
-🎉 Events • 📊 Stats • 🎒 Items • 🔄 Rebirths
+❄️ Snow Boss Invasion • 💎 Snowflake Shop
 </p>
 <button id="play">▶ PLAY BLOX CARS</button>
 <p>WASD Move · J Attack · E Quests · Z X C F V Abilities</p>
@@ -210,279 +217,90 @@ Do not use a password from another website.
 <script>
 "use strict";
 
-/* =====================================
-   BLOX CARS VERSION 1.9
-===================================== */
+/* ==========================================
+   BLOX CARS v1.9
+   WINTER EVENT DECORATION FIX
+========================================== */
 
 const $=id=>document.getElementById(id);
 const random=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-const ACCOUNT_KEY="blox_cars_v19_eid_accounts";
-const SESSION_KEY="blox_cars_v19_eid_session";
-
+const ACCOUNT_KEY="blox_cars_v19_snow_accounts";
+const SESSION_KEY="blox_cars_v19_snow_session";
 const MAX_LEVEL=150;
 const QUEST_XP_MULTIPLIER=3;
-
 const NPC_DISTANCE=22;
 const NPC_DETECTION=9;
 const NPC_ATTACK=3.3;
 const SAFE_RADIUS=36;
 
-/* =====================================
-   COUNTRY DATA
-===================================== */
+const SNOW_EVENT_START="2026-11-29";
+const SNOW_EVENT_END="2026-12-01";
+const SNOW_BOSS_LEVEL=60;
+const SNOW_BOSS_HP=1600;
+const SNOW_BOSS_DAMAGE=35;
+const SNOWFLAKE_ROLL_PRICE=200;
 
-const COUNTRY_NAMES={
-SA:"Saudi Arabia",
-AE:"United Arab Emirates",
-EG:"Egypt",
-KW:"Kuwait",
-QA:"Qatar",
-BH:"Bahrain",
-OM:"Oman",
-JO:"Jordan",
-IQ:"Iraq",
-US:"United States",
-GB:"United Kingdom",
-IN:"India",
-PK:"Pakistan",
-OTHER:"Other Country"
+/* EVENT CLOCK */
+
+function saudiParts(){
+const p=new Intl.DateTimeFormat("en-US",{
+timeZone:"Asia/Riyadh",
+year:"numeric",
+month:"2-digit",
+day:"2-digit",
+hour:"2-digit",
+hourCycle:"h23"
+}).formatToParts(new Date());
+
+const value=t=>p.find(x=>x.type===t)?.value||"00";
+
+return{
+date:value("year")+"-"+value("month")+"-"+value("day"),
+hour:value("hour")
 };
-
-/* =====================================
-   REAL-WORLD EVENTS
-===================================== */
-
-const EVENTS=[
-
-{
-id:"eid_fitr",
-type:"eid_fitr",
-name:"🌙 Eid al-Fitr",
-country:null,
-calendar:"islamic",
-month:10,
-startDay:1,
-endDay:3,
-description:"Celebrate Eid al-Fitr with a special quest.",
-target:"Monkey",
-count:5,
-cash:1500,
-xp:3000
-},
-
-{
-id:"eid_adha",
-type:"eid_adha",
-name:"🐑 Eid al-Adha",
-country:null,
-calendar:"islamic",
-month:12,
-startDay:10,
-endDay:13,
-description:"Complete a special Eid al-Adha challenge.",
-target:"Gorilla",
-count:5,
-cash:2500,
-xp:4500
-},
-
-{
-id:"sa_national",
-type:"national_day",
-name:"🇸🇦 Saudi National Day",
-country:"SA",
-calendar:"gregorian",
-month:9,
-startDay:23,
-endDay:23,
-description:"Celebrate Saudi National Day with a regional challenge.",
-target:"Monkey",
-count:5,
-cash:2000,
-xp:2500
-},
-
-{
-id:"uae_national",
-type:"national_day",
-name:"🇦🇪 UAE National Day",
-country:"AE",
-calendar:"gregorian",
-month:12,
-startDay:2,
-endDay:3,
-description:"Celebrate UAE National Day with a regional challenge.",
-target:"Noob",
-count:3,
-cash:2500,
-xp:3000
-},
-
-{
-id:"egypt_national",
-type:"national_day",
-name:"🇪🇬 Egypt National Day",
-country:"EG",
-calendar:"gregorian",
-month:7,
-startDay:23,
-endDay:23,
-description:"Celebrate Egypt's national day.",
-target:"Monkey",
-count:5,
-cash:2000,
-xp:2500
-},
-
-{
-id:"winter",
-type:"seasonal",
-name:"❄️ Winter Festival",
-country:null,
-calendar:"gregorian",
-month:12,
-startDay:1,
-endDay:31,
-description:"Complete winter challenges on Ice Island.",
-target:"Snow Man",
-count:3,
-cash:4000,
-xp:4500
 }
 
-];
-
-/* =====================================
-   EVENT CALENDAR
-===================================== */
-
-function islamicDate(){
-try{
-const parts=new Intl.DateTimeFormat(
-"en-u-ca-islamic-umalqura",
-{
-month:"numeric",
-day:"numeric",
-timeZone:"Asia/Riyadh"
-}
-).formatToParts(new Date());
-
-const month=Number(parts.find(p=>p.type==="month")?.value);
-const day=Number(parts.find(p=>p.type==="day")?.value);
-
-if(!Number.isFinite(month)||!Number.isFinite(day)){
-return null;
+function snowEventActive(){
+const date=saudiParts().date;
+return date>=SNOW_EVENT_START&&date<=SNOW_EVENT_END;
 }
 
-return {month,day};
-}catch(error){
-return null;
-}
-}
-
-function eventActive(event){
-const now=new Date();
-
-let month;
-let day;
-
-if(event.calendar==="islamic"){
-const hijri=islamicDate();
-if(!hijri)return false;
-
-month=hijri.month;
-day=hijri.day;
-}else{
-month=now.getMonth()+1;
-day=now.getDate();
+function hourlyEventId(){
+const p=saudiParts();
+return p.date+"-"+p.hour;
 }
 
-return month===event.month&&
-day>=event.startDay&&
-day<=event.endDay;
-}
-
-function eventAllowed(event){
-if(!player)return false;
-
-if(!eventActive(event))return false;
-
-if(event.country&&event.country!==player.country){
-return false;
-}
-
-/* ISLAM EVENT FILTER */
-
-if(player.religion==="Islam"){
-const allowedTypes=[
-"eid_fitr",
-"eid_adha",
-"national_day"
-];
-
-if(!allowedTypes.includes(event.type)){
-return false;
-}
-}
-
-/* PLAYER EVENT SETTINGS */
-
-if(player.disabledEvents.includes(event.id)){
-return false;
-}
-
-return true;
-}
-
-/* =====================================
-   ACCOUNT SYSTEM
-===================================== */
-
-let authMode="signin";
-let currentUser=null;
-let player=null;
+/* PLAYER */
 
 function fresh(rebirth=0){
 return{
-level:1,
-xp:0,
-cash:0,
-rebirth,
-x:-390,
-z:0,
-hp:120,
-energy:100,
-equipped:"Karate",
-owned:["Karate"],
-stats:{
-melee:0,
-defense:0,
-sword:0,
-gun:0,
-car:0
-},
-statPoints:0,
-items:{},
-kills:0,
-questsDone:0,
-quest:null,
-country:"SA",
-religion:"",
-disabledEvents:[],
-eventQuest:null,
-completedEvents:{}
+level:1,xp:0,cash:0,rebirth,
+x:-390,z:0,hp:120,energy:100,
+equipped:"Karate",owned:["Karate"],
+stats:{melee:0,defense:0,sword:0,gun:0,car:0},
+statPoints:0,items:{},kills:0,questsDone:0,quest:null,
+country:"SA",religion:"",
+snowflakes:0,
+snowEventEnabled:true,
+snowBossKills:{},
+boosts:{},
+rolls:0
 };
 }
+
+let player=null;
+let currentUser=null;
+let authMode="signin";
+
+/* ACCOUNT SYSTEM */
 
 function accounts(){
 try{
 const data=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||"{}");
-return data&&typeof data==="object"&&!Array.isArray(data)?data:{};
-}catch{
-return {};
-}
+return data&&typeof data==="object"?data:{};
+}catch{return {}}
 }
 
 function storeAccounts(data){
@@ -490,123 +308,93 @@ localStorage.setItem(ACCOUNT_KEY,JSON.stringify(data));
 }
 
 function encode64(bytes){
-let text="";
-for(const n of bytes)text+=String.fromCharCode(n);
-return btoa(text);
+let s="";
+for(const byte of bytes)s+=String.fromCharCode(byte);
+return btoa(s);
 }
 
-async function hashPassword(password,salt){
+async function passwordHash(password,salt){
 const encoder=new TextEncoder();
 
 const key=await crypto.subtle.importKey(
-"raw",
-encoder.encode(password),
-"PBKDF2",
-false,
-["deriveBits"]
+"raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]
 );
 
-const bits=await crypto.subtle.deriveBits(
-{
+const bits=await crypto.subtle.deriveBits({
 name:"PBKDF2",
 salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),
 iterations:120000,
 hash:"SHA-256"
-},
-key,
-256
-);
+},key,256);
 
 return encode64(new Uint8Array(bits));
 }
 
 function showAuth(mode="signin"){
 authMode=mode;
-
 $("auth").classList.remove("hidden");
 $("signupFields").classList.toggle("hidden",mode!=="signup");
-
 $("signInTab").classList.toggle("active",mode==="signin");
 $("signUpTab").classList.toggle("active",mode==="signup");
-
-$("authSubmit").textContent=
-mode==="signup"?"CREATE ACCOUNT":"SIGN IN";
-
-$("password").autocomplete=
-mode==="signup"?"new-password":"current-password";
-
-$("authError").textContent="";
+$("authSubmit").textContent=mode==="signup"?"CREATE ACCOUNT":"SIGN IN";
 $("password").value="";
 $("confirmPassword").value="";
+$("authError").textContent="";
 }
 
 $("signInTab").onclick=()=>showAuth("signin");
 $("signUpTab").onclick=()=>showAuth("signup");
 
-$("authForm").onsubmit=async event=>{
-event.preventDefault();
+$("authForm").onsubmit=async e=>{
+e.preventDefault();
 
 const username=$("username").value.trim();
 const id=username.toLowerCase();
 const password=$("password").value;
+const data=accounts();
 
 $("authError").textContent="";
 $("authSubmit").disabled=true;
 
 try{
 if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){
-throw new Error("Use 3–20 letters, numbers or underscores.");
+throw Error("Username must have 3–20 letters, numbers or underscores.");
 }
 
 if(password.length<6){
-throw new Error("Password must have at least 6 characters.");
+throw Error("Password must have at least 6 characters.");
 }
-
-const data=accounts();
 
 if(authMode==="signup"){
-if(data[id]){
-throw new Error("That username already exists.");
-}
+if(data[id])throw Error("Username already exists.");
 
 if(password!==$("confirmPassword").value){
-throw new Error("Passwords do not match.");
+throw Error("Passwords do not match.");
 }
 
-const salt=encode64(
-crypto.getRandomValues(new Uint8Array(16))
-);
-
+const salt=encode64(crypto.getRandomValues(new Uint8Array(16)));
 const progress=fresh();
-
 progress.country=$("country").value;
 progress.religion=$("religion").value;
 
 data[id]={
 username,
 salt,
-passwordHash:await hashPassword(password,salt),
+hash:await passwordHash(password,salt),
 progress
 };
 
 storeAccounts(data);
 }else{
-if(!data[id]){
-throw new Error("Account not found. Sign up first.");
-}
+if(!data[id])throw Error("Account not found.");
 
-const hash=await hashPassword(password,data[id].salt);
-
-if(hash!==data[id].passwordHash){
-throw new Error("Incorrect password.");
-}
+const hash=await passwordHash(password,data[id].salt);
+if(hash!==data[id].hash)throw Error("Incorrect password.");
 }
 
 login(id);
-
 }catch(error){
-$("authError").textContent=
-error.message||"Authentication failed.";
+$("authError").textContent=error.message||"Account error.";
 }finally{
 $("authSubmit").disabled=false;
 }
@@ -619,37 +407,18 @@ if(!account)return;
 currentUser=id;
 sessionStorage.setItem(SESSION_KEY,id);
 
-player={
-...fresh(),
-...(account.progress||{})
-};
+player={...fresh(),...(account.progress||{})};
+player.stats={...fresh().stats,...(account.progress?.stats||{})};
 
-player.stats={
-...fresh().stats,
-...(account.progress?.stats||{})
-};
-
-if(!Array.isArray(player.owned)){
-player.owned=["Karate"];
-}
-
-if(!Array.isArray(player.disabledEvents)){
-player.disabledEvents=[];
-}
-
-if(!player.items||typeof player.items!=="object"){
-player.items={};
-}
-
-if(!player.completedEvents||typeof player.completedEvents!=="object"){
-player.completedEvents={};
-}
+if(!Array.isArray(player.owned))player.owned=["Karate"];
+if(!player.items||typeof player.items!=="object")player.items={};
+if(!player.snowBossKills||typeof player.snowBossKills!=="object")player.snowBossKills={};
+if(!player.boosts||typeof player.boosts!=="object")player.boosts={};
 
 player.level=clamp(Number(player.level)||1,1,MAX_LEVEL);
 player.rebirth=clamp(Number(player.rebirth)||0,0,5);
 player.x=clamp(Number(player.x)||-390,-530,530);
 player.z=clamp(Number(player.z)||0,-145,145);
-
 player.hp=clamp(Number(player.hp)||maxHP(),1,maxHP());
 player.energy=clamp(Number(player.energy)||maxEnergy(),0,maxEnergy());
 
@@ -661,6 +430,8 @@ playing=false;
 closeMenu();
 updateModel();
 spawnInitial();
+updateSnowBosses();
+updateSnowDecorations();
 updateHUD();
 
 playerModel.position.set(player.x,0,player.z);
@@ -670,20 +441,14 @@ camera.lookAt(player.x,2,player.z);
 
 function save(show=false){
 if(!currentUser||!player)return;
-
 try{
 const data=accounts();
-
 if(!data[currentUser])return;
-
-data[currentUser].progress=
-JSON.parse(JSON.stringify(player));
-
+data[currentUser].progress=JSON.parse(JSON.stringify(player));
 storeAccounts(data);
-
 if(show)notify("💾 Saved!");
 }catch(error){
-if(show)notify("Could not save.");
+if(show)notify("Unable to save.");
 }
 }
 
@@ -692,31 +457,23 @@ if(!currentUser)return;
 if(!confirm("Save and sign out?"))return;
 
 save();
-
 playing=false;
 currentUser=null;
 player=null;
 keys.clear();
-
 sessionStorage.removeItem(SESSION_KEY);
-
 closeMenu();
 $("username").value="";
 $("start").style.display="grid";
-
 showAuth("signin");
+updateSnowDecorations();
 }
 
-/* =====================================
-   GAME DATA
-===================================== */
+/* ISLAND DATA */
 
 const islands=[
 {
-name:"Jungle",
-x:-390,
-level:1,
-color:0x45945b,
+name:"Jungle",x:-390,level:1,color:0x45945b,
 mobs:[
 {name:"Monkey",level:1,hp:65,damage:6,xp:25,cash:45,color:0x99633e},
 {name:"Gorilla",level:15,hp:135,damage:11,xp:60,cash:95,color:0x5b5064}
@@ -729,10 +486,7 @@ quests:[
 ]
 },
 {
-name:"Benge",
-x:0,
-level:50,
-color:0xc3a45d,
+name:"Benge",x:0,level:50,color:0xc3a45d,
 mobs:[
 {name:"Noob",level:50,hp:450,damage:30,xp:350,cash:500,color:0xe7d344},
 {name:"Bacon",level:65,hp:700,damage:45,xp:550,cash:750,color:0xa26043}
@@ -745,10 +499,7 @@ quests:[
 ]
 },
 {
-name:"Ice",
-x:390,
-level:100,
-color:0xd3eefa,
+name:"Ice",x:390,level:100,color:0xd3eefa,
 mobs:[
 {name:"Snow Man",level:100,hp:1150,damage:65,xp:1000,cash:1350,color:0xffffff}
 ],
@@ -791,13 +542,15 @@ const rebirths=[
 {level:150,cash:150000}
 ];
 
-/* =====================================
-   PLAYER HELPERS
-===================================== */
+/* GAME HELPERS */
 
 function item(){return gears.find(g=>g.name===player?.equipped)||gears[0]}
 function bonus(){return 1+(player?.rebirth||0)*.2}
-function maxHP(){return Math.floor((120+(player.level-1)*15+player.stats.defense*5)*bonus())}
+function boostActive(name){return !!player&&Number(player.boosts[name]||0)>Date.now()}
+function speedBonus(){return boostActive("speed")?1.5:1}
+function damageBonus(){return boostActive("damage")?1.5:1}
+function healthBonus(){return boostActive("health")?1.5:1}
+function maxHP(){return Math.floor((120+(player.level-1)*15+player.stats.defense*5)*bonus()*healthBonus())}
 function maxEnergy(){return 100+player.stats.melee*2}
 function xpNeed(){return 100+player.level*45}
 function island(){return player?islands.find(i=>Math.abs(player.x-i.x)<118&&Math.abs(player.z)<118):null}
@@ -805,7 +558,6 @@ function nearest(){return islands.reduce((a,b)=>Math.abs(player.x-a.x)<Math.abs(
 function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
 
 let toast;
-
 function notify(s){
 $("toast").textContent=s;
 $("toast").hidden=false;
@@ -813,9 +565,7 @@ clearTimeout(toast);
 toast=setTimeout(()=>$("toast").hidden=true,2800);
 }
 
-/* =====================================
-   THREE.JS WORLD
-===================================== */
+/* THREE.JS */
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x89caee);
@@ -823,6 +573,7 @@ scene.fog=new THREE.Fog(0x89caee,180,600);
 
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1600);
 const renderer=new THREE.WebGLRenderer({antialias:true});
+
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
@@ -868,7 +619,6 @@ function nameTag(text,color="#ffffff"){
 const canvas=document.createElement("canvas");
 canvas.width=512;
 canvas.height=128;
-
 const ctx=canvas.getContext("2d");
 ctx.fillStyle="#0b1c2caa";
 ctx.fillRect(0,0,512,128);
@@ -876,21 +626,18 @@ ctx.font="bold 35px Arial";
 ctx.textAlign="center";
 ctx.fillStyle=color;
 ctx.fillText(text.slice(0,26),256,78);
-
 const texture=new THREE.CanvasTexture(canvas);
 const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true}));
 s.scale.set(13,3.3,1);
-
 return s;
 }
 
-/* =====================================
-   AVATARS
-===================================== */
+/* AVATAR */
 
 function avatar(color=0x328aff,kind="human"){
 const root=new THREE.Group();
 const human=new THREE.Group();
+
 root.add(human);
 root.userData.human=human;
 
@@ -918,9 +665,7 @@ if(kind==="snow")cylinder(human,.8,.28,0x303944,0,5.6,0);
 return root;
 }
 
-/* =====================================
-   WEAPONS
-===================================== */
+/* WEAPONS */
 
 function createWeapon(name){
 const g=new THREE.Group();
@@ -952,7 +697,6 @@ shape.quadraticCurveTo(4.2,1,4.5,2.3);
 shape.quadraticCurveTo(3.1,1.3,1.4,.9);
 shape.lineTo(0,.5);
 shape.closePath();
-
 const blade=new THREE.Mesh(
 new THREE.ExtrudeGeometry(shape,{depth:.15,bevelEnabled:false}),
 material(0xcbd8e8)
@@ -982,9 +726,7 @@ cylinder(g,.22,.08,0x83dfff,0,1.1,-2.35).rotation.x=Math.PI/2;
 return g;
 }
 
-/* =====================================
-   VEHICLES
-===================================== */
+/* VEHICLES */
 
 function createVehicle(name){
 const g=new THREE.Group();
@@ -1039,6 +781,7 @@ return g;
 
 const playerModel=avatar();
 world.add(playerModel);
+
 let equippedModel=null;
 
 function updateModel(){
@@ -1053,13 +796,18 @@ playerModel.userData.human.visible=g.type!=="car";
 if(g.name==="Karate")return;
 
 equippedModel=g.type==="car"?createVehicle(g.name):createWeapon(g.name);
-equippedModel.position.set(g.type==="car"?0:1.05,g.type==="car"?0:2.5,g.type==="car"?0:-.6);
+equippedModel.position.set(
+g.type==="car"?0:1.05,
+g.type==="car"?0:2.5,
+g.type==="car"?0:-.6
+);
+
 playerModel.add(equippedModel);
 }
 
-/* =====================================
-   ISLANDS
-===================================== */
+/* ==========================================
+   BIG ISLANDS
+========================================== */
 
 function tree(parent,x,z){
 const t=new THREE.Group();
@@ -1088,7 +836,9 @@ box(root,240,7,240,place.color,0,-3.5,0);
 box(root,248,2,248,0xdac997,0,-6,0);
 box(root,10,.1,225,0x80745b,0,.12,0);
 
-for(let z=-108;z<110;z+=14)box(root,.3,.04,6,0xffe7a1,0,.2,z);
+for(let z=-108;z<110;z+=14){
+box(root,.3,.04,6,0xffe7a1,0,.2,z);
+}
 
 box(root,13,7,11,0x526c8b,-25,3.5,-25);
 box(root,14,.6,12,0xc7d8e9,-25,7.3,-25);
@@ -1097,9 +847,9 @@ const qm=avatar(0x3795f4);
 qm.position.set(0,.1,-10);
 root.add(qm);
 
-const tag=nameTag("QUEST MASTER","#ffe37e");
-tag.position.set(0,8,-10);
-root.add(tag);
+const label=nameTag("QUEST MASTER","#ffe37e");
+label.position.set(0,8,-10);
+root.add(label);
 
 const sign=nameTag(place.name.toUpperCase()+" ISLAND");
 sign.position.set(0,12,-106);
@@ -1108,7 +858,9 @@ root.add(sign);
 for(let i=0;i<170;i++){
 const x=random(-112,112);
 const z=random(-112,112);
+
 if(Math.abs(x)<14||Math.hypot(x,z)<30)continue;
+
 if(place.name==="Jungle")tree(root,x,z);
 else rock(root,x,z,place.name==="Ice");
 }
@@ -1132,9 +884,123 @@ ocean.rotation.x=-Math.PI/2;
 ocean.position.y=-2;
 world.add(ocean);
 
-/* =====================================
-   NPC SYSTEM
-===================================== */
+/* ==========================================
+   WINTER DECORATIONS — FIXED
+========================================== */
+
+const snowDecorations=new THREE.Group();
+world.add(snowDecorations);
+
+function snowTree(parent,x,z){
+const group=new THREE.Group();
+group.position.set(x,0,z);
+
+cylinder(group,.5,5,0x765641,0,2.5,0);
+
+for(let i=0;i<4;i++){
+const branch=new THREE.Mesh(
+new THREE.ConeGeometry(3.7-i*.65,3.2,10),
+material(i%2?0xe7faff:0xffffff)
+);
+branch.position.y=3.2+i*1.4;
+branch.castShadow=true;
+group.add(branch);
+}
+
+parent.add(group);
+}
+
+function createWinterDecorations(){
+snowDecorations.clear();
+
+for(const place of islands){
+for(let i=0;i<50;i++){
+const x=place.x+random(-110,110);
+const z=random(-110,110);
+
+if(Math.abs(x-place.x)<17)continue;
+snowTree(snowDecorations,x,z);
+}
+
+// Visible snow piles around each island.
+for(let i=0;i<45;i++){
+const x=place.x+random(-105,105);
+const z=random(-105,105);
+
+const pile=sphere(snowDecorations,random(1.5,4),0xffffff,x,.4,z);
+pile.scale.y=.3;
+}
+
+// Large snow decorations near the center.
+for(const side of [-1,1]){
+snowTree(snowDecorations,place.x+side*15,-18);
+snowTree(snowDecorations,place.x+side*22,18);
+}
+
+// Large white ice crystals.
+for(let i=0;i<8;i++){
+const x=place.x+random(-105,105);
+const z=random(-105,105);
+
+const crystal=new THREE.Mesh(
+new THREE.OctahedronGeometry(random(2,4)),
+new THREE.MeshStandardMaterial({
+color:0xa7eaff,
+emissive:0x14658e,
+emissiveIntensity:.4,
+roughness:.2
+})
+);
+
+crystal.position.set(x,2.5,z);
+snowDecorations.add(crystal);
+}
+}
+}
+
+createWinterDecorations();
+
+/* Falling snow overlay */
+
+const snowParticles=[];
+
+for(let i=0;i<120;i++){
+const particle=document.createElement("span");
+particle.className="snowflake";
+particle.textContent="❄";
+particle.style.left=random(0,100)+"%";
+particle.style.fontSize=random(12,25)+"px";
+particle.style.opacity=random(.45,.95);
+particle.style.animationDuration=random(7,18)+"s";
+particle.style.animationDelay=-random(0,20)+"s";
+document.body.append(particle);
+snowParticles.push(particle);
+}
+
+/*
+  Decorations are independent from the boss.
+
+  Even if all bosses die, decorations stay
+  until the event ends.
+*/
+
+function updateSnowDecorations(){
+const visible=snowEventActive();
+
+snowDecorations.visible=visible;
+
+for(const particle of snowParticles){
+particle.style.display=visible?"block":"none";
+}
+
+$("eventBanner").classList.toggle("hidden",!visible);
+}
+
+updateSnowDecorations();
+
+/* ==========================================
+   NORMAL NPCS
+========================================== */
 
 const enemies=[];
 
@@ -1166,11 +1032,19 @@ break;
 
 if(!found)return;
 
-const model=avatar(template.color,boss?"king":template.name==="Snow Man"?"snow":"human");
+const model=avatar(
+template.color,
+boss?"king":template.name==="Snow Man"?"snow":"human"
+);
+
 model.position.set(x,0,z);
 if(boss)model.scale.setScalar(1.3);
 
-const title=nameTag(template.name+" LV "+template.level,boss?"#ffe67a":"#ffffff");
+const title=nameTag(
+template.name+" LV "+template.level,
+boss?"#ffe67a":"#ffffff"
+);
+
 title.position.set(0,boss?8:6,0);
 model.add(title);
 world.add(model);
@@ -1178,7 +1052,9 @@ world.add(model);
 enemies.push({
 ...template,
 island:place.name,
-boss,x,z,
+boss,
+eventBoss:false,
+x,z,
 maxHp:template.hp,
 model,
 lastHit:0
@@ -1186,19 +1062,24 @@ lastHit:0
 }
 
 function spawnInitial(){
-for(const e of enemies)world.remove(e.model);
+for(const enemy of enemies)world.remove(enemy.model);
 enemies.length=0;
 
 for(const place of islands){
-for(let i=0;i<12;i++)spawnEnemy(place.mobs[i%place.mobs.length],place);
+for(let i=0;i<12;i++){
+spawnEnemy(place.mobs[i%place.mobs.length],place);
+}
 spawnEnemy(place.boss,place,true);
 }
 }
 
 function maintainSpawns(){
 for(const place of islands){
-const local=enemies.filter(e=>e.island===place.name);
-if(!local.some(e=>e.boss))spawnEnemy(place.boss,place,true);
+const local=enemies.filter(e=>e.island===place.name&&!e.eventBoss);
+
+if(!local.some(e=>e.boss)){
+spawnEnemy(place.boss,place,true);
+}
 
 if(local.filter(e=>!e.boss).length<12){
 for(let i=0;i<2;i++){
@@ -1208,9 +1089,93 @@ spawnEnemy(place.mobs[Math.floor(random(0,place.mobs.length))],place);
 }
 }
 
-/* =====================================
-   XP, QUESTS AND EVENTS
-===================================== */
+/* ==========================================
+   THREE HOURLY SNOW BOSSES
+========================================== */
+
+let currentSnowHour="";
+
+function clearSnowBosses(){
+for(let i=enemies.length-1;i>=0;i--){
+if(enemies[i].eventBoss){
+world.remove(enemies[i].model);
+enemies.splice(i,1);
+}
+}
+}
+
+function createSnowBoss(place,hourId){
+const model=avatar(0xdaf6ff,"king");
+model.position.set(place.x+75,0,70);
+model.scale.setScalar(1.65);
+
+for(let i=-2;i<=2;i++){
+const shard=new THREE.Mesh(
+new THREE.ConeGeometry(.28,1.4,5),
+material(0x69dcff)
+);
+shard.position.set(i*.37,6,0);
+model.add(shard);
+}
+
+const title=nameTag("SNOW BOSS LV 60","#9deaff");
+title.position.set(0,9,0);
+model.add(title);
+world.add(model);
+
+enemies.push({
+name:"Snow Boss",
+level:60,
+hp:1600,
+maxHp:1600,
+damage:35,
+xp:700,
+cash:650,
+color:0x98eaff,
+island:place.name,
+boss:true,
+eventBoss:true,
+hourId,
+x:place.x+75,
+z:70,
+model,
+lastHit:0
+});
+}
+
+function updateSnowBosses(){
+if(!player||!snowEventActive()||!player.snowEventEnabled){
+clearSnowBosses();
+currentSnowHour="";
+return;
+}
+
+const hourId=hourlyEventId();
+
+if(currentSnowHour!==hourId){
+clearSnowBosses();
+currentSnowHour=hourId;
+notify("❄️ SNOW BOSS INVASION! 3 BOSSES SPAWNED!");
+}
+
+for(const place of islands){
+const defeated=player.snowBossKills[hourId]?.includes(place.name);
+
+const exists=enemies.some(e=>
+e.eventBoss&&
+e.hourId===hourId&&
+e.island===place.name
+);
+
+if(!defeated&&!exists){
+createSnowBoss(place,hourId);
+}
+}
+}
+
+/* ==========================================
+   EXPERIENCE AND REWARDS
+========================================== */
 
 function gainXP(value){
 if(player.level>=MAX_LEVEL)return;
@@ -1232,45 +1197,46 @@ notify("🏆 MAX LEVEL 150!");
 }
 }
 
-function eventKill(enemy){
-if(!player.eventQuest)return;
+function snowBossReward(enemy){
+const hourId=enemy.hourId;
 
-const quest=player.eventQuest;
-const event=EVENTS.find(e=>e.id===quest.id);
-
-if(!event||!eventAllowed(event))return;
-if(enemy.name!==event.target)return;
-
-quest.progress++;
-
-if(quest.progress>=event.count){
-player.cash+=event.cash;
-gainXP(event.xp);
-
-const year=new Date().getFullYear();
-player.completedEvents[event.id]=year;
-player.eventQuest=null;
-
-notify("🎉 EVENT QUEST COMPLETE! +"+event.xp+" XP!");
+if(!player.snowBossKills[hourId]){
+player.snowBossKills[hourId]=[];
 }
+
+if(player.snowBossKills[hourId].includes(enemy.island)){
+return;
+}
+
+player.snowBossKills[hourId].push(enemy.island);
+
+const amount=Math.floor(random(25,76));
+player.snowflakes+=amount;
+
+notify("❄️ SNOW BOSS DEFEATED! +"+amount+" SNOWFLAKES!");
 }
 
 function killEnemy(enemy){
+const index=enemies.indexOf(enemy);
+if(index<0)return;
+
 world.remove(enemy.model);
-enemies.splice(enemies.indexOf(enemy),1);
+enemies.splice(index,1);
 
 player.kills++;
 player.cash+=enemy.cash;
 gainXP(enemy.xp);
 
+if(enemy.eventBoss){
+snowBossReward(enemy);
+}else{
 const drop=drops[enemy.name];
 
 if(drop&&Math.random()<(enemy.boss?.7:.4)){
 player.items[drop]=(player.items[drop]||0)+1;
 notify("🎒 FOUND "+drop+"!");
 }
-
-eventKill(enemy);
+}
 
 if(player.quest&&
 player.quest.island===enemy.island&&
@@ -1283,22 +1249,88 @@ const place=islands.find(i=>i.name===player.quest.island);
 const q=place.quests.find(q=>q.name===player.quest.name);
 
 player.cash+=q.cash;
-const reward=q.xp*QUEST_XP_MULTIPLIER;
-gainXP(reward);
-
+gainXP(q.xp*QUEST_XP_MULTIPLIER);
 player.questsDone++;
 player.quest=null;
-
-notify("🏆 QUEST COMPLETE! +"+reward.toLocaleString()+" XP!");
+notify("🏆 QUEST COMPLETE!");
 }
 }
 
 save();
 }
 
-/* =====================================
+/* ==========================================
+   SNOWFLAKE RANDOM BOOST ROLL
+========================================== */
+
+const ROLL_REWARDS=[
+{
+name:"⭐ 5,000 XP",
+weight:30,
+apply(){gainXP(5000)}
+},
+{
+name:"💰 $10,000",
+weight:25,
+apply(){player.cash+=10000}
+},
+{
+name:"⚔️ Damage Boost — 10 Minutes",
+weight:18,
+apply(){player.boosts.damage=Date.now()+600000}
+},
+{
+name:"⚡ Speed Boost — 10 Minutes",
+weight:17,
+apply(){player.boosts.speed=Date.now()+600000}
+},
+{
+name:"❤️ Health Boost — 10 Minutes",
+weight:10,
+apply(){
+player.boosts.health=Date.now()+600000;
+player.hp=maxHP();
+}
+}
+];
+
+function randomRollReward(){
+const total=ROLL_REWARDS.reduce((sum,r)=>sum+r.weight,0);
+let roll=Math.random()*total;
+
+for(const reward of ROLL_REWARDS){
+roll-=reward.weight;
+if(roll<0)return reward;
+}
+
+return ROLL_REWARDS[0];
+}
+
+function rollSnowflakes(){
+if(!player)return;
+
+if(player.snowflakes<200){
+notify("❄️ You need 200 Snowflakes!");
+return;
+}
+
+if(!confirm("Spend 200 Snowflakes on a random boost?"))return;
+
+player.snowflakes-=200;
+
+const reward=randomRollReward();
+reward.apply();
+
+player.rolls++;
+save();
+
+alert("🎰 YOU WON: "+reward.name+"!");
+openMenu("shop");
+}
+
+/* ==========================================
    COMBAT
-===================================== */
+========================================== */
 
 const cooldown=[0,0,0,0,0,0];
 const cooldownTimes=[.4,2,3.5,5,7,12];
@@ -1328,7 +1360,11 @@ cooldown[i]=now+cooldownTimes[i];
 const it=item();
 const power=[1,1.5,2,2.6,3.5,5.5][i];
 const stat=player.stats[it.type]||0;
-const damage=Math.floor(it.damage*power*(1+stat*.02)*bonus());
+
+const damage=Math.floor(
+it.damage*power*(1+stat*.02)*bonus()*damageBonus()
+);
+
 const range=it.range*(1+i*.15);
 
 const targets=enemies
@@ -1340,7 +1376,10 @@ const count=i>=4?6:i>=2?3:1;
 for(const enemy of targets.slice(0,count)){
 enemy.hp-=damage;
 effect(enemy.x,enemy.z,it.color);
-if(enemy.hp<=0)killEnemy(enemy);
+
+if(enemy.hp<=0){
+killEnemy(enemy);
+}
 }
 
 if(i>=4)effect(player.x,player.z,it.color);
@@ -1357,7 +1396,7 @@ const d=dist(e,player);
 if(d>NPC_DETECTION)continue;
 
 if(d>NPC_ATTACK){
-const speed=e.boss?2.2:2.8;
+const speed=e.eventBoss?3.5:e.boss?2.2:2.8;
 const dx=(player.x-e.x)/d;
 const dz=(player.z-e.z)/d;
 
@@ -1391,9 +1430,9 @@ save();
 }
 }
 
-/* =====================================
+/* ==========================================
    QUEST MASTER
-===================================== */
+========================================== */
 
 function acceptQuest(placeName,name){
 const place=islands.find(i=>i.name===placeName);
@@ -1414,14 +1453,14 @@ notify("📜 QUEST ACCEPTED: "+name);
 }
 
 function interact(){
-const p=island();
+const place=island();
 
-if(!p){
+if(!place){
 notify("Go to an island!");
 return;
 }
 
-if(Math.hypot(player.x-p.x,player.z+10)>14){
+if(Math.hypot(player.x-place.x,player.z+10)>14){
 notify("Move close to the Quest Master!");
 return;
 }
@@ -1429,9 +1468,9 @@ return;
 openMenu("quests");
 }
 
-/* =====================================
+/* ==========================================
    MENUS
-===================================== */
+========================================== */
 
 function closeMenu(){
 $("modal").classList.remove("open");
@@ -1464,12 +1503,12 @@ root.replaceChildren();
 
 const names={
 quests:"📜 Quests",
-shop:"🛒 Equipment Shop",
+shop:"🛒 Equipment and Snowflake Shop",
 stats:"📊 Stats",
 items:"🎒 Inventory",
 rebirth:"🔄 Rebirths",
 travel:"🏝 Islands",
-events:"🎉 Events",
+events:"❄️ Snow Boss Invasion",
 settings:"⚙️ Settings"
 };
 
@@ -1478,13 +1517,15 @@ $("menuTitle").textContent=names[type]||"Menu";
 /* QUESTS */
 
 if(type==="quests"){
-const p=island();
+const place=island();
 
-if(!p){
+if(!place){
 root.textContent="Travel to an island first.";
 }else{
-for(const q of p.quests){
-const active=player.quest?.island===p.name&&player.quest?.name===q.name;
+for(const q of place.quests){
+const active=
+player.quest?.island===place.name&&
+player.quest?.name===q.name;
 
 addCard(
 root,
@@ -1494,7 +1535,7 @@ q.name+" Quest",
 " | $"+q.cash+
 " | "+q.xp*QUEST_XP_MULTIPLIER+" XP",
 active?"✓ Active":"Accept Quest",
-()=>acceptQuest(p.name,q.name),
+()=>acceptQuest(place.name,q.name),
 player.level<q.level||active
 );
 }
@@ -1504,6 +1545,23 @@ player.level<q.level||active
 /* SHOP */
 
 if(type==="shop"){
+const snowTitle=document.createElement("h3");
+snowTitle.textContent="❄️ Your Snowflakes: "+player.snowflakes;
+root.append(snowTitle);
+
+addCard(
+root,
+"🎰 SNOWFLAKE BOOST ROLL",
+"Costs 200 Snowflakes. Possible rewards: 5,000 XP, $10,000, Damage Boost, Speed Boost or Health Boost.",
+"ROLL — 200 ❄️",
+rollSnowflakes,
+player.snowflakes<200
+);
+
+const heading=document.createElement("h3");
+heading.textContent="🛒 Equipment";
+root.append(heading);
+
 for(const g of gears){
 const owned=player.owned.includes(g.name);
 const equipped=player.equipped===g.name;
@@ -1519,6 +1577,7 @@ if(player.cash<g.price){
 notify("Not enough cash!");
 return;
 }
+
 player.cash-=g.price;
 player.owned.push(g.name);
 }
@@ -1548,7 +1607,6 @@ key.toUpperCase(),
 "+1 Stat",
 ()=>{
 if(player.statPoints<1)return;
-
 player.stats[key]++;
 player.statPoints--;
 player.hp=Math.min(maxHP(),player.hp);
@@ -1563,6 +1621,15 @@ player.statPoints<1
 /* ITEMS */
 
 if(type==="items"){
+addCard(
+root,
+"❄️ Snowflakes",
+"Owned: "+player.snowflakes,
+"Event Currency",
+()=>{},
+true
+);
+
 for(const name of Object.values(drops)){
 addCard(
 root,
@@ -1575,7 +1642,7 @@ true
 }
 }
 
-/* REBIRTHS */
+/* REBIRTH */
 
 if(type==="rebirth"){
 rebirths.forEach((r,i)=>{
@@ -1601,17 +1668,18 @@ if(!confirm("Reset progress for Rebirth "+number+"?"))return;
 
 const country=player.country;
 const religion=player.religion;
-const disabledEvents=[...player.disabledEvents];
+const snowEnabled=player.snowEventEnabled;
 
 player=fresh(number);
 player.country=country;
 player.religion=religion;
-player.disabledEvents=disabledEvents;
+player.snowEventEnabled=snowEnabled;
 player.hp=maxHP();
 player.energy=maxEnergy();
 
 updateModel();
 spawnInitial();
+updateSnowBosses();
 save();
 openMenu("rebirth");
 
@@ -1622,181 +1690,113 @@ done||player.rebirth!==i
 });
 }
 
-/* TRAVEL */
+/* ISLAND TRAVEL */
 
 if(type==="travel"){
-for(const p of islands){
+for(const place of islands){
 addCard(
 root,
-"🏝 "+p.name,
-"Required Level: "+p.level+" | Giant 240 × 240 Island",
-player.level<p.level?"🔒 Locked":"Travel",
+"🏝 "+place.name,
+"Required Level: "+place.level,
+player.level<place.level?"🔒 Locked":"Travel",
 ()=>{
-if(player.level<p.level)return;
+if(player.level<place.level)return;
 
-player.x=p.x;
+player.x=place.x;
 player.z=0;
 player.hp=maxHP();
 player.energy=maxEnergy();
+
 save();
 closeMenu();
-
-notify("WELCOME TO "+p.name.toUpperCase()+"!");
+notify("WELCOME TO "+place.name.toUpperCase()+"!");
 },
-player.level<p.level
+player.level<place.level
 );
 }
 }
 
-/* EVENTS */
+/* EVENT MENU */
 
 if(type==="events"){
-const available=EVENTS.filter(eventAllowed);
+const info=document.createElement("h3");
+info.textContent="❄️ Snowflakes: "+player.snowflakes;
+root.append(info);
 
-const intro=document.createElement("p");
-intro.textContent=
-"Country: "+(COUNTRY_NAMES[player.country]||"Other")+
-". Event availability depends on date and your settings.";
-root.append(intro);
+if(!snowEventActive()){
+root.append(document.createTextNode(
+"The Snow Boss event is not active right now."
+));
+}else if(!player.snowEventEnabled){
+root.append(document.createTextNode(
+"You disabled Snow Bosses in Settings. Decorations are still visible."
+));
+}else{
+const hour=hourlyEventId();
 
-if(!available.length){
-const message=document.createElement("p");
-message.textContent="No active events are available right now.";
-root.append(message);
-}
-
-for(const event of available){
-const completed=
-player.completedEvents[event.id]===new Date().getFullYear();
-
-const active=player.eventQuest?.id===event.id;
+for(const place of islands){
+const defeated=
+player.snowBossKills[hour]?.includes(place.name);
 
 addCard(
 root,
-event.name,
-event.description+
-" Defeat "+event.count+" "+event.target+
-" | $"+event.cash+
-" | "+event.xp+" XP",
-completed?"✓ Completed":active?"✓ Active":"Join Event",
+"👑 Snow Boss — "+place.name,
+defeated
+?"Defeated this hour. Returns next hour."
+:"Defeat this Snow Boss for 25–75 Snowflakes.",
+defeated?"✓ Defeated":"Travel to Boss",
 ()=>{
-if(completed)return;
+if(player.level<place.level){
+notify("Requires Level "+place.level+"!");
+return;
+}
 
-player.eventQuest={
-id:event.id,
-progress:0
-};
+player.x=place.x+56;
+player.z=70;
 
 save();
-openMenu("events");
-notify("🎉 EVENT STARTED!");
+closeMenu();
+notify("❄️ Find the Snow Boss!");
 },
-completed||active
+defeated||player.level<place.level
 );
 }
+}
+
+addCard(
+root,
+"🎰 Random Boost Roll",
+"Spend 200 Snowflakes for a random reward.",
+"Open Shop",
+()=>openMenu("shop")
+);
 }
 
 /* SETTINGS */
 
 if(type==="settings"){
-const message=document.createElement("p");
-message.textContent=
-"Change your country, optional religion, and event preferences.";
-root.append(message);
-
-const countryLabel=document.createElement("label");
-countryLabel.textContent="Country";
-root.append(countryLabel);
-
-const countrySelect=document.createElement("select");
-
-for(const [code,name] of Object.entries(COUNTRY_NAMES)){
-const option=document.createElement("option");
-option.value=code;
-option.textContent=name;
-countrySelect.append(option);
-}
-
-countrySelect.value=player.country;
-
-countrySelect.onchange=()=>{
-player.country=countrySelect.value;
-player.eventQuest=null;
-save();
-notify("🌍 Country updated!");
-};
-
-root.append(countrySelect);
-
-const religionLabel=document.createElement("label");
-religionLabel.textContent="Religion (optional)";
-root.append(religionLabel);
-
-const religionSelect=document.createElement("select");
-
-for(const name of [
-"Prefer not to say",
-"Islam",
-"Christianity",
-"Hinduism",
-"Buddhism",
-"Judaism",
-"Other",
-"No religion"
-]){
-const option=document.createElement("option");
-option.value=name==="Prefer not to say"?"":name;
-option.textContent=name;
-religionSelect.append(option);
-}
-
-religionSelect.value=player.religion;
-
-religionSelect.onchange=()=>{
-player.religion=religionSelect.value;
-player.eventQuest=null;
-save();
-notify("Preferences saved.");
-};
-
-root.append(religionSelect);
-
-const heading=document.createElement("h3");
-heading.textContent="Hide Individual Events";
-root.append(heading);
-
-for(const event of EVENTS){
-const disabled=player.disabledEvents.includes(event.id);
-
 addCard(
 root,
-event.name,
-disabled?"This event is hidden.":"This event is allowed by your preferences.",
-disabled?"Show Event":"Hide Event",
+"❄️ Snow Boss Event",
+player.snowEventEnabled
+?"Snow Boss spawning is enabled. Decorations stay visible throughout the event."
+:"Snow Boss spawning is disabled. Decorations stay visible throughout the event.",
+player.snowEventEnabled?"Disable Bosses":"Enable Bosses",
 ()=>{
-if(disabled){
-player.disabledEvents=
-player.disabledEvents.filter(id=>id!==event.id);
-}else{
-player.disabledEvents.push(event.id);
-if(player.eventQuest?.id===event.id){
-player.eventQuest=null;
-}
-}
-
+player.snowEventEnabled=!player.snowEventEnabled;
+updateSnowBosses();
 save();
 openMenu("settings");
 }
 );
 }
-}
 
 $("modal").classList.add("open");
 }
 
-/* =====================================
-   PLAYER MOVEMENT
-===================================== */
+/* ==========================================
+   MOVEMENT
+========================================== */
 
 const keys=new Set();
 let playing=false;
@@ -1805,6 +1805,7 @@ let last=performance.now();
 let spawnTimer=0;
 let saveTimer=0;
 let hudTimer=0;
+let snowTimer=0;
 
 function updatePlayer(dt){
 let x=0,z=0;
@@ -1825,13 +1826,13 @@ const s=Math.sin(angle);
 const vx=x*c+z*s;
 const vz=-x*s+z*c;
 
-const speed=item().speed||8;
+const speed=(item().speed||8)*speedBonus();
 
 const nx=clamp(player.x+vx*speed*dt,-530,530);
 const nz=clamp(player.z+vz*speed*dt,-145,145);
 
-const target=islands.find(p=>
-Math.abs(nx-p.x)<118&&Math.abs(nz)<118
+const target=islands.find(place=>
+Math.abs(nx-place.x)<118&&Math.abs(nz)<118
 );
 
 if(!target||player.level>=target.level){
@@ -1843,7 +1844,6 @@ playerModel.rotation.y=Math.atan2(-vx,-vz);
 }
 
 player.energy=Math.min(maxEnergy(),player.energy+12*dt);
-
 playerModel.position.set(player.x,island()?0:-1.2,player.z);
 
 const desired=new THREE.Vector3(
@@ -1856,60 +1856,38 @@ camera.position.lerp(desired,Math.min(1,dt*5));
 camera.lookAt(player.x,2.5,player.z);
 }
 
-/* =====================================
-   HUD
-===================================== */
+/* HUD */
 
 function updateHUD(){
 if(!player)return;
 
 $("information").innerHTML=
 "👤 "+(accounts()[currentUser]?.username||"Player")+"<br>"+
-"🌍 "+(COUNTRY_NAMES[player.country]||"Other")+"<br>"+
 "⭐ Level "+player.level+"/150<br>"+
 "💰 $"+player.cash.toLocaleString()+"<br>"+
+"❄️ Snowflakes "+player.snowflakes+"<br>"+
 "🔄 Rebirth "+player.rebirth+"/5<br>"+
 "🏝 "+(island()?.name||"Ocean")+"<br>"+
 "⚔️ "+player.equipped+"<br>"+
 "📊 Stat Points "+player.statPoints;
 
-$("health").style.width=
-clamp(player.hp/maxHP()*100,0,100)+"%";
-
-$("energy").style.width=
-clamp(player.energy/maxEnergy()*100,0,100)+"%";
-
+$("health").style.width=clamp(player.hp/maxHP()*100,0,100)+"%";
+$("energy").style.width=clamp(player.energy/maxEnergy()*100,0,100)+"%";
 $("experience").style.width=
-(player.level===MAX_LEVEL
-?100
-:clamp(player.xp/xpNeed()*100,0,100))+"%";
+(player.level===MAX_LEVEL?100:clamp(player.xp/xpNeed()*100,0,100))+"%";
 
-let questText=player.quest
+$("quest").textContent=player.quest
 ?"📜 "+player.quest.name+" "+player.quest.progress+"/"+player.quest.count
 :"📜 No active quest. Visit the Quest Master.";
 
-if(player.eventQuest){
-const event=EVENTS.find(e=>e.id===player.eventQuest.id);
-
-if(event){
-questText+=" | 🎉 "+event.name+" "+
-player.eventQuest.progress+"/"+event.count;
-}
-}
-
-$("quest").textContent=questText;
-
 for(let i=0;i<6;i++){
 const remaining=Math.max(0,cooldown[i]-performance.now()/1000);
-
 $("abilities").children[i].textContent=
 remaining>0?remaining.toFixed(1)+"s":["M1","Z","X","C","F","V"][i];
 }
 }
 
-/* =====================================
-   GAME LOOP
-===================================== */
+/* GAME LOOP */
 
 function frame(t){
 requestAnimationFrame(frame);
@@ -1927,6 +1905,7 @@ updateEnemies(dt,t/1000);
 spawnTimer+=dt;
 saveTimer+=dt;
 hudTimer+=dt;
+snowTimer+=dt;
 
 if(spawnTimer>8){
 spawnTimer=0;
@@ -1943,12 +1922,16 @@ hudTimer=0;
 updateHUD();
 }
 
+if(snowTimer>2){
+snowTimer=0;
+updateSnowBosses();
+updateSnowDecorations();
+}
+
 renderer.render(scene,camera);
 }
 
-/* =====================================
-   CONTROLS
-===================================== */
+/* CONTROLS */
 
 window.addEventListener("keydown",e=>{
 if(!playing||!player)return;
@@ -2014,17 +1997,19 @@ camera.updateProjectionMatrix();
 renderer.setSize(innerWidth,innerHeight);
 });
 
-/* =====================================
-   START GAME
-===================================== */
+/* START */
 
 $("play").onclick=()=>{
 if(!player||!currentUser)return;
 
 $("start").style.display="none";
 playing=true;
+
+updateSnowBosses();
+updateSnowDecorations();
 updateHUD();
-notify("🚗 Welcome to Blox Cars v1.9!");
+
+notify("❄️ Welcome to Blox Cars Winter Event!");
 };
 
 window.addEventListener("beforeunload",()=>save());
