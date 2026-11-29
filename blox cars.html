@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blox Cars v2.2 — Fusion Update</title>
+<title>Blox Cars v2.3 — Bloodrot Mutation</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071727;color:white;font-family:Arial,sans-serif}
@@ -39,6 +39,7 @@ h2{margin:10px 0}
 #crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:#ffffff99;font-size:23px;pointer-events:none}
 #notice{position:fixed;left:50%;top:107px;transform:translateX(-50%);text-align:center;font-size:18px;font-weight:bold;text-shadow:0 3px 8px black;z-index:25;pointer-events:none}
 #eventBanner{position:fixed;top:5px;left:50%;transform:translateX(-50%);background:#e5faffed;color:#13486a;border-radius:10px;padding:8px 15px;text-align:center;font-weight:bold;font-size:12px;z-index:9;pointer-events:none}
+#bloodrotBanner{position:fixed;top:62px;left:50%;transform:translateX(-50%);background:#3c091be9;border:2px solid #ff5375;color:#ffcad2;border-radius:12px;padding:9px 16px;text-align:center;font-weight:900;font-size:12px;z-index:9;pointer-events:none;box-shadow:0 0 20px #f2387055}
 #modal{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:#000b}
 #modalBody{width:min(580px,95vw);max-height:85vh;overflow:auto}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #35536b}
@@ -68,7 +69,7 @@ h2{margin:10px 0}
 <section id="auth">
 <div class="panel authcard">
 <h1>🚗 BLOX CARS</h1>
-<h2>Version 2.2 — Fusion Update ⚗️</h2>
+<h2>Version 2.3 — Bloodrot Mutation 🩸</h2>
 <p class="small">Sign in to continue your adventure.</p>
 <input id="username" placeholder="Username" maxlength="24">
 <input id="password" placeholder="Password" type="password" maxlength="100">
@@ -112,9 +113,10 @@ h2{margin:10px 0}
 
 <div id="hud" class="hidden">
 <div>👤 <span id="playerName"></span></div>
-<div>⭐ Level <span id="level">1</span> / 150</div>
+<div>⭐ Level <span id="level">1</span> / 300</div>
 <div>💰 $<span id="money">0</span></div>
 <div>❄️ Snowflakes: <span id="flakes">0</span></div>
+<div>🩸 Bloodrot Coins: <span id="bloodrotCoins">0</span></div>
 <div>🔄 Rebirth: <span id="rebirth">0</span> / 5</div>
 <div>❤️ <span id="hpText"></span></div>
 <div class="bar"><div class="fill" id="hpFill"></div></div>
@@ -125,10 +127,13 @@ h2{margin:10px 0}
 </div>
 
 <div id="eventBanner" class="hidden">❄️ WINTER DAY 1 ❄️<br>SNOW BOSS INVASION!</div>
+<div id="bloodrotBanner" class="hidden">🩸 BLOODROT COIN RAIN! 🩸<br>Collect coins before the 5 minutes end!</div>
 
 <div id="menu" class="hidden">
 <button onclick="openMenu('shop')">🛒 Shop</button>
 <button onclick="openMenu('fusion')">⚗️ Fuse</button>
+<button onclick="openMenu('travel')">🗺️ Islands</button>
+<button onclick="openMenu('bloodrot')">🩸 Bloodrot</button>
 <button onclick="openMenu('stats')">📊 Stats</button>
 <button onclick="openMenu('items')">🎒 Items</button>
 <button onclick="openMenu('quests')">📜 Quests</button>
@@ -165,13 +170,13 @@ E — Quest Master<br>
 "use strict";
 
 /* ==========================================================
-   BLOX CARS VERSION 2.2
-   FUSION UPDATE + WINTER DAY 1
+   BLOX CARS VERSION 2.3
+   BLOODROT MUTATION + WINTER COLLECTION
    ========================================================== */
 
 const $=id=>document.getElementById(id);
 
-const MAX_LEVEL=150;
+const MAX_LEVEL=300;
 const MAX_REBIRTHS=5;
 const QUEST_XP_MULTIPLIER=3;
 const FUSION_DURATION_MS=10*60*1000;
@@ -179,7 +184,6 @@ const FUSION_DURATION_MS=10*60*1000;
 const ACCOUNT_KEY="blox_cars_v21_accounts";
 const SESSION_KEY="blox_cars_v21_session";
 
-// World geometry and map spacing.
 const ISLAND_SIZE=720;
 const ISLAND_HALF=ISLAND_SIZE/2;
 const ISLAND_EDGE=ISLAND_HALF-15;
@@ -187,7 +191,10 @@ const ISLAND_EDGE=ISLAND_HALF-15;
 const ISLANDS=[
 {id:"jungle",name:"Jungle Island",x:-1100,z:0,level:1,color:0x4caf59},
 {id:"benge",name:"Benge Island",x:0,z:0,level:50,color:0xc6a45b},
-{id:"ice",name:"Ice Island",x:1100,z:0,level:100,color:0xcaf2ff}
+{id:"ice",name:"Ice Island",x:1100,z:0,level:100,color:0xcaf2ff},
+{id:"volcano",name:"Volcano Island",x:2200,z:0,level:150,color:0x5f382b},
+{id:"sky",name:"Sky Island",x:3300,z:0,level:200,color:0xa0dce2},
+{id:"galaxy",name:"Galaxy Island",x:4400,z:0,level:250,color:0x54499c}
 ];
 
 const MOBS=[
@@ -198,11 +205,20 @@ const MOBS=[
 {id:"bacon",name:"Bacon",island:"benge",level:65,hp:850,damage:30,money:1600,xp:1750,item:"Bacon Hair",color:0xb76c36},
 {id:"baconKing",name:"Bacon King",island:"benge",level:80,hp:1200,damage:36,money:2600,xp:2600,item:"Bacon Crown",color:0xffb849},
 {id:"snowman",name:"Snowman",island:"ice",level:100,hp:1550,damage:42,money:3800,xp:3600,item:"Snowball",color:0xffffff},
-{id:"yeti",name:"Yeti",island:"ice",level:125,hp:2300,damage:52,money:6000,xp:5300,item:"Yeti Fur",color:0xbce4f0}
+{id:"yeti",name:"Yeti",island:"ice",level:125,hp:2300,damage:52,money:6000,xp:5300,item:"Yeti Fur",color:0xbce4f0},
+{id:"lavaWarrior",name:"Lava Warrior",island:"volcano",level:150,hp:2700,damage:60,money:7500,xp:6500,item:"Lava Core",color:0xff7133},
+{id:"magmaGolem",name:"Magma Golem",island:"volcano",level:170,hp:3400,damage:70,money:9500,xp:8000,item:"Magma Stone",color:0xa64020},
+{id:"volcanoKing",name:"Volcano King",island:"volcano",level:190,hp:6500,damage:95,money:16000,xp:14500,item:"Volcano Crown",color:0xffaa22},
+{id:"skyGuardian",name:"Sky Guardian",island:"sky",level:200,hp:4300,damage:80,money:12000,xp:10500,item:"Sky Feather",color:0xb9ebff},
+{id:"thunderWarrior",name:"Thunder Warrior",island:"sky",level:220,hp:5300,damage:90,money:14500,xp:12500,item:"Thunder Shard",color:0x21c5ff},
+{id:"stormKing",name:"Storm King",island:"sky",level:240,hp:9000,damage:120,money:22000,xp:22000,item:"Storm Crown",color:0x4766ff},
+{id:"galaxyWarrior",name:"Galaxy Warrior",island:"galaxy",level:250,hp:6700,damage:100,money:17000,xp:15000,item:"Star Fragment",color:0x984fe6},
+{id:"cosmicGuardian",name:"Cosmic Guardian",island:"galaxy",level:270,hp:8500,damage:115,money:20000,xp:18000,item:"Cosmic Crystal",color:0x7c6bff},
+{id:"galaxyEmperor",name:"Galaxy Emperor",island:"galaxy",level:290,hp:15000,damage:155,money:40000,xp:35000,item:"Galaxy Crown",color:0xff87f1}
 ];
 
 function questKillsFor(id){
-return ["gorillaKing","baconKing","yeti"].includes(id)?1:5;
+return ["gorillaKing","baconKing","yeti","volcanoKing","stormKing","galaxyEmperor"].includes(id)?1:5;
 }
 
 function questBaseXPFor(mob){
@@ -215,30 +231,42 @@ const WEAPONS=[
 {id:"katana",name:"Katana",level:30,price:4500,damage:55,range:8,type:"melee"},
 {id:"revolver",name:"Revolver",level:50,price:7000,damage:85,range:65,type:"gun"},
 {id:"scythe",name:"Scythe",level:90,price:15000,damage:120,range:10,type:"melee"},
-{id:"sniper",name:"Sniper",level:125,price:100000,damage:190,range:130,type:"gun"}
-,{id:"thunderBlade",name:"Thunder Blade",level:100,price:25000,damage:145,range:11,type:"melee"}
-,{id:"plasmaBlaster",name:"Plasma Blaster",level:60,price:12000,damage:108,range:80,type:"gun"}
-,{id:"electricCombat",name:"Electric Combat",level:55,price:10000,damage:72,range:7,type:"melee"}
-,{id:"infernoBlade",name:"Inferno Blade",level:100,price:0,damage:220,range:13,type:"melee",fusion:true}
-,{id:"frozenKatana",name:"Frozen Katana",level:100,price:0,damage:205,range:12,type:"melee",fusion:true}
-,{id:"shadowScythe",name:"Shadow Scythe",level:90,price:0,damage:235,range:15,type:"melee",fusion:true}
-,{id:"cosmicRifle",name:"Cosmic Rifle",level:125,price:0,damage:295,range:145,type:"gun",fusion:true}
-,{id:"goldenRevolver",name:"Golden Revolver",level:60,price:0,damage:190,range:85,type:"gun",fusion:true}
-,{id:"thunderDragon",name:"Thunder Dragon Style",level:55,price:0,damage:165,range:12,type:"melee",fusion:true}
+{id:"sniper",name:"Sniper",level:125,price:100000,damage:190,range:130,type:"gun"},
+{id:"thunderBlade",name:"Thunder Blade",level:100,price:25000,damage:145,range:11,type:"melee"},
+{id:"plasmaBlaster",name:"Plasma Blaster",level:60,price:12000,damage:108,range:80,type:"gun"},
+{id:"electricCombat",name:"Electric Combat",level:55,price:10000,damage:72,range:7,type:"melee"},
+{id:"infernoBlade",name:"Inferno Blade",level:100,price:0,damage:220,range:13,type:"melee",fusion:true},
+{id:"frozenKatana",name:"Frozen Katana",level:100,price:0,damage:205,range:12,type:"melee",fusion:true},
+{id:"shadowScythe",name:"Shadow Scythe",level:90,price:0,damage:235,range:15,type:"melee",fusion:true},
+{id:"cosmicRifle",name:"Cosmic Rifle",level:125,price:0,damage:295,range:145,type:"gun",fusion:true},
+{id:"goldenRevolver",name:"Golden Revolver",level:60,price:0,damage:190,range:85,type:"gun",fusion:true},
+{id:"thunderDragon",name:"Thunder Dragon Style",level:55,price:0,damage:165,range:12,type:"melee",fusion:true},
+{id:"snowSaber",name:"Snow Saber",level:155,price:35000,damage:240,range:13,type:"melee"},
+{id:"crystalBlade",name:"Crystal Blade",level:205,price:60000,damage:335,range:15,type:"melee"},
+{id:"blizzardScythe",name:"Blizzard Scythe",level:155,price:0,damage:345,range:17,type:"melee",fusion:true},
+{id:"frostEmperor",name:"Frost Emperor Blade",level:205,price:0,damage:440,range:18,type:"melee",fusion:true},
+{id:"iceRevolver",name:"Ice Revolver",level:175,price:40000,damage:260,range:90,type:"gun"},
+{id:"snowstormRifle",name:"Snowstorm Rifle",level:230,price:95000,damage:370,range:140,type:"gun"},
+{id:"crystalSniper",name:"Crystal Sniper",level:230,price:0,damage:510,range:175,type:"gun",fusion:true},
+{id:"frostCombat",name:"Frost Combat",level:180,price:50000,damage:280,range:9,type:"melee"},
+{id:"blizzardDragon",name:"Blizzard Dragon Style",level:180,price:0,damage:480,range:16,type:"melee",fusion:true}
 ];
 
 const CARS=[
 {id:"flyer",name:"Flyer Airplane",level:25,price:3000,speed:30},
 {id:"rus",name:"Rus Bus",level:70,price:10000,speed:35},
-{id:"slap",name:"Slap Pickup Truck",level:110,price:20000,speed:40}
-,{id:"lamborghini",name:"Lamborghini",level:105,price:35000,speed:48}
-,{id:"firetruck",name:"Fire Truck",level:75,price:14000,speed:32}
-,{id:"ruserginhi",name:"Ruserginhi",level:105,price:0,speed:60,fusion:true}
-,{id:"flytruck",name:"Flytruck",level:75,price:0,speed:49,fusion:true}
-,{id:"slaperginhi",name:"Slaperginhi",level:110,price:0,speed:53,fusion:true}
+{id:"slap",name:"Slap Pickup Truck",level:110,price:20000,speed:40},
+{id:"lamborghini",name:"Lamborghini",level:105,price:35000,speed:48},
+{id:"firetruck",name:"Fire Truck",level:75,price:14000,speed:32},
+{id:"ruserginhi",name:"Ruserginhi",level:105,price:0,speed:60,fusion:true},
+{id:"flytruck",name:"Flytruck",level:75,price:0,speed:49,fusion:true},
+{id:"slaperginhi",name:"Slaperginhi",level:110,price:0,speed:53,fusion:true},
+{id:"frostLamborghini",name:"Frost Lamborghini",level:160,price:45000,speed:53},
+{id:"blizzardTruck",name:"Blizzard Truck",level:210,price:70000,speed:43},
+{id:"frostFlyer",name:"Frost Flyer",level:160,price:0,speed:62,fusion:true},
+{id:"iceTitan",name:"Ice Titan",level:210,price:0,speed:49,fusion:true}
 ];
 
-// Fusing consumes both ingredients when the 10-minute crafting timer starts.
 const FUSIONS=[
 {id:"ruserginhi",parts:["rus","lamborghini"],kind:"car"},
 {id:"flytruck",parts:["flyer","firetruck"],kind:"car"},
@@ -248,7 +276,13 @@ const FUSIONS=[
 {id:"shadowScythe",parts:["scythe","katana"],kind:"weapon"},
 {id:"cosmicRifle",parts:["sniper","plasmaBlaster"],kind:"weapon"},
 {id:"goldenRevolver",parts:["revolver","plasmaBlaster"],kind:"weapon"},
-{id:"thunderDragon",parts:["karate","electricCombat"],kind:"weapon"}
+{id:"thunderDragon",parts:["karate","electricCombat"],kind:"weapon"},
+{id:"frostFlyer",parts:["flyer","frostLamborghini"],kind:"car"},
+{id:"iceTitan",parts:["slap","blizzardTruck"],kind:"car"},
+{id:"blizzardScythe",parts:["scythe","snowSaber"],kind:"weapon"},
+{id:"frostEmperor",parts:["crystalBlade","frozenKatana"],kind:"weapon"},
+{id:"crystalSniper",parts:["sniper","snowstormRifle"],kind:"weapon"},
+{id:"blizzardDragon",parts:["frostCombat","thunderDragon"],kind:"weapon"}
 ];
 
 const REBIRTHS=[
@@ -276,6 +310,9 @@ let bosses=[];
 let questMasters=[];
 let winterObjects=[];
 let effects=[];
+let bloodrotDrops=[];
+let lastBloodrotHour="";
+let bloodrotWasActive=false;
 
 let keys={};
 let yaw=0;
@@ -297,14 +334,12 @@ let lastSpecial=0;
 let flying=false;
 let specialGlow=0;
 
-/* ==========================================================
-   PLAYER DATA
-   ========================================================== */
+/* PLAYER DATA */
 
 function newPlayer(username,country,religion){
 return{
 username,country,religion,
-level:1,xp:0,money:0,snowflakes:0,
+level:1,xp:0,money:0,snowflakes:0,bloodrotCoins:0,
 rebirths:0,statPoints:0,
 stats:{melee:0,defense:0,sword:0,gun:0},
 health:100,energy:100,
@@ -314,7 +349,7 @@ weapon:"karate",car:null,
 ownedWeapons:["karate"],ownedCars:[],
 pendingFusions:{},
 items:{},quest:null,
-boosts:{damage:0,speed:0,health:0},
+boosts:{damage:0,speed:0,health:0,xp:0,money:0,luck:0},
 bossKills:{}
 };
 }
@@ -365,9 +400,7 @@ return Array.from(new Uint8Array(bits),
 b=>b.toString(16).padStart(2,"0")).join("");
 }
 
-/* ==========================================================
-   ACCOUNTS
-   ========================================================== */
+/* ACCOUNTS */
 
 function setAuthMode(value){
 signInMode=value;
@@ -389,7 +422,7 @@ if(name.length<3){
 error.textContent="Username must have 3 characters.";
 return;
 }
-if(password.length<6){
+   if(password.length<6){
 error.textContent="Password must have 6 characters.";
 return;
 }
@@ -445,8 +478,6 @@ $("auth").classList.add("hidden");
 function migratePlayerPosition(){
 if(player.mapVersion===2)return;
 
-// Old map: Jungle -390, Benge 0, Ice 390.
-// Preserve the relative position within the old island.
 const previous=[
 {x:-390,id:"jungle"},
 {x:0,id:"benge"},
@@ -458,7 +489,6 @@ let closest=Infinity;
 
 for(const island of previous){
 const d=Math.abs(player.x-island.x);
-
 if(d<closest){
 closest=d;
 oldIsland=island;
@@ -466,7 +496,6 @@ oldIsland=island;
 }
 
 const newIsland=ISLANDS.find(i=>i.id===oldIsland.id);
-
 player.x=newIsland.x+(player.x-oldIsland.x)*3;
 player.z=(player.z||0)*3;
 
@@ -475,7 +504,6 @@ newIsland.x-ISLAND_EDGE,
 Math.min(newIsland.x+ISLAND_EDGE,player.x)
 );
 player.z=Math.max(-ISLAND_EDGE,Math.min(ISLAND_EDGE,player.z));
-
 player.mapVersion=2;
 }
 
@@ -496,8 +524,8 @@ player.bossKills||={};
 player.ownedWeapons||=[];
 player.ownedCars||=[];
 player.pendingFusions||={};
+player.bloodrotCoins=Number.isFinite(player.bloodrotCoins)?player.bloodrotCoins:0;
 
-// Update active quests carried over from an older saved game.
 if(player.quest){
 const mob=MOBS.find(m=>m.id===player.quest.id);
 if(mob){
@@ -522,7 +550,6 @@ player.energy=Math.min(100,player.energy??100);
 if(!worldReady)createWorld();
 
 finishReadyFusions();
-
 rebuildPlayerModel();
 updateHotbar();
 
@@ -540,8 +567,7 @@ playing=true;
 
 updateHUD();
 saveGame();
-
-toast("Welcome to Blox Cars v2.2!");
+toast("Welcome to Blox Cars v2.3!");
 }catch(e){
 console.error(e);
 errorScreen(e.message);
@@ -567,9 +593,7 @@ $(id).classList.add("hidden");
 closeMenu();
 }
 
-/* ==========================================================
-   XP AND STATS
-   ========================================================== */
+/* XP AND STATS */
 
 function xpNeeded(level){
 return Math.floor(220+level*level*16);
@@ -581,7 +605,6 @@ return !!player&&Date.now()<(player.boosts[type]||0);
 
 function maxHealth(){
 if(!player)return 100;
-
 return Math.floor(
 (100+player.stats.defense*12)*
 (1+player.rebirths*.2)*
@@ -603,16 +626,15 @@ if(car)speed=car.speed;
 }
 
 if(boosted("speed"))speed*=1.5;
-
 return speed;
 }
 
 function gainXP(amount){
-if(player.level>=150)return;
+if(player.level>=MAX_LEVEL)return;
 
-player.xp+=Math.floor(amount);
+player.xp+=Math.floor(amount*(boosted("xp")?2:1));
 
-while(player.level<150&&player.xp>=xpNeeded(player.level)){
+while(player.level<MAX_LEVEL&&player.xp>=xpNeeded(player.level)){
 player.xp-=xpNeeded(player.level);
 player.level++;
 player.statPoints+=3;
@@ -621,7 +643,7 @@ player.energy=100;
 toast("⭐ LEVEL UP! Level "+player.level+"!");
 }
 
-if(player.level>=150)player.xp=0;
+if(player.level>=MAX_LEVEL)player.xp=0;
 }
 
 function escapeHTML(s){
@@ -644,6 +666,7 @@ $("playerName").textContent=player.username;
 $("level").textContent=player.level;
 $("money").textContent=Math.floor(player.money).toLocaleString();
 $("flakes").textContent=player.snowflakes;
+$("bloodrotCoins").textContent=player.bloodrotCoins;
 $("rebirth").textContent=player.rebirths;
 
 $("hpText").textContent=Math.ceil(player.health)+" / "+maxHealth();
@@ -651,16 +674,15 @@ $("energyText").textContent=Math.ceil(player.energy)+" / 100";
 
 const needed=xpNeeded(player.level);
 
-$("xpText").textContent=player.level===150?
+$("xpText").textContent=player.level===MAX_LEVEL?
 "MAX LEVEL":Math.floor(player.xp)+" / "+needed;
 
 $("hpFill").style.width=Math.max(0,player.health/maxHealth()*100)+"%";
 $("energyFill").style.width=Math.max(0,player.energy)+"%";
-$("xpFill").style.width=(player.level===150?100:player.xp/needed*100)+"%";
+$("xpFill").style.width=(player.level===MAX_LEVEL?100:player.xp/needed*100)+"%";
 
 if(player.quest){
 const q=player.quest;
-
 $("questBox").innerHTML=
 "<b>📜 "+escapeHTML(q.name)+" Quest</b><br>"+
 "Progress: "+q.progress+"/"+q.kills+"<br>"+
@@ -671,9 +693,7 @@ $("questBox").innerHTML=
 }
 }
 
-/* ==========================================================
-   THREE.JS HELPERS
-   ========================================================== */
+/* THREE.JS HELPERS */
 
 function mat(color,metal=0){
 return new THREE.MeshStandardMaterial({
@@ -686,12 +706,10 @@ const mesh=new THREE.Mesh(
 new THREE.BoxGeometry(w,h,d),
 mat(color,metal)
 );
-
 mesh.position.set(x,y,z);
 mesh.castShadow=true;
 mesh.receiveShadow=true;
 parent.add(mesh);
-
 return mesh;
 }
 
@@ -700,7 +718,6 @@ const mesh=new THREE.Mesh(
 new THREE.SphereGeometry(r,14,11),
 mat(color)
 );
-
 mesh.position.set(x,y,z);
 mesh.castShadow=true;
 parent.add(mesh);
@@ -712,7 +729,6 @@ const mesh=new THREE.Mesh(
 new THREE.CylinderGeometry(r1,r2,h,12),
 mat(color)
 );
-
 mesh.position.set(x,y,z);
 mesh.castShadow=true;
 parent.add(mesh);
@@ -724,7 +740,6 @@ const mesh=new THREE.Mesh(
 new THREE.ConeGeometry(r,h,9),
 mat(color)
 );
-
 mesh.position.set(x,y,z);
 mesh.castShadow=true;
 parent.add(mesh);
@@ -757,9 +772,7 @@ sprite.scale.set(17,3.2,1);
 parent.add(sprite);
 }
 
-/* ==========================================================
-   ANIMATED AVATAR
-   ========================================================== */
+/* ANIMATED AVATAR */
 
 function createAvatar(color=0x338ce9,kind="player"){
 const root=new THREE.Group();
@@ -810,9 +823,7 @@ sphere(body,2,0xffffff,0,8.6,0);
 return{root,body,leftArm,rightArm,leftLeg,rightLeg};
 }
 
-/* ==========================================================
-   WEAPONS
-   ========================================================== */
+/* WEAPONS */
 
 function createWeapon(id){
 const g=new THREE.Group();
@@ -893,12 +904,39 @@ o.scale.y=2;
 const light=new THREE.PointLight(color,2,18);light.position.y=1;g.add(light);
 }
 
+if(["snowSaber","crystalBlade","blizzardScythe","frostEmperor"].includes(id)){
+const color=id==="frostEmperor"?0xc9f8ff:id==="crystalBlade"?0x50baff:0x9ceaff;
+cylinder(g,.29,.29,3,0x18344e,0,-.8,0);
+box(g,2.6,.35,.7,0xe8faff,0,.65,0);
+const scythe=id==="blizzardScythe";
+const blade=box(g,scythe?6:.7,scythe?.8:10,.55,color,scythe?-2.4:0,scythe?9:5.5,0,.6);
+if(scythe){cylinder(g,.24,.24,11,0x1a3d58,0,3,0);blade.rotation.z=.45;}
+for(let i=0;i<6;i++)sphere(g,.27,0xffffff,Math.sin(i*1.4),2+i*1.1,.6);
+const light=new THREE.PointLight(color,2.4,24);light.position.y=6;g.add(light);
+}
+
+if(["iceRevolver","snowstormRifle","crystalSniper"].includes(id)){
+const long=id!=="iceRevolver", length=long?12:5;
+box(g,1.5,1.6,length,0x16425e,0,2,1,.55);
+box(g,1.6,.7,length*.8,0x9cfcff,0,2.7,1,.45);
+const barrel=cylinder(g,.38,.38,length,0xc0f6ff,0,2.2,length*.6);
+barrel.rotation.x=Math.PI/2;
+box(g,.8,2.2,1,0x2a5168,0,.5,-1);
+if(id==="crystalSniper")box(g,1.5,.7,3,0x3eaeff,0,3.8,0);
+const light=new THREE.PointLight(0x5ee4ff,2.2,20);light.position.set(0,3,4);g.add(light);
+}
+
+if(["frostCombat","blizzardDragon"].includes(id)){
+const color=id==="blizzardDragon"?0x3dc7ff:0xb9faff;
+sphere(g,1.6,color,0,1.2,0);
+for(let a=0;a<8;a++)sphere(g,.33,0xffffff,Math.cos(a)*1.7,1.2+Math.sin(a)*1.7,.3);
+const light=new THREE.PointLight(color,3,23);light.position.y=1;g.add(light);
+}
+
 return g;
 }
 
-/* ==========================================================
-   VEHICLES
-   ========================================================== */
+/* VEHICLES */
 
 function createVehicle(id){
 const g=new THREE.Group();
@@ -958,7 +996,22 @@ box(g,8,.5,3,0xb1f4ff,0,5,-6);
 }
 }
 
-if(id!=="flyer"){
+if(["frostLamborghini","frostFlyer","blizzardTruck","iceTitan"].includes(id)){
+const truck=["blizzardTruck","iceTitan"].includes(id);
+const color=id==="iceTitan"?0x3163a9:0x88dfff;
+box(g,truck?9:7,truck?4:2.2,truck?17:15,color,0,truck?4:2.6,0,.5);
+box(g,truck?8:6,truck?3:2,truck?7:6,0x1c516f,0,truck?6.5:4,2);
+box(g,truck?9:8,.5,3,0xcafaff,0,truck?7:3.5,-6);
+for(let i=-2;i<=2;i++)sphere(g,.48,0xfaffff,i*1.4,truck?7.3:3.8,0);
+if(id==="frostFlyer"){
+box(g,25,.5,4,0xb8f4ff,0,3.7,-1);
+box(g,9,.5,3,0x2dafff,0,5,-6);
+}
+if(truck)box(g,8,1,3,0xeafaff,0,8,-5);
+const light=new THREE.PointLight(0x9befff,2,30);light.position.y=6;g.add(light);
+}
+
+if(!["flyer","frostFlyer"].includes(id)){
 for(const z of [-4,4]){
 for(const x of [-3.3,3.3]){
 const wheel=cylinder(g,1.6,1.6,1.15,0x161616,x,1.5,z);
@@ -993,7 +1046,6 @@ function animatePlayer(dt){
 if(!playerRig||player.car)return;
 
 if(walking)walkTime+=dt*11;
-
 const swing=walking?Math.sin(walkTime)*.65:0;
 
 playerRig.leftLeg.rotation.x=swing;
@@ -1011,7 +1063,7 @@ attackTime=Math.max(0,attackTime-dt*4.5);
 const progress=1-attackTime;
 const strike=Math.sin(progress*Math.PI);
 
-if(["karate","electricCombat","thunderDragon"].includes(player.weapon)){
+if(["karate","electricCombat","thunderDragon","frostCombat","blizzardDragon"].includes(player.weapon)){
 playerRig.rightArm.rotation.x=-strike*2;
 playerRig.rightArm.rotation.z=-strike*.25;
 }else if(WEAPONS.find(w=>w.id===player.weapon)?.type==="melee"){
@@ -1025,9 +1077,7 @@ playerRig.rightArm.rotation.z=0;
 }
 }
 
-/* ==========================================================
-   WORLD GEOMETRY
-   ========================================================== */
+/* WORLD GEOMETRY */
 
 function createTree(parent,x,z,color){
 const g=new THREE.Group();
@@ -1037,7 +1087,6 @@ cylinder(g,.9,1.2,7,0x6e4a2c,0,3.5,0);
 cone(g,7,11,color,0,10,0);
 cone(g,5.8,10,color,0,15,0);
 cone(g,4.5,9,color,0,19,0);
-
 parent.add(g);
 }
 
@@ -1048,23 +1097,46 @@ group.position.set(island.x,0,0);
 box(group,ISLAND_SIZE+10,9,ISLAND_SIZE+10,0x85714e,0,-8,0);
 box(group,ISLAND_SIZE,4,ISLAND_SIZE,island.color,0,-2,0);
 
-// Trees remain sparse and well separated.
-for(let i=0;i<75;i++){
+for(let i=0;i<45;i++){
 const x=(Math.random()-.5)*(ISLAND_SIZE-50);
 const z=(Math.random()-.5)*(ISLAND_SIZE-50);
 
 if(Math.abs(x)<60&&Math.abs(z)<60)continue;
 
 const color=island.id==="jungle"?0x1e8545:
-island.id==="benge"?0x858c3b:0xe7f9ff;
+island.id==="benge"?0x858c3b:
+island.id==="volcano"?0xd15822:
+island.id==="galaxy"?0x8e67db:0xe7f9ff;
 
 createTree(group,x,z,color);
 }
 
-// Island sign
+if(island.id==="volcano"){
+for(let i=0;i<25;i++){
+const x=(Math.random()-.5)*620,z=(Math.random()-.5)*620;
+cone(group,6+Math.random()*10,18+Math.random()*30,0x312b2b,x,11,z);
+sphere(group,3,0xff521f,x,5,z);
+}
+}
+
+if(island.id==="sky"){
+for(let i=0;i<35;i++){
+const x=(Math.random()-.5)*600,z=(Math.random()-.5)*600;
+sphere(group,8,0xffffff,x,9+Math.random()*16,z);
+}
+}
+
+if(island.id==="galaxy"){
+for(let i=0;i<38;i++){
+const x=(Math.random()-.5)*620,z=(Math.random()-.5)*620;
+const crystal=cone(group,4+Math.random()*5,12+Math.random()*19,
+i%2?0xb77dff:0x66f4ff,x,9,z);
+crystal.rotation.z=(Math.random()-.5)*.25;
+}
+}
+
 const sign=new THREE.Group();
 sign.position.set(0,0,-ISLAND_EDGE+18);
-
 cylinder(sign,.65,.65,10,0x6e5031,0,5,0);
 box(sign,30,7,1,0x245078,0,11,0);
 label(sign,island.name+" — LEVEL "+island.level,16);
@@ -1078,7 +1150,6 @@ for(const island of ISLANDS){
 const npc=createAvatar(0x8554ed);
 npc.root.position.set(island.x+25,0,-30);
 label(npc.root,"QUEST MASTER",13);
-
 scene.add(npc.root);
 
 questMasters.push({
@@ -1092,13 +1163,12 @@ model:npc.root
 for(const def of MOBS){
 const island=ISLANDS.find(i=>i.id===def.island);
 const index=MOBS.filter(m=>m.island===def.island).indexOf(def);
-
-// Regular NPCs occupy separate, roomy areas. Each island boss is unique.
-const isIslandBoss=["gorillaKing","baconKing","yeti"].includes(def.id);
+const isIslandBoss=["gorillaKing","baconKing","yeti","volcanoKing","stormKing","galaxyEmperor"].includes(def.id);
 const count=isIslandBoss?1:9;
 
 for(let n=0;n<count;n++){
 let x,z;
+
 if(isIslandBoss){
 x=island.x+285;
 z=245;
@@ -1116,7 +1186,6 @@ def.id==="snowman"?"snow":"human";
 const rig=createAvatar(def.color,kind);
 rig.root.position.set(x,0,z);
 label(rig.root,def.name,13);
-
 scene.add(rig.root);
 
 mobs.push({
@@ -1130,15 +1199,13 @@ respawnAt:0
 }
 }
 
-/* ==========================================================
-   WINTER EVENT
-   ========================================================== */
+/* WINTER EVENT */
 
 function riyadhParts(){
 const parts=new Intl.DateTimeFormat("en-US",{
 timeZone:"Asia/Riyadh",
 year:"numeric",month:"2-digit",day:"2-digit",
-hour:"2-digit",hourCycle:"h23"
+hour:"2-digit",minute:"2-digit",hourCycle:"h23"
 }).formatToParts(new Date());
 
 return Object.fromEntries(parts.map(p=>[p.type,p.value]));
@@ -1147,7 +1214,6 @@ return Object.fromEntries(parts.map(p=>[p.type,p.value]));
 function winterActive(){
 const p=riyadhParts();
 const day=p.year+"-"+p.month+"-"+p.day;
-
 return day>="2026-11-29"&&day<="2026-12-01";
 }
 
@@ -1155,6 +1221,145 @@ function bossHour(){
 const p=riyadhParts();
 return [p.year,p.month,p.day,p.hour].join("-");
 }
+
+/* BLOODROT COIN RAIN */
+
+function bloodrotActive(){
+return Number(riyadhParts().minute)<5;
+}
+
+function resetBloodrotDrop(drop){
+const island=ISLANDS.find(i=>i.id===drop.island);
+const playerHere=player&&Math.abs(player.x-island.x)<ISLAND_EDGE&&Math.abs(player.z-island.z)<ISLAND_EDGE;
+const centerX=playerHere?player.x:island.x;
+const centerZ=playerHere?player.z:island.z;
+
+drop.x=Math.max(island.x-ISLAND_EDGE+12,Math.min(island.x+ISLAND_EDGE-12,centerX+(Math.random()-.5)*140));
+drop.z=Math.max(-ISLAND_EDGE+12,Math.min(ISLAND_EDGE-12,centerZ+(Math.random()-.5)*140));
+drop.y=24+Math.random()*28;
+drop.model.position.set(drop.x,drop.y,drop.z);
+drop.collected=false;
+drop.respawnAt=0;
+}
+
+function createBloodrotDrops(){
+for(const island of ISLANDS){
+for(let n=0;n<24;n++){
+const group=new THREE.Group();
+
+const coin=new THREE.Mesh(
+new THREE.CylinderGeometry(1.45,1.45,.35,16),
+new THREE.MeshStandardMaterial({
+color:0xff4a73,
+emissive:0x9c1134,
+emissiveIntensity:.7,
+metalness:.5
+})
+);
+
+coin.rotation.x=Math.PI/2;
+group.add(coin);
+
+const ring=new THREE.Mesh(
+new THREE.TorusGeometry(1.55,.16,8,20),
+new THREE.MeshBasicMaterial({color:0xffc7d4})
+);
+
+group.add(ring);
+group.visible=false;
+scene.add(group);
+
+const drop={
+island:island.id,
+model:group,
+x:0,z:0,y:0,
+collected:false,
+respawnAt:0
+};
+
+resetBloodrotDrop(drop);
+bloodrotDrops.push(drop);
+}
+}
+}
+   function updateBloodrot(dt,time){
+const active=bloodrotActive();
+const hour=bossHour();
+
+if(active&&!bloodrotWasActive){
+toast("🩸 BLOODROT COIN RAIN! Collect the falling coins!");
+}
+
+bloodrotWasActive=active;
+$("bloodrotBanner").classList.toggle("hidden",!active);
+
+scene.background.setHex(active?0x70263f:0x8bd5ff);
+scene.fog.color.setHex(active?0x70263f:0x8bd5ff);
+
+if(active&&hour!==lastBloodrotHour){
+lastBloodrotHour=hour;
+for(const drop of bloodrotDrops)resetBloodrotDrop(drop);
+}
+
+for(const drop of bloodrotDrops){
+if(!active){
+drop.model.visible=false;
+continue;
+}
+
+if(drop.collected){
+if(time<drop.respawnAt){
+drop.model.visible=false;
+continue;
+}
+resetBloodrotDrop(drop);
+}
+
+drop.model.visible=true;
+drop.y=Math.max(1.8,drop.y-dt*18);
+drop.model.position.set(
+drop.x,
+drop.y+Math.sin(time*.003+drop.x)*.25,
+drop.z
+);
+drop.model.rotation.y+=dt*2.5;
+
+if(drop.y<=2&&distance(player,drop)<8){
+drop.collected=true;
+drop.respawnAt=time+1000;
+drop.model.visible=false;
+player.bloodrotCoins++;
+
+if(player.bloodrotCoins%10===0){
+toast("🩸 "+player.bloodrotCoins+" Bloodrot Coins! 100 for a spin!");
+saveGame();
+}
+}
+}
+}
+
+function spinBloodrot(){
+if(player.bloodrotCoins<100){
+toast("🩸 Collect 100 Bloodrot Coins first!");
+return;
+}
+
+player.bloodrotCoins-=100;
+
+const types=["xp","money","speed","damage","health","luck"];
+const chosen=types[Math.floor(Math.random()*types.length)];
+
+player.boosts[chosen]=Date.now()+10*60*1000;
+
+if(chosen==="health")player.health=maxHealth();
+
+saveGame();
+openMenu("bloodrot");
+
+toast("🎰 BLOODROT WHEEL! "+chosen.toUpperCase()+" BOOST for 10 minutes!");
+}
+
+/* WINTER DECORATIONS */
 
 function createWinterDecorations(){
 for(const island of ISLANDS){
@@ -1172,7 +1377,9 @@ createTree(group,x,z,0xf1fbff);
 
 for(let i=0;i<90;i++){
 sphere(
-group,1+Math.random()*2.5,0xffffff,
+group,
+1+Math.random()*2.5,
+0xffffff,
 (Math.random()-.5)*(ISLAND_SIZE-40),
 .5,
 (Math.random()-.5)*(ISLAND_SIZE-40)
@@ -1203,6 +1410,7 @@ function updateWinterDecorations(){
 const active=winterActive();
 
 if(winterState===active)return;
+
 winterState=active;
 
 for(const obj of winterObjects)obj.visible=active;
@@ -1211,9 +1419,7 @@ $("snow").classList.toggle("hidden",!active);
 $("eventBanner").classList.toggle("hidden",!active);
 }
 
-/* ==========================================================
-   CREATE WORLD
-   ========================================================== */
+/* CREATE WORLD */
 
 function createWorld(){
 scene=new THREE.Scene();
@@ -1221,7 +1427,10 @@ scene.background=new THREE.Color(0x8bd5ff);
 scene.fog=new THREE.Fog(0x8bd5ff,550,2500);
 
 camera=new THREE.PerspectiveCamera(
-   70,innerWidth/innerHeight,.1,4500
+70,
+innerWidth/innerHeight,
+.1,
+8500
 );
 
 renderer=new THREE.WebGLRenderer({antialias:true});
@@ -1235,7 +1444,9 @@ $("game").appendChild(renderer.domElement);
 clock=new THREE.Clock();
 
 scene.add(new THREE.HemisphereLight(
-0xeaffff,0x47605b,2.1
+0xeaffff,
+0x47605b,
+2.1
 ));
 
 const sun=new THREE.DirectionalLight(0xffffff,2.2);
@@ -1243,9 +1454,11 @@ sun.position.set(200,320,140);
 scene.add(sun);
 
 const ocean=new THREE.Mesh(
-new THREE.PlaneGeometry(5000,2400),
+new THREE.PlaneGeometry(8500,2400),
 new THREE.MeshStandardMaterial({
-color:0x168fcc,roughness:.35,metalness:.15
+color:0x168fcc,
+roughness:.35,
+metalness:.15
 })
 );
 
@@ -1257,6 +1470,7 @@ ISLANDS.forEach(makeIsland);
 
 makeNPCs();
 createWinterDecorations();
+createBloodrotDrops();
 addControls();
 
 window.addEventListener("resize",()=>{
@@ -1269,9 +1483,7 @@ worldReady=true;
 requestAnimationFrame(frame);
 }
 
-/* ==========================================================
-   MOVEMENT
-   ========================================================== */
+/* MOVEMENT */
 
 function movePlayer(dt){
 let forward=0;
@@ -1293,7 +1505,6 @@ side/=length;
 const fx=Math.sin(yaw);
 const fz=Math.cos(yaw);
 
-// Sideways direction matches screen left and right.
 const rx=-Math.cos(yaw);
 const rz=Math.sin(yaw);
 
@@ -1324,11 +1535,14 @@ if(key==="e")interact();
 if(key==="f")attack();
 
 const number=Number(key);
+
 if(number>=1&&number<=9){
 const owned=WEAPONS.filter(w=>player.ownedWeapons.includes(w.id));
 if(owned[number-1])equipWeapon(owned[number-1].id);
 }
+
 if(key==="z")useSpecial();
+
 if(key==="g"&&player.car==="flytruck"){
 flying=!flying;
 toast(flying?"✈️ Flytruck taking off!":"🛬 Flytruck landed!");
@@ -1426,7 +1640,9 @@ player.energy-=15;
 
 for(let i=0;i<15;i++){
 const p=sphere(
-scene,.4,0x73eaff,
+scene,
+.4,
+0x73eaff,
 player.x+Math.sin(yaw)*i,
 1+Math.random()*3,
 player.z+Math.cos(yaw)*i
@@ -1440,9 +1656,7 @@ player.z=z;
 toast("💨 DASH!");
 }
 
-/* ==========================================================
-   NPC GAMEPLAY
-   ========================================================== */
+/* NPC GAMEPLAY */
 
 function distance(a,b){
 return Math.hypot(a.x-b.x,a.z-b.z);
@@ -1464,6 +1678,26 @@ closest=island;
 return closest;
 }
 
+function travelTo(id){
+if(!player)return;
+
+const island=ISLANDS.find(i=>i.id===id);
+
+if(!island||player.level<island.level){
+toast("🔒 Unlock this island at Level "+(island?.level||1));
+return;
+}
+
+player.x=island.x;
+player.z=0;
+player.health=maxHealth();
+
+closeMenu();
+saveGame();
+
+toast("🗺️ Welcome to "+island.name+"!");
+}
+
 function moveAllowed(x,z){
 for(const island of ISLANDS){
 if(
@@ -1478,10 +1712,12 @@ return false;
 
 function respawnPlayer(){
 const island=currentIsland();
+
 player.x=island.x;
 player.z=0;
 player.health=maxHealth();
 player.energy=100;
+
 toast("💀 You respawned!");
 }
 
@@ -1500,7 +1736,6 @@ continue;
 
 const d=distance(player,mob);
 
-// NPCs detect and attack only when very close.
 if(d<9&&d>3.3){
 mob.x+=(player.x-mob.x)/d*dt*4;
 mob.z+=(player.z-mob.z)/d*dt*4;
@@ -1514,7 +1749,8 @@ mob.rig.rightLeg.rotation.x=0;
 
 if(d<=3.3&&now>=mob.nextAttack){
 player.health-=Math.max(
-1,mob.def.damage-player.stats.defense*.4
+1,
+mob.def.damage-player.stats.defense*.4
 );
 
 mob.nextAttack=now+1500;
@@ -1525,7 +1761,6 @@ if(player.health<=0)respawnPlayer();
 mob.rig.rightArm.rotation.x*=.9;
 }
 
-// Return home after player leaves detection range.
 if(d>=9){
 const home=Math.hypot(
 mob.x-mob.homeX,
@@ -1542,9 +1777,7 @@ mob.model.position.set(mob.x,0,mob.z);
 }
 }
 
-/* ==========================================================
-   QUESTS
-   ========================================================== */
+/* QUESTS */
 
 function startQuest(id){
 const def=MOBS.find(m=>m.id===id);
@@ -1556,9 +1789,12 @@ return;
 }
 
 player.quest={
-id,name:def.name,
-kills:questKillsFor(id),progress:0,
-xp:questBaseXPFor(def),money:def.money*4
+id,
+name:def.name,
+kills:questKillsFor(id),
+progress:0,
+xp:questBaseXPFor(def),
+money:def.money*4
 };
 
 closeMenu();
@@ -1572,8 +1808,9 @@ if(!player.quest)return;
 const q=player.quest;
 const reward=q.xp*QUEST_XP_MULTIPLIER;
 
-player.money+=q.money;
+player.money+=q.money*(boosted("money")?2:1);
 gainXP(reward);
+
 player.quest=null;
 
 toast("✅ Quest complete! +"+reward+" XP!");
@@ -1587,80 +1824,161 @@ if(master)openMenu("quests");
 else toast("Move closer to the Quest Master!");
 }
 
-/* ==========================================================
-   COMBAT AND ATTACK ANIMATION
-   ========================================================== */
+/* SPECIAL ABILITIES */
 
-// Z abilities work with the currently transformed vehicle or equipped weapon.
-// They use a short cooldown and produce a visible ring of animated particles.
 function useSpecial(){
 if(!playing||!player)return;
+
 const now=performance.now();
 const cooldown=player.car?12000:9000;
+
 if(now-lastSpecial<cooldown){
 toast("⚡ Ability ready in "+Math.ceil((cooldown-now+lastSpecial)/1000)+"s");
 return;
 }
+
 lastSpecial=now;
+
 const id=player.car||player.weapon;
 const car=!!player.car;
+
 const colors={
-lamborghini:0xff3535,firetruck:0xff5e26,ruserginhi:0xffcb22,
-flytruck:0x62e9ff,slaperginhi:0xb243ff,
-thunderBlade:0x21dfff,infernoBlade:0xff5522,frozenKatana:0xa5f5ff,
-shadowScythe:0x9441ef,plasmaBlaster:0x38dbff,
-cosmicRifle:0xb457ff,goldenRevolver:0xffd933,
-electricCombat:0x22baff,thunderDragon:0xffd32c
+lamborghini:0xff3535,
+firetruck:0xff5e26,
+ruserginhi:0xffcb22,
+flytruck:0x62e9ff,
+slaperginhi:0xb243ff,
+thunderBlade:0x21dfff,
+infernoBlade:0xff5522,
+frozenKatana:0xa5f5ff,
+shadowScythe:0x9441ef,
+plasmaBlaster:0x38dbff,
+cosmicRifle:0xb457ff,
+goldenRevolver:0xffd933,
+electricCombat:0x22baff,
+thunderDragon:0xffd32c
 };
+
 const color=colors[id]||0x48d6ff;
-const radius=car?30:(["cosmicRifle","plasmaBlaster","goldenRevolver"].includes(id)?65:20);
-const effectDamage=Math.floor((car?(id==="slaperginhi"?250:130):
-(WEAPONS.find(w=>w.id===id)?.damage||22)*1.7)*damageMultiplier());
-const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+
+const radius=car?30:
+(["cosmicRifle","plasmaBlaster","goldenRevolver","crystalSniper","snowstormRifle","iceRevolver"].includes(id)?75:24);
+
+const effectDamage=Math.floor(
+(car?(id==="slaperginhi"?250:130):
+(WEAPONS.find(w=>w.id===id)?.damage||22)*1.7)
+*damageMultiplier()
+);
+
+const forward=new THREE.Vector3(
+Math.sin(yaw),
+0,
+Math.cos(yaw)
+);
+
 let hits=0;
+
 for(const target of [...mobs,...bosses]){
 if(!target.alive)continue;
+
 const d=distance(player,target);
 if(d>radius)continue;
-const diff=new THREE.Vector3(target.x-player.x,0,target.z-player.z);
-// Ranged abilities fire forward; close-range abilities radiate around the player.
-if(!car&&radius>30&&d>6&&diff.normalize().dot(forward)<.35)continue;
+
+const diff=new THREE.Vector3(
+target.x-player.x,
+0,
+target.z-player.z
+);
+
+if(!car&&radius>30&&d>6&&diff.normalize().dot(forward)<.35){
+continue;
+}
+
 target.hp-=effectDamage;
 hits++;
+
 if(target.hp<=0){
-if(target.snowBoss)defeatBoss(target);else defeatMob(target);
+if(target.snowBoss)defeatBoss(target);
+else defeatMob(target);
 }
 }
+
 for(let i=0;i<42;i++){
 const a=i/42*Math.PI*2;
 const rad=car?6+Math.random()*14:4+Math.random()*9;
-const p=sphere(scene,.35+Math.random()*.4,color,
-player.x+Math.cos(a)*rad,2+Math.random()*6,
-player.z+Math.sin(a)*rad);
-effects.push({mesh:p,life:.55+Math.random()*.5});
+
+const p=sphere(
+scene,
+.35+Math.random()*.4,
+color,
+player.x+Math.cos(a)*rad,
+2+Math.random()*6,
+player.z+Math.sin(a)*rad
+);
+
+effects.push({
+mesh:p,
+life:.55+Math.random()*.5
+});
 }
+
 if(id==="flytruck")flying=true;
+
 if(id==="lamborghini"||id==="ruserginhi"){
 player.boosts.speed=Date.now()+8000;
 }
+
 if(id==="firetruck"||id==="frozenKatana"){
-player.health=Math.min(maxHealth(),player.health+maxHealth()*.25);
+player.health=Math.min(
+maxHealth(),
+player.health+maxHealth()*.25
+);
 }
+
 const labels={
-karate:"Power Punch",knife:"Quick Slash",katana:"Blade Wave",
-scythe:"Soul Spin",revolver:"Rapid Shots",sniper:"Precision Beam",
-flyer:"Sky Rush",rus:"Bus Shockwave",slap:"Truck Slam",
-lamborghini:"Turbo Burst",firetruck:"Fire Rescue Blast",
-ruserginhi:"Ultimate Turbo",flytruck:"Flying Firestorm",
-slaperginhi:"Titanic Slam",thunderBlade:"Lightning Storm",
-infernoBlade:"Inferno Cyclone",frozenKatana:"Frozen Wave",
-shadowScythe:"Shadow Tornado",plasmaBlaster:"Plasma Burst",
-cosmicRifle:"Cosmic Beam",goldenRevolver:"Golden Bullet Storm",
-electricCombat:"Thunder Punch",thunderDragon:"Dragon Rampage"
+karate:"Power Punch",
+knife:"Quick Slash",
+katana:"Blade Wave",
+scythe:"Soul Spin",
+revolver:"Rapid Shots",
+sniper:"Precision Beam",
+flyer:"Sky Rush",
+rus:"Bus Shockwave",
+slap:"Truck Slam",
+lamborghini:"Turbo Burst",
+firetruck:"Fire Rescue Blast",
+ruserginhi:"Ultimate Turbo",
+flytruck:"Flying Firestorm",
+slaperginhi:"Titanic Slam",
+thunderBlade:"Lightning Storm",
+infernoBlade:"Inferno Cyclone",
+frozenKatana:"Frozen Wave",
+shadowScythe:"Shadow Tornado",
+plasmaBlaster:"Plasma Burst",
+cosmicRifle:"Cosmic Beam",
+goldenRevolver:"Golden Bullet Storm",
+electricCombat:"Thunder Punch",
+thunderDragon:"Dragon Rampage",
+frostLamborghini:"Ice Turbo",
+blizzardTruck:"Blizzard Slam",
+frostFlyer:"Frozen Flight",
+iceTitan:"Frozen Earthquake",
+snowSaber:"Snow Slash",
+crystalBlade:"Crystal Explosion",
+blizzardScythe:"Blizzard Tornado",
+frostEmperor:"Emperor's Freeze",
+iceRevolver:"Frozen Bullets",
+snowstormRifle:"Snowstorm Barrage",
+crystalSniper:"Crystal Beam",
+frostCombat:"Frozen Punch",
+blizzardDragon:"Blizzard Dragon Rampage"
 };
+
 toast("✨ "+(labels[id]||"Special Ability")+"! "+hits+" enemies hit!");
 saveGame();
 }
+
+/* COMBAT */
 
 function attack(){
 if(!playing||!player)return;
@@ -1674,7 +1992,8 @@ lastAttack=now;
 attackTime=1;
 
 const stat=weapon.type==="gun"?
-player.stats.gun:player.stats.sword;
+player.stats.gun:
+player.stats.sword;
 
 const damage=Math.floor(
 (weapon.damage+stat*2+player.stats.melee)*
@@ -1682,7 +2001,9 @@ damageMultiplier()
 );
 
 const forward=new THREE.Vector3(
-Math.sin(yaw),0,Math.cos(yaw)
+Math.sin(yaw),
+0,
+Math.cos(yaw)
 );
 
 let target=null;
@@ -1693,7 +2014,9 @@ for(const mob of [
 ...bosses.filter(b=>b.alive)
 ]){
 const delta=new THREE.Vector3(
-mob.x-player.x,0,mob.z-player.z
+mob.x-player.x,
+0,
+mob.z-player.z
 );
 
 const d=delta.length();
@@ -1702,7 +2025,10 @@ if(d>weapon.range)continue;
 
 if(d>3){
 delta.normalize();
-if(delta.dot(forward)<(weapon.type==="gun"?.85:.12))continue;
+
+if(delta.dot(forward)<(weapon.type==="gun"?.85:.12)){
+continue;
+}
 }
 
 if(d<best){
@@ -1717,7 +2043,9 @@ target.hp-=damage;
 
 for(let i=0;i<10;i++){
 const p=sphere(
-scene,.3,0xffda56,
+scene,
+.3,
+0xffda56,
 target.x+(Math.random()-.5)*4,
 3+Math.random()*5,
 target.z+(Math.random()-.5)*4
@@ -1739,11 +2067,12 @@ mob.alive=false;
 mob.model.visible=false;
 mob.respawnAt=performance.now()+14000;
 
-player.money+=mob.def.money;
+player.money+=mob.def.money*(boosted("money")?2:1);
 gainXP(mob.def.xp);
 
 const item=mob.def.item;
-player.items[item]=(player.items[item]||0)+1;
+
+player.items[item]=(player.items[item]||0)+(boosted("luck")?2:1);
 
 if(player.quest&&player.quest.id===mob.def.id){
 player.quest.progress++;
@@ -1757,27 +2086,28 @@ toast("Defeated "+mob.def.name+"! Found "+item+"!");
 saveGame();
 }
 
-/* ==========================================================
-   SNOW BOSSES
-   ========================================================== */
+/* SNOW BOSSES */
 
 function createBoss(island,hour){
 const rig=createAvatar(0xeaffff,"snow");
 
 rig.root.scale.set(2.5,2.5,2.5);
 rig.root.position.set(island.x+260,0,210);
+
 label(rig.root,"❄ SNOW BOSS ❄",13);
 
 scene.add(rig.root);
 
 bosses.push({
 snowBoss:true,
-hour,island:island.id,
+hour,
+island:island.id,
 x:island.x+260,
 z:210,
 hp:1600,
 alive:true,
-model:rig.root,rig,
+model:rig.root,
+rig,
 nextAttack:0
 });
 }
@@ -1785,6 +2115,7 @@ nextAttack:0
 function updateBosses(dt,now){
 if(!winterActive()){
 for(const boss of bosses)scene.remove(boss.model);
+
 bosses=[];
 lastBossHour="";
 return;
@@ -1798,7 +2129,9 @@ lastBossHour=hour;
 for(const boss of bosses)scene.remove(boss.model);
 bosses=[];
 
-for(const island of ISLANDS)createBoss(island,hour);
+for(const island of ISLANDS){
+createBoss(island,hour);
+}
 
 toast("❄️ SNOW BOSSES HAVE SPAWNED!");
 }
@@ -1815,7 +2148,8 @@ boss.z+=(player.z-boss.z)/d*dt*3.5;
 
 if(d<4&&now>=boss.nextAttack){
 player.health-=Math.max(
-1,35-player.stats.defense*.4
+1,
+35-player.stats.defense*.4
 );
 
 boss.nextAttack=now+1700;
@@ -1883,9 +2217,7 @@ saveGame();
 openMenu("shop");
 }
 
-/* ==========================================================
-   SHOP
-   ========================================================== */
+/* SHOP */
 
 function equipWeapon(id){
 if(!player.ownedWeapons.includes(id)){
@@ -1910,7 +2242,9 @@ return;
 }
 
 player.car=player.car===id?null:id;
+
 if(player.car!=="flytruck")flying=false;
+
 rebuildPlayerModel();
 closeMenu();
 saveGame();
@@ -1921,7 +2255,11 @@ toast(player.car?"You became the "+id+"!":"Returned to avatar!");
 function buyWeapon(id){
 const item=WEAPONS.find(w=>w.id===id);
 if(!item)return;
-if(item.fusion){toast("⚗️ Unlock this item at the Fusion Machine!");return}
+
+if(item.fusion){
+toast("⚗️ Unlock this item at the Fusion Machine!");
+return;
+}
 
 if(player.ownedWeapons.includes(id)){
 equipWeapon(id);
@@ -1943,13 +2281,18 @@ player.ownedWeapons.push(id);
 
 equipWeapon(id);
 saveGame();
+
 toast("Purchased "+item.name+"!");
 }
 
 function buyCar(id){
 const item=CARS.find(c=>c.id===id);
 if(!item)return;
-if(item.fusion){toast("⚗️ Unlock this vehicle at the Fusion Machine!");return}
+
+if(item.fusion){
+toast("⚗️ Unlock this vehicle at the Fusion Machine!");
+return;
+}
 
 if(player.ownedCars.includes(id)){
 equipCar(id);
@@ -1971,91 +2314,161 @@ player.ownedCars.push(id);
 
 equipCar(id);
 saveGame();
+
 toast("Purchased "+item.name+"!");
 }
 
 function updateHotbar(){
 if(!player)return;
 
-$("hotbar").innerHTML=WEAPONS.filter(w=>player.ownedWeapons.includes(w.id)).map((w,i)=>`
-<button class="${player.weapon===w.id&&!player.car?"selected":""}"
-onclick="equipWeapon('${w.id}')"
->
+$("hotbar").innerHTML=WEAPONS.filter(
+w=>player.ownedWeapons.includes(w.id)
+).map((w,i)=>`
+<button
+class="${player.weapon===w.id&&!player.car?"selected":""}"
+onclick="equipWeapon('${w.id}')">
 ${i<9?i+1+". ":""}${escapeHTML(w.name)}
 </button>
 `).join("");
 }
 
+/* FUSION MACHINE */
+
 function fuseItem(id){
 const recipe=FUSIONS.find(f=>f.id===id);
+
 if(!recipe||!player)return;
-const owned=recipe.kind==="car"?player.ownedCars:player.ownedWeapons;
-if(owned.includes(id)){toast("Already fused!");return}
-player.pendingFusions||={};
-if(player.pendingFusions[id]){
-toast("⚗️ Fusion is already in progress!");return;
+
+const owned=recipe.kind==="car"?
+player.ownedCars:
+player.ownedWeapons;
+
+if(owned.includes(id)){
+toast("Already fused!");
+return;
 }
+
+player.pendingFusions||={};
+
+if(player.pendingFusions[id]){
+toast("⚗️ Fusion is already in progress!");
+return;
+}
+
 const missing=recipe.parts.filter(part=>
-!player.ownedCars.includes(part)&&!player.ownedWeapons.includes(part));
-if(missing.length){toast("Missing: "+missing.map(itemName).join(", "));return}
-const item=recipe.kind==="car"?CARS.find(c=>c.id===id):WEAPONS.find(w=>w.id===id);
-if(player.level<item.level){toast("🔒 Requires Level "+item.level);return}
-if(!confirm("Fuse "+item.name+"? Both ingredients will be removed immediately. Your fusion will be ready in 10 minutes."))return;
+!player.ownedCars.includes(part)&&
+!player.ownedWeapons.includes(part)
+);
+
+if(missing.length){
+toast("Missing: "+missing.map(itemName).join(", "));
+return;
+}
+
+const item=recipe.kind==="car"?
+CARS.find(c=>c.id===id):
+WEAPONS.find(w=>w.id===id);
+
+if(player.level<item.level){
+toast("🔒 Requires Level "+item.level);
+return;
+}
+
+if(!confirm(
+"Fuse "+item.name+"? Both ingredients will be removed immediately. Your fusion will be ready in 10 minutes."
+))return;
+
 for(const part of recipe.parts){
-const collection=player.ownedCars.includes(part)?player.ownedCars:player.ownedWeapons;
+const collection=player.ownedCars.includes(part)?
+player.ownedCars:
+player.ownedWeapons;
+
 const index=collection.indexOf(part);
+
 if(index!==-1)collection.splice(index,1);
 }
-// Transform back if the vehicle or weapon being used was consumed.
+
 if(player.car&&!player.ownedCars.includes(player.car)){
 player.car=null;
 flying=false;
 }
+
 if(!player.ownedWeapons.includes(player.weapon)){
 player.weapon=player.ownedWeapons[0]||"karate";
 }
+
 player.pendingFusions[id]=Date.now()+FUSION_DURATION_MS;
+
 rebuildPlayerModel();
 updateHotbar();
 saveGame();
 openMenu("fusion");
+
 toast("⚗️ Ingredients consumed! "+item.name+" ready in 10 minutes.");
 }
 
 function finishReadyFusions(){
 if(!player)return;
+
 player.pendingFusions||={};
+
 let changed=false;
+
 for(const [id,readyAt] of Object.entries(player.pendingFusions)){
 const recipe=FUSIONS.find(f=>f.id===id);
+
 if(!recipe||!Number.isFinite(readyAt)){
-delete player.pendingFusions[id];changed=true;continue;
-}
-if(Date.now()<readyAt)continue;
-const owned=recipe.kind==="car"?player.ownedCars:player.ownedWeapons;
-if(!owned.includes(id))owned.push(id);
 delete player.pendingFusions[id];
 changed=true;
+continue;
+}
+
+if(Date.now()<readyAt)continue;
+
+const owned=recipe.kind==="car"?
+player.ownedCars:
+player.ownedWeapons;
+
+if(!owned.includes(id))owned.push(id);
+
+delete player.pendingFusions[id];
+
+changed=true;
+
 toast("🎉 Fusion finished! "+itemName(id)+" unlocked!");
 }
+
 if(changed){
 updateHotbar();
 saveGame();
-if(!$('modal').classList.contains('hidden')&&
- $('modalBody').querySelector('[data-fusion-timer]'))openMenu('fusion');
+
+if(
+!$("modal").classList.contains("hidden")&&
+$("modalBody").querySelector("[data-fusion-timer]")
+){
+openMenu("fusion");
+}
 }
 }
 
 function fusionTimeLeft(readyAt){
-const seconds=Math.max(0,Math.ceil((readyAt-Date.now())/1000));
-return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+const seconds=Math.max(
+0,
+Math.ceil((readyAt-Date.now())/1000)
+);
+
+return Math.floor(seconds/60)+":"+
+String(seconds%60).padStart(2,"0");
 }
 
 function updateFusionCountdowns(){
-for(const element of document.querySelectorAll('[data-fusion-timer]')){
-const id=element.getAttribute('data-fusion-timer');
+for(const element of document.querySelectorAll("[data-fusion-timer]")){
+const id=element.getAttribute("data-fusion-timer");
 const readyAt=player?.pendingFusions?.[id];
-if(readyAt)element.textContent="⏳ Fusing: "+fusionTimeLeft(readyAt)+" remaining";
+
+if(readyAt){
+element.textContent="⏳ Fusing: "+fusionTimeLeft(readyAt)+" remaining";
+}
 }
 }
 
@@ -2063,9 +2476,7 @@ function itemName(id){
 return [...WEAPONS,...CARS].find(item=>item.id===id)?.name||id;
 }
 
-/* ==========================================================
-   MENUS
-   ========================================================== */
+/* MENUS */
 
 function closeMenu(){
 $("modal").classList.add("hidden");
@@ -2077,6 +2488,8 @@ if(!player)return;
 const names={
 shop:"🛒 Shop",
 fusion:"⚗️ Fusion Machine",
+travel:"🗺️ Island Travel",
+bloodrot:"🩸 Bloodrot Wheel",
 stats:"📊 Stats",
 items:"🎒 Inventory",
 quests:"📜 Quests",
@@ -2096,6 +2509,7 @@ html+="<h3>⚔️ Weapons and Fighting Styles</h3>";
 
 for(const item of WEAPONS){
 if(item.fusion)continue;
+
 const owned=player.ownedWeapons.includes(item.id);
 const locked=player.level<item.level;
 const expensive=player.money<item.price;
@@ -2120,6 +2534,7 @@ html+="<h3>🚗 Vehicles</h3>";
 
 for(const car of CARS){
 if(car.fusion)continue;
+
 const owned=player.ownedCars.includes(car.id);
 const locked=player.level<car.level;
 const expensive=player.money<car.price;
@@ -2151,24 +2566,80 @@ html+=`<button onclick="rollWinter()">🎁 Roll</button>`;
 
 if(type==="fusion"){
 html+="<p class='small'>Each fusion takes 10 minutes. Both ingredients are consumed when you start. The timer continues while you're signed out; finished fusions are saved until rebirth.</p>";
-for(const [category,kind] of [["🚗 Vehicle Fusions","car"],["⚔️ Sword, Gun & Style Fusions","weapon"]]){
+
+for(const [category,kind] of [
+["🚗 Vehicle Fusions","car"],
+["⚔️ Sword, Gun & Style Fusions","weapon"]
+]){
 html+=`<h3>${category}</h3>`;
+
 for(const recipe of FUSIONS.filter(r=>r.kind===kind)){
 const owned=kind==="car"?player.ownedCars:player.ownedWeapons;
-const item=(kind==="car"?CARS:WEAPONS).find(w=>w.id===recipe.id);
-const hasParts=recipe.parts.every(p=>player.ownedCars.includes(p)||player.ownedWeapons.includes(p));
+
+const item=(kind==="car"?CARS:WEAPONS).find(
+w=>w.id===recipe.id
+);
+
+const hasParts=recipe.parts.every(p=>
+player.ownedCars.includes(p)||
+player.ownedWeapons.includes(p)
+);
+
 const levelOK=player.level>=item.level;
 const unlocked=owned.includes(recipe.id);
 const readyAt=player.pendingFusions?.[recipe.id];
-html+=`<div class="item"><div><b>${escapeHTML(item.name)}</b>
+
+html+=`
+<div class="item">
+<div>
+<b>${escapeHTML(item.name)}</b>
 <small>${recipe.parts.map(p=>escapeHTML(itemName(p))).join(" + ")}</small>
 <small>Level ${item.level} · ${kind==="car"?"Speed "+item.speed:"Damage "+item.damage}</small>
 <small>${unlocked?"✅ Unlocked":readyAt?"⏳ Fusing":hasParts?"✅ Ingredients owned":"🔒 Collect both ingredients"}</small>
-${readyAt?`<small data-fusion-timer="${recipe.id}">⏳ Fusing: ${fusionTimeLeft(readyAt)} remaining</small>`:""}</div>
-<button onclick="${unlocked?(kind==="car"?`equipCar('${item.id}')`:`equipWeapon('${item.id}')`):`fuseItem('${item.id}')`}" ${!unlocked&&(readyAt||!hasParts||!levelOK)?"disabled":""}>
-${unlocked?"Equip":readyAt?"Fusing...":levelOK?"Fuse":"Level "+item.level}</button></div>`;
+${readyAt?`<small data-fusion-timer="${recipe.id}">⏳ Fusing: ${fusionTimeLeft(readyAt)} remaining</small>`:""}
+</div>
+
+<button
+onclick="${unlocked?(kind==="car"?`equipCar('${item.id}')`:`equipWeapon('${item.id}')`):`fuseItem('${item.id}')`}"
+${!unlocked&&(readyAt||!hasParts||!levelOK)?"disabled":""}>
+${unlocked?"Equip":readyAt?"Fusing...":levelOK?"Fuse":"Level "+item.level}
+</button>
+</div>`;
 }
 }
+}
+
+if(type==="travel"){
+html+="<p class='small'>Travel instantly between islands you have unlocked. Each island has its own quests and boss.</p>";
+
+for(const island of ISLANDS){
+const unlocked=player.level>=island.level;
+
+html+=`
+<div class="item">
+<div>
+<b>${escapeHTML(island.name)}</b>
+<small>Requires Level ${island.level}</small>
+</div>
+<button onclick="travelTo('${island.id}')" ${unlocked?"":"disabled"}>
+${unlocked?"Travel":"Locked"}
+</button>
+</div>`;
+}
+}
+
+if(type==="bloodrot"){
+html+=`
+<p>🩸 Bloodrot Coins: <b>${player.bloodrotCoins}</b></p>
+<p>Every hour, for the first 5 minutes, coins fall from the sky across all six islands.</p>
+<p>${bloodrotActive()?"🩸 EVENT ACTIVE — collect the falling coins!":"The next coin rain begins at the start of the next hour."}</p>
+<p>🎰 A spin costs 100 coins and grants a random 10-minute boost.</p>
+<p class="small">Possible rewards: 2× XP, 2× money, +50% speed, +50% damage, +50% maximum health, or 2× item drops.</p>
+
+<button onclick="spinBloodrot()" ${player.bloodrotCoins<100?"disabled":""}>
+🎰 SPIN — 100 COINS
+</button>
+`;
 }
 
 if(type==="stats"){
@@ -2215,6 +2686,7 @@ html+=`
 <small>${(questBaseXPFor(mob)*QUEST_XP_MULTIPLIER).toLocaleString()} XP</small>
 <small>$${(mob.money*4).toLocaleString()}</small>
 </div>
+
 <button onclick="startQuest('${mob.id}')"
 ${player.level<mob.level?"disabled":""}>
 ${player.level<mob.level?"Locked":"Accept"}
@@ -2245,6 +2717,8 @@ $("modalBody").innerHTML=html;
 $("modal").classList.remove("hidden");
 }
 
+/* STATS */
+
 function addStat(type){
 if(player.statPoints<=0)return;
 if(!(type in player.stats))return;
@@ -2262,6 +2736,8 @@ saveGame();
 openMenu("stats");
 }
 
+/* REBIRTH */
+
 function doRebirth(){
 if(player.rebirths>=MAX_REBIRTHS)return;
 
@@ -2272,13 +2748,18 @@ toast("You need more levels or money!");
 return;
 }
 
-if(!confirm("Rebirth resets your game progress. Continue!")){
+if(!confirm("Rebirth resets your game progress. Continue?")){
 return;
 }
 
 const count=player.rebirths+1;
 
-player=newPlayer(player.username,player.country,player.religion);
+player=newPlayer(
+player.username,
+player.country,
+player.religion
+);
+
 player.rebirths=count;
 player.health=maxHealth();
 
@@ -2293,34 +2774,43 @@ saveGame();
 toast("🌟 Rebirth "+count+" complete!");
 }
 
-/* ==========================================================
-   MAIN LOOP
-   ========================================================== */
-
-/* ==========================================================
-   CORNER MINIMAP
-   ========================================================== */
+/* CORNER MINIMAP */
 
 function drawMiniMap(){
 if(!player)return;
 
 const canvas=$("miniMap");
 const c=canvas.getContext("2d");
-const w=canvas.width,h=canvas.height;
+const w=canvas.width;
+const h=canvas.height;
+
 c.clearRect(0,0,w,h);
 
-// Ocean and subtle grid.
 c.fillStyle="#0b527d";
 c.fillRect(0,0,w,h);
+
 c.strokeStyle="#ffffff18";
 c.lineWidth=1;
-for(let x=0;x<w;x+=30){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}
-for(let y=0;y<h;y+=30){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
+
+for(let x=0;x<w;x+=30){
+c.beginPath();
+c.moveTo(x,0);
+c.lineTo(x,h);
+c.stroke();
+}
+
+for(let y=0;y<h;y+=30){
+c.beginPath();
+c.moveTo(0,y);
+c.lineTo(w,y);
+c.stroke();
+}
 
 const minX=ISLANDS[0].x-ISLAND_HALF-75;
 const maxX=ISLANDS[ISLANDS.length-1].x+ISLAND_HALF+75;
 const minZ=-ISLAND_HALF-160;
 const maxZ=ISLAND_HALF+160;
+
 const px=x=>(x-minX)/(maxX-minX)*w;
 const pz=z=>(z-minZ)/(maxZ-minZ)*h;
 
@@ -2329,39 +2819,69 @@ const left=px(island.x-ISLAND_HALF);
 const top=pz(island.z-ISLAND_HALF);
 const right=px(island.x+ISLAND_HALF);
 const bottom=pz(island.z+ISLAND_HALF);
-c.fillStyle=island.id==="jungle"?"#30984e":island.id==="benge"?"#d2ac53":"#bfeef9";
+
+c.fillStyle=
+island.id==="jungle"?"#30984e":
+island.id==="benge"?"#d2ac53":
+"#bfeef9";
+
 c.fillRect(left,top,right-left,bottom-top);
+
 c.strokeStyle="#ffffffbb";
 c.lineWidth=2;
 c.strokeRect(left,top,right-left,bottom-top);
 
 c.fillStyle=island.id==="ice"?"#123d55":"#ffffff";
 c.textAlign="center";
-c.font="bold 19px Arial";
-c.fillText(island.name.replace(" Island",""),px(island.x),pz(island.z)-7);
+c.font="bold 12px Arial";
+
+c.fillText(
+island.name.replace(" Island",""),
+px(island.x),
+pz(island.z)-7
+);
+
 if(player.level<island.level){
-c.font="bold 16px Arial";
-c.fillText("🔒 LV "+island.level,px(island.x),pz(island.z)+20);
+c.font="bold 11px Arial";
+c.fillText(
+"🔒 LV "+island.level,
+px(island.x),
+pz(island.z)+20
+);
 }
 }
 
-// Current-hour Snow Boss markers appear only when the bosses are alive.
 for(const boss of bosses){
 if(!boss.alive)continue;
+
 c.fillStyle="#f34770";
 c.beginPath();
 c.arc(px(boss.x),pz(boss.z),8,0,Math.PI*2);
 c.fill();
-c.strokeStyle="#fff";c.lineWidth=2;c.stroke();
+
+c.strokeStyle="#fff";
+c.lineWidth=2;
+c.stroke();
 }
 
-// Player position and facing direction.
-const x=px(player.x),y=pz(player.z);
+const x=px(player.x);
+const y=pz(player.z);
+
 c.fillStyle="#ff3434";
-c.beginPath();c.arc(x,y,9,0,Math.PI*2);c.fill();
-c.strokeStyle="#ffffff";c.lineWidth=3;c.stroke();
-c.beginPath();c.moveTo(x,y);
-c.lineTo(x+Math.sin(yaw)*19,y+Math.cos(yaw)*19);
+c.beginPath();
+c.arc(x,y,9,0,Math.PI*2);
+c.fill();
+
+c.strokeStyle="#ffffff";
+c.lineWidth=3;
+c.stroke();
+
+c.beginPath();
+c.moveTo(x,y);
+c.lineTo(
+x+Math.sin(yaw)*19,
+y+Math.cos(yaw)*19
+);
 c.stroke();
 
 c.fillStyle="#d7faff";
@@ -2369,6 +2889,8 @@ c.font="bold 17px Arial";
 c.textAlign="left";
 c.fillText("WORLD MAP",12,25);
 }
+
+/* MAIN GAME LOOP */
 
 function frame(time){
 requestAnimationFrame(frame);
@@ -2384,15 +2906,29 @@ finishReadyFusions();
 updateFusionCountdowns();
 
 movePlayer(dt);
-player.energy=Math.min(100,player.energy+dt*9);
+
+player.energy=Math.min(
+100,
+player.energy+dt*9
+);
 
 updateMobs(dt,time);
 updateBosses(dt,time);
 updateWinterDecorations();
+updateBloodrot(dt,time);
 
 if(playerModel){
-const flyingHeight=player.car==="flytruck"&&flying?12+Math.sin(time*.002)*1.5:0;
-playerModel.position.set(player.x,flyingHeight,player.z);
+const flyingHeight=
+player.car==="flytruck"&&flying?
+12+Math.sin(time*.002)*1.5:
+0;
+
+playerModel.position.set(
+player.x,
+flyingHeight,
+player.z
+);
+
 playerModel.rotation.y=yaw;
 }
 
@@ -2420,9 +2956,7 @@ saveGame();
 renderer.render(scene,camera);
 }
 
-/* ==========================================================
-   STARTUP
-   ========================================================== */
+/* STARTUP */
 
 loadAccounts();
 
@@ -2441,7 +2975,5 @@ setAuthMode(false);
 window.addEventListener("beforeunload",saveGame);
 
 </script>
-
 </body>
 </html>
-   '
