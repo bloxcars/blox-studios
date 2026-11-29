@@ -527,14 +527,14 @@ quests:[
 
 const gears=[
 {name:"Karate",type:"melee",price:0,damage:16,range:7,color:0xffe4a2,moves:["Punch","Kick","Combo","Dash","Flurry","Ultimate"]},
-{name:"Flyer",type:"car",price:450,damage:30,range:12,speed:13,color:0x279bff,moves:["Wing Ram","Sky Boost","Air Spin","Cloud Rush","Skyfall","Flying Fury"]},
-{name:"Rus",type:"car",price:1600,damage:48,range:14,speed:15,color:0xffcf37,moves:["Iron Ram","Turbo Burst","Road Crusher","Heavy Charge","Engine Storm","Rus Rampage"]},
-{name:"Slap",type:"car",price:4200,damage:75,range:16,speed:18,color:0xe0d3b4,moves:["Slap Hit","Slap Dash","Mega Spin","Ground Slap","Slap Cyclone","Ultimate Slap"]},
-{name:"Knife",type:"sword",price:200,damage:18,range:8,color:0xdce9ff,moves:["Quick Cut","Double Slice","Knife Throw","Shadow Step","Blade Dance","Final Cut"]},
-{name:"Katana",type:"sword",price:950,damage:35,range:12,color:0x75d5ff,moves:["Katana Slash","Wind Slash","Dragon Dash","Cross Cut","Sword Storm","Dragon Blade"]},
-{name:"Scythe",type:"sword",price:2900,damage:60,range:14,color:0xc98bff,moves:["Reaper Cut","Dark Wave","Shadow Spin","Phantom Dash","Reaper Storm","Final Reaper"]},
-{name:"Revolver",type:"gun",price:1050,damage:32,range:45,color:0xffd171,moves:["Revolver Shot","Quick Draw","Double Shot","Dodge Shot","Rapid Revolver","Golden Bullet"]},
-{name:"Sniper",type:"gun",price:3800,damage:80,range:90,color:0x69d8ff,moves:["Sniper Shot","Burst Fire","Precision Shot","Combat Roll","Bullet Barrage","Sniper Fury"]}
+{name:"Flyer",type:"car",price:1500,damage:30,range:12,speed:45,color:0x279bff,moves:["Wing Ram","Sky Boost","Air Spin","Cloud Rush","Skyfall","Flying Fury"]},
+{name:"Rus",type:"car",price:5000,damage:48,range:14,speed:21,color:0xffcf37,moves:["Iron Ram","Turbo Burst","Road Crusher","Heavy Charge","Engine Storm","Rus Rampage"]},
+{name:"Slap",type:"car",price:12500,damage:75,range:16,speed:35,color:0xe0d3b4,moves:["Slap Hit","Slap Dash","Mega Spin","Ground Slap","Slap Cyclone","Ultimate Slap"]},
+{name:"Knife",type:"sword",price:2500,damage:18,range:8,color:0xdce9ff,moves:["Quick Cut","Double Slice","Knife Throw","Shadow Step","Blade Dance","Final Cut"]},
+{name:"Katana",type:"sword",price:7500,damage:35,range:12,color:0x75d5ff,moves:["Katana Slash","Wind Slash","Dragon Dash","Cross Cut","Sword Storm","Dragon Blade"]},
+{name:"Scythe",type:"sword",price:20000,damage:60,range:14,color:0xc98bff,moves:["Reaper Cut","Dark Wave","Shadow Spin","Phantom Dash","Reaper Storm","Final Reaper"]},
+{name:"Revolver",type:"gun",price:10000,damage:32,range:45,color:0xffd171,moves:["Revolver Shot","Quick Draw","Double Shot","Dodge Shot","Rapid Revolver","Golden Bullet"]},
+{name:"Sniper",type:"gun",price:50000,damage:80,range:90,color:0x69d8ff,moves:["Sniper Shot","Burst Fire","Precision Shot","Combat Roll","Bullet Barrage","Sniper Fury"]}
 ];
 
 const drops={
@@ -1423,7 +1423,7 @@ const s=Math.sin(angle);
 const vx=x*c+z*s;
 const vz=-x*s+z*c;
 
-const speed=item().speed||8;
+const speed=item().speed||25;
 
 const nx=clamp(player.x+vx*speed*dt,-530,530);
 const nz=clamp(player.z+vz*speed*dt,-145,145);
