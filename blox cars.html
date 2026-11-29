@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -35,6 +36,7 @@ h2{margin:10px 0}
 #hotbar button{background:#25435e;font-size:11px;padding:8px}
 #hotbar button.selected{background:#109fe8;outline:2px solid #fff}
 #attackButton{position:fixed;right:15px;bottom:16px;background:#dc4d59;font-size:17px;z-index:11}
+#miniMap{position:fixed;right:15px;bottom:75px;width:235px;height:150px;z-index:10;background:#071b2ee9;border:2px solid #6bd6ff;border-radius:13px;box-shadow:0 5px 22px #0008;pointer-events:none}
 #crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:#ffffff99;font-size:23px;pointer-events:none}
 #notice{position:fixed;left:50%;top:107px;transform:translateX(-50%);text-align:center;font-size:18px;font-weight:bold;text-shadow:0 3px 8px black;z-index:25;pointer-events:none}
 #eventBanner{position:fixed;top:5px;left:50%;transform:translateX(-50%);background:#e5faffed;color:#13486a;border-radius:10px;padding:8px 15px;text-align:center;font-weight:bold;font-size:12px;z-index:9;pointer-events:none}
@@ -55,6 +57,7 @@ h2{margin:10px 0}
 #hotbar{bottom:75px}
 #hotbar button{font-size:9px;padding:6px}
 #eventBanner{font-size:10px;width:180px}
+#miniMap{width:175px;height:120px;bottom:65px;right:8px}
 }
 </style>
 </head>
@@ -94,6 +97,7 @@ h2{margin:10px 0}
 
 <button id="authSubmit" style="width:100%;margin-top:10px">Create Account</button>
 <button id="authToggle" style="width:100%;margin-top:8px;background:#405d78">Already have an account? Sign In</button>
+
 <p id="authError" style="color:#ff9999"></p>
 <p class="small">Progress is saved separately for each account in this browser.</p>
 </div>
@@ -145,6 +149,7 @@ E — Quest Master<br>
 
 <div id="hotbar" class="hidden"></div>
 <button id="attackButton" class="hidden" onclick="attack()">⚔ ATTACK</button>
+<canvas id="miniMap" class="hidden" width="470" height="300" aria-label="Map showing islands and player position"></canvas>
 <div id="crosshair" class="hidden">+</div>
 <div id="notice"></div>
 
@@ -153,6 +158,7 @@ E — Quest Master<br>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
 <script>
 "use strict";
 
@@ -473,7 +479,7 @@ $("auth").classList.add("hidden");
 
 for(const id of [
 "hud","menu","questBox","controls",
-"hotbar","attackButton","crosshair"
+"hotbar","attackButton","miniMap","crosshair"
 ]){
 $(id).classList.remove("hidden");
 }
@@ -502,7 +508,7 @@ $("auth").classList.remove("hidden");
 
 for(const id of [
 "hud","menu","questBox","controls",
-"hotbar","attackButton","crosshair"
+"hotbar","attackButton","miniMap","crosshair"
 ]){
 $(id).classList.add("hidden");
 }
@@ -1977,6 +1983,79 @@ toast("🌟 Rebirth "+count+" complete!");
    MAIN LOOP
    ========================================================== */
 
+/* ==========================================================
+   CORNER MINIMAP
+   ========================================================== */
+
+function drawMiniMap(){
+if(!player)return;
+
+const canvas=$("miniMap");
+const c=canvas.getContext("2d");
+const w=canvas.width,h=canvas.height;
+c.clearRect(0,0,w,h);
+
+// Ocean and subtle grid.
+c.fillStyle="#0b527d";
+c.fillRect(0,0,w,h);
+c.strokeStyle="#ffffff18";
+c.lineWidth=1;
+for(let x=0;x<w;x+=30){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}
+for(let y=0;y<h;y+=30){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
+
+const minX=ISLANDS[0].x-ISLAND_HALF-75;
+const maxX=ISLANDS[ISLANDS.length-1].x+ISLAND_HALF+75;
+const minZ=-ISLAND_HALF-160;
+const maxZ=ISLAND_HALF+160;
+const px=x=>(x-minX)/(maxX-minX)*w;
+const pz=z=>(z-minZ)/(maxZ-minZ)*h;
+
+for(const island of ISLANDS){
+const left=px(island.x-ISLAND_HALF);
+const top=pz(island.z-ISLAND_HALF);
+const right=px(island.x+ISLAND_HALF);
+const bottom=pz(island.z+ISLAND_HALF);
+c.fillStyle=island.id==="jungle"?"#30984e":island.id==="benge"?"#d2ac53":"#bfeef9";
+c.fillRect(left,top,right-left,bottom-top);
+c.strokeStyle="#ffffffbb";
+c.lineWidth=2;
+c.strokeRect(left,top,right-left,bottom-top);
+
+c.fillStyle=island.id==="ice"?"#123d55":"#ffffff";
+c.textAlign="center";
+c.font="bold 19px Arial";
+c.fillText(island.name.replace(" Island",""),px(island.x),pz(island.z)-7);
+if(player.level<island.level){
+c.font="bold 16px Arial";
+c.fillText("🔒 LV "+island.level,px(island.x),pz(island.z)+20);
+}
+}
+
+// Current-hour Snow Boss markers appear only when the bosses are alive.
+for(const boss of bosses){
+if(!boss.alive)continue;
+c.fillStyle="#f34770";
+c.beginPath();
+c.arc(px(boss.x),pz(boss.z),8,0,Math.PI*2);
+c.fill();
+c.strokeStyle="#fff";c.lineWidth=2;c.stroke();
+}
+
+// Player position and facing direction.
+const x=px(player.x),y=pz(player.z);
+c.fillStyle="#ff3434";
+c.beginPath();c.arc(x,y,9,0,Math.PI*2);c.fill();
+c.strokeStyle="#ffffff";c.lineWidth=3;c.stroke();
+c.beginPath();c.moveTo(x,y);
+c.lineTo(x+Math.sin(yaw)*19,y+Math.cos(yaw)*19);
+c.stroke();
+
+c.fillStyle="#d7faff";
+c.font="bold 17px Arial";
+c.textAlign="left";
+c.fillText("WORLD MAP",12,25);
+}
+
 function frame(time){
 requestAnimationFrame(frame);
 
@@ -2002,6 +2081,7 @@ playerModel.rotation.y=yaw;
 animatePlayer(dt);
 updateCamera(dt);
 updateHUD();
+drawMiniMap();
 
 for(let i=effects.length-1;i>=0;i--){
 effects[i].life-=dt;
@@ -2043,5 +2123,6 @@ setAuthMode(false);
 window.addEventListener("beforeunload",saveGame);
 
 </script>
+
 </body>
 </html>
