@@ -1420,8 +1420,8 @@ return;
 
 player.quest={
 id,name:def.name,
-kills:3,progress:0,
-xp:def.xp*4,money:def.money*4
+kills:5,progress:0,
+xp:def.xp*2,money:def.money*2
 };
 
 closeMenu();
@@ -1897,8 +1897,8 @@ html+=`
 <div>
 <b>${escapeHTML(mob.name)}</b>
 <small>Requires Level ${mob.level}</small>
-<small>Defeat 3</small>
-<small>${(mob.xp*4*QUEST_XP_MULTIPLIER).toLocaleString()} XP</small>
+<small>Defeat ${["gorillaKing","baconKing","yeti"].includes(mob.id)?1:5}</small>
+<small>${(mob.xp*2*QUEST_XP_MULTIPLIER).toLocaleString()} XP</small>
 <small>$${(mob.money*4).toLocaleString()}</small>
 </div>
 <button onclick="startQuest('${mob.id}')"
