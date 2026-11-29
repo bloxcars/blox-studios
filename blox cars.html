@@ -7,9 +7,14 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#071322;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
+button,input{font:inherit}
 button{border:0;border-radius:10px;background:#2387ef;color:white;padding:10px 13px;font-weight:bold;cursor:pointer}
 button:hover{filter:brightness(1.15)}
 button:disabled{opacity:.45;cursor:not-allowed}
+input{width:100%;padding:12px;border-radius:9px;border:1px solid #54769c;background:#101f35;color:white;margin:6px 0 14px;outline:none}
+input:focus{border-color:#52b9ff}
+label{display:block;font-size:13px;text-align:left;color:#c9daf1}
+.hidden{display:none!important}
 #game{position:fixed;inset:0}
 #hud{position:fixed;left:12px;top:12px;background:#08172de9;padding:14px;border:1px solid #41658e;border-radius:13px;line-height:1.65;font-size:13px;min-width:220px}
 .bar{height:10px;background:#263348;border-radius:10px;overflow:hidden;margin:4px 0 10px}
@@ -29,12 +34,58 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .card{padding:14px;border-radius:12px;border:1px solid #415d83;background:#1b3151;margin:10px 0}
 .card p{color:#c4d1e3}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-#start{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at top,#21518c,#071322 70%);z-index:30;padding:20px}
+
+#auth{
+position:fixed;
+inset:0;
+z-index:100;
+display:grid;
+place-items:center;
+background:radial-gradient(circle at top,#21518c,#071322 70%);
+padding:20px;
+overflow:auto;
+}
+
+.auth-card{
+width:min(440px,100%);
+background:#11233deF;
+border:1px solid #537db1;
+padding:28px;
+border-radius:22px;
+box-shadow:0 20px 80px #0009;
+text-align:center;
+}
+
+.auth-card h1{
+color:#80c5ff;
+font-size:34px;
+margin:0 0 5px;
+}
+
+.auth-tabs{display:flex;gap:8px;margin:20px 0}
+.auth-tabs button{flex:1;background:#283d5e}
+.auth-tabs button.active{background:#2387ef}
+.auth-submit{width:100%;padding:14px;background:#ffd04d;color:#15283d}
+.auth-note{font-size:12px;color:#9fb6d5;line-height:1.5}
+.auth-error{min-height:20px;color:#ff9393;font-size:13px;margin:9px 0}
+
+#start{
+position:fixed;
+inset:0;
+display:grid;
+place-items:center;
+text-align:center;
+background:radial-gradient(circle at top,#21518c,#071322 70%);
+z-index:30;
+padding:20px;
+}
+
 #start h1{font-size:clamp(42px,9vw,90px);color:#80c5ff;margin:0}
 #start p{line-height:1.9}
 #start button{font-size:23px;background:#ffd04d;color:#15283d;padding:17px 30px}
 #mobile{display:none;position:fixed;right:8px;bottom:95px;grid-template-columns:repeat(3,45px);gap:5px}
 #mobile button{height:45px;background:#174477cf}
+
 @media(max-width:700px){
 #hud{font-size:10px;min-width:150px;padding:8px}
 #toolbar{top:170px;right:6px;gap:4px}
@@ -48,16 +99,53 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </head>
 <body>
 
+<!-- SIGN IN / SIGN UP -->
+
+<section id="auth">
+<div class="auth-card">
+<h1>🚗 BLOX CARS</h1>
+<h3>Blox Studios Account</h3>
+<p>Welcome to Version 1.9!</p>
+
+<div class="auth-tabs">
+<button id="signinTab" class="active" type="button">Sign In</button>
+<button id="signupTab" type="button">Sign Up</button>
+</div>
+
+<form id="authForm">
+<label for="username">Username</label>
+<input id="username" maxlength="20" minlength="3" autocomplete="username" placeholder="Your Blox Cars username" required>
+
+<label for="password">Password</label>
+<input id="password" type="password" minlength="6" maxlength="100" autocomplete="current-password" placeholder="Your password" required>
+
+<div id="confirmWrap" class="hidden">
+<label for="confirmPassword">Confirm Password</label>
+<input id="confirmPassword" type="password" maxlength="100" autocomplete="new-password" placeholder="Repeat your password">
+</div>
+
+<div id="authError" class="auth-error" role="alert"></div>
+
+<button id="authSubmit" class="auth-submit" type="submit">SIGN IN</button>
+</form>
+
+<p class="auth-note">
+This demo saves separate accounts in this browser only.
+It does not connect to online accounts or other devices.
+Don't use a password you use on another website.
+</p>
+</div>
+</section>
+
+<!-- 3D GAME -->
+
 <div id="game"></div>
 
 <div id="hud">
-<div id="information">Loading Blox Cars...</div>
-❤️ Health
-<div class="bar"><div id="health" class="fill"></div></div>
-⚡ Energy
-<div class="bar"><div id="energy" class="fill"></div></div>
-⭐ Experience
-<div class="bar"><div id="experience" class="fill"></div></div>
+<div id="information">Loading...</div>
+❤️ Health<div class="bar"><div id="health" class="fill"></div></div>
+⚡ Energy<div class="bar"><div id="energy" class="fill"></div></div>
+⭐ Experience<div class="bar"><div id="experience" class="fill"></div></div>
 </div>
 
 <div id="toolbar">
@@ -68,6 +156,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <button onclick="openMenu('rebirth')">🔄 Rebirth</button>
 <button onclick="openMenu('travel')">🏝 Islands</button>
 <button onclick="save(true)">💾 Save</button>
+<button onclick="signOut()">🚪 Sign Out</button>
 </div>
 
 <div id="quest">No active quest</div>
@@ -102,38 +191,299 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div>
 <h1>🚗 BLOX CARS</h1>
 <h2>VERSION 1.9</h2>
+<p id="welcomeName"></p>
 <p>
-🌴 Giant Jungle Island • 🏜️ Giant Benge Island • ❄️ Giant Ice Island<br>
-✈️ Become an Airplane • 🚌 Become a Bus • 🛻 Become a Pickup<br>
-⚔️ Swords • 🔫 Guns • 👑 Bosses and Quests<br>
-📊 Stats • 🎒 Item Drops • 🔄 Five Rebirths • ⭐ Max Level 150
+🌴 Jungle • 🏜️ Benge • ❄️ Ice<br>
+✈️ Flyer • 🚌 Rus • 🛻 Slap<br>
+⚔️ Swords • 🔫 Guns • 👑 Bosses<br>
+📊 Stats • 🎒 Items • 🔄 Rebirths • ⭐ Max Level 150
 </p>
 <button id="play">▶ PLAY BLOX CARS</button>
-<p>WASD Move · J Attack · E Quests · Z X C F V Abilities · Drag to Rotate Camera</p>
+<p>WASD Move · J Attack · E Quest Master · Z X C F V Abilities</p>
 </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
 <script>
 "use strict";
-
-/* BLOX CARS VERSION 1.9 */
 
 const $=id=>document.getElementById(id);
 const random=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const SAVE="blox_cars_v19_game";
+
+const ACCOUNT_KEY="blox_cars_v19_accounts";
+const SESSION_KEY="blox_cars_v19_session";
 const MAX_LEVEL=150;
-
-/* Internal reward calculation */
 const QUEST_XP_MULTIPLIER=3;
-
 const NPC_DISTANCE=22;
 const NPC_DETECTION=9;
 const NPC_ATTACK=3.3;
 const SAFE_RADIUS=36;
 
-/* ISLANDS AND QUESTS */
+/* =====================================
+   ACCOUNT SYSTEM
+===================================== */
+
+let authMode="signin";
+let currentUser=null;
+let player=null;
+
+function fresh(rebirth=0){
+return{
+level:1,
+xp:0,
+cash:0,
+rebirth,
+x:-390,
+z:0,
+hp:120,
+energy:100,
+equipped:"Karate",
+owned:["Karate"],
+stats:{melee:0,defense:0,sword:0,gun:0,car:0},
+statPoints:0,
+items:{},
+kills:0,
+questsDone:0,
+quest:null
+};
+}
+
+function accounts(){
+try{
+const data=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||"{}");
+return data&&typeof data==="object"&&!Array.isArray(data)?data:{};
+}catch{
+return {};
+}
+}
+
+function storeAccounts(data){
+localStorage.setItem(ACCOUNT_KEY,JSON.stringify(data));
+}
+
+function normalizeUser(value){
+return value.trim().toLowerCase();
+}
+
+function showAuth(mode="signin"){
+authMode=mode;
+$("auth").classList.remove("hidden");
+$("authError").textContent="";
+$("password").value="";
+$("confirmPassword").value="";
+
+$("confirmWrap").classList.toggle("hidden",mode!=="signup");
+
+$("authSubmit").textContent=
+mode==="signup"?"CREATE ACCOUNT":"SIGN IN";
+
+$("signinTab").classList.toggle("active",mode==="signin");
+$("signupTab").classList.toggle("active",mode==="signup");
+
+$("password").autocomplete=
+mode==="signup"?"new-password":"current-password";
+}
+
+$("signinTab").onclick=()=>showAuth("signin");
+$("signupTab").onclick=()=>showAuth("signup");
+
+/*
+  Local demo password verification.
+
+  PBKDF2 and a random salt prevent storing passwords
+  in plain text.
+
+  This is not server authentication. Users with access
+  to this browser's storage can alter local game data.
+*/
+
+function bytesToBase64(bytes){
+let text="";
+for(const byte of bytes)text+=String.fromCharCode(byte);
+return btoa(text);
+}
+
+async function hashPassword(password,salt){
+const encoded=new TextEncoder();
+const key=await crypto.subtle.importKey(
+"raw",
+encoded.encode(password),
+"PBKDF2",
+false,
+["deriveBits"]
+);
+
+const hash=await crypto.subtle.deriveBits(
+{
+name:"PBKDF2",
+salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),
+iterations:120000,
+hash:"SHA-256"
+},
+key,
+256
+);
+
+return bytesToBase64(new Uint8Array(hash));
+}
+
+$("authForm").addEventListener("submit",async event=>{
+event.preventDefault();
+
+const username=$("username").value.trim();
+const password=$("password").value;
+const id=normalizeUser(username);
+const button=$("authSubmit");
+
+$("authError").textContent="";
+
+if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){
+$("authError").textContent=
+"Username must be 3–20 letters, numbers, or underscores.";
+return;
+}
+
+if(password.length<6){
+$("authError").textContent="Password must have at least 6 characters.";
+return;
+}
+
+button.disabled=true;
+
+try{
+const data=accounts();
+
+if(authMode==="signup"){
+if(data[id]){
+$("authError").textContent="That username already exists.";
+return;
+}
+
+if(password!==$("confirmPassword").value){
+$("authError").textContent="Passwords do not match.";
+return;
+}
+
+const salt=bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
+
+data[id]={
+username,
+salt,
+passwordHash:await hashPassword(password,salt),
+progress:fresh()
+};
+
+storeAccounts(data);
+}else{
+const account=data[id];
+
+if(!account){
+$("authError").textContent="Account not found. Try signing up.";
+return;
+}
+
+const hash=await hashPassword(password,account.salt);
+
+if(hash!==account.passwordHash){
+$("authError").textContent="Incorrect password.";
+return;
+}
+}
+
+login(id);
+}catch(error){
+console.error(error);
+$("authError").textContent=
+"Could not access secure browser storage. Open the game over HTTPS.";
+}finally{
+button.disabled=false;
+}
+});
+
+function login(id){
+const account=accounts()[id];
+if(!account)return;
+
+currentUser=id;
+sessionStorage.setItem(SESSION_KEY,id);
+
+player={
+...fresh(),
+...(account.progress||{})
+};
+
+player.stats={
+...fresh().stats,
+...(account.progress?.stats||{})
+};
+
+player.level=clamp(Number(player.level)||1,1,MAX_LEVEL);
+player.rebirth=clamp(Number(player.rebirth)||0,0,5);
+player.x=clamp(Number(player.x)||-390,-530,530);
+player.z=clamp(Number(player.z)||0,-145,145);
+
+if(!Array.isArray(player.owned))player.owned=["Karate"];
+if(!player.items||typeof player.items!=="object")player.items={};
+
+player.hp=clamp(Number(player.hp)||maxHP(),1,maxHP());
+player.energy=clamp(Number(player.energy)||maxEnergy(),0,maxEnergy());
+
+$("auth").classList.add("hidden");
+$("start").style.display="grid";
+$("welcomeName").textContent="Welcome, "+account.username+"!";
+
+playing=false;
+closeMenu();
+updateModel();
+spawnInitial();
+updateHUD();
+
+playerModel.position.set(player.x,0,player.z);
+camera.position.set(player.x+18,15,player.z+18);
+camera.lookAt(player.x,2,player.z);
+}
+
+function save(show=false){
+if(!currentUser||!player)return;
+
+try{
+const data=accounts();
+if(!data[currentUser])return;
+
+data[currentUser].progress=JSON.parse(JSON.stringify(player));
+storeAccounts(data);
+
+if(show)notify("💾 Saved!");
+}catch(error){
+console.error(error);
+if(show)notify("Could not save.");
+}
+}
+
+function signOut(){
+if(!currentUser)return;
+
+if(!confirm("Save your game and sign out?"))return;
+
+save();
+playing=false;
+currentUser=null;
+player=null;
+
+sessionStorage.removeItem(SESSION_KEY);
+closeMenu();
+keys.clear();
+
+$("start").style.display="grid";
+$("username").value="";
+showAuth("signin");
+}
+
+/* =====================================
+   GAME DATA
+===================================== */
 
 const islands=[
 {
@@ -175,8 +525,6 @@ quests:[
 }
 ];
 
-/* WEAPONS AND VEHICLES */
-
 const gears=[
 {name:"Karate",type:"melee",price:0,damage:16,range:7,color:0xffe4a2,moves:["Punch","Kick","Combo","Dash","Flurry","Ultimate"]},
 {name:"Flyer",type:"car",price:450,damage:30,range:12,speed:13,color:0x279bff,moves:["Wing Ram","Sky Boost","Air Spin","Cloud Rush","Skyfall","Flying Fury"]},
@@ -208,61 +556,30 @@ const rebirths=[
 {level:150,cash:150000}
 ];
 
-/* PLAYER DATA */
+/* =====================================
+   PLAYER FUNCTIONS
+===================================== */
 
-function fresh(rebirth=0){
-return{
-level:1,xp:0,cash:0,rebirth,
-x:-390,z:0,hp:120,energy:100,
-equipped:"Karate",owned:["Karate"],
-stats:{melee:0,defense:0,sword:0,gun:0,car:0},
-statPoints:0,items:{},kills:0,questsDone:0,quest:null
-};
-}
-
-let player=fresh();
-
-try{
-const old=JSON.parse(localStorage.getItem(SAVE)||"null");
-if(old){
-player={...fresh(),...old};
-player.stats={...fresh().stats,...old.stats};
-}
-}catch(error){console.warn(error)}
-
-player.level=clamp(Number(player.level)||1,1,MAX_LEVEL);
-player.rebirth=clamp(Number(player.rebirth)||0,0,5);
-player.x=clamp(Number(player.x)||-390,-530,530);
-player.z=clamp(Number(player.z)||0,-145,145);
-
-function item(){return gears.find(g=>g.name===player.equipped)||gears[0]}
-function bonus(){return 1+player.rebirth*.2}
+function item(){return gears.find(g=>g.name===player?.equipped)||gears[0]}
+function bonus(){return 1+(player?.rebirth||0)*.2}
 function maxHP(){return Math.floor((120+(player.level-1)*15+player.stats.defense*5)*bonus())}
 function maxEnergy(){return 100+player.stats.melee*2}
 function xpNeed(){return 100+player.level*45}
-function island(){return islands.find(i=>Math.abs(player.x-i.x)<118&&Math.abs(player.z)<118)}
+function island(){return player?islands.find(i=>Math.abs(player.x-i.x)<118&&Math.abs(player.z)<118):null}
 function nearest(){return islands.reduce((a,b)=>Math.abs(player.x-a.x)<Math.abs(player.x-b.x)?a:b)}
 function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
 
-function save(show=false){
-try{
-localStorage.setItem(SAVE,JSON.stringify(player));
-if(show)notify("💾 Saved!");
-}catch(error){notify("Save unavailable.")}
-}
-
-player.hp=clamp(Number(player.hp)||maxHP(),1,maxHP());
-player.energy=clamp(Number(player.energy)||maxEnergy(),0,maxEnergy());
-
 let toast;
-function notify(s){
-$("toast").textContent=s;
+function notify(text){
+$("toast").textContent=text;
 $("toast").hidden=false;
 clearTimeout(toast);
 toast=setTimeout(()=>$("toast").hidden=true,2800);
 }
 
-/* 3D WORLD */
+/* =====================================
+   3D WORLD
+===================================== */
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x89caee);
@@ -327,7 +644,9 @@ s.scale.set(13,3.3,1);
 return s;
 }
 
-/* AVATARS */
+/* =====================================
+   AVATAR
+===================================== */
 
 function avatar(color=0x328aff,kind="human"){
 const root=new THREE.Group();
@@ -361,7 +680,9 @@ if(kind==="snow")cylinder(human,.8,.28,0x303944,0,5.6,0);
 return root;
 }
 
-/* WEAPON MODELS */
+/* =====================================
+   WEAPON MODELS
+===================================== */
 
 function createWeapon(name){
 const g=new THREE.Group();
@@ -425,7 +746,9 @@ box(g,.12,1.4,.12,0xaab2c0,side*.2,-.7,-3.6).rotation.z=side*.25;
 return g;
 }
 
-/* VEHICLE MODELS */
+/* =====================================
+   VEHICLES
+===================================== */
 
 function createVehicle(name){
 const g=new THREE.Group();
@@ -455,15 +778,11 @@ if(name==="Rus"){
 box(g,3.6,3.25,9,0xffca31,0,2.25,0);
 box(g,3.65,.25,9,0x303b49,0,4,0);
 for(let z=-3.5;z<=3.5;z+=1.25){
-for(const x of [-1.83,1.83]){
-box(g,.08,1,1,0x90d7ee,x,2.9,z);
-}
+for(const x of [-1.83,1.83])box(g,.08,1,1,0x90d7ee,x,2.9,z);
 }
 box(g,3.24,1.1,.08,0x90d7ee,0,2.95,-4.54);
 box(g,.1,2.2,1.35,0x6d95ac,1.85,1.95,-2.5);
-for(const x of [-1.2,1.2]){
-box(g,.5,.34,.13,0xfff6dc,x,1.7,-4.6);
-}
+for(const x of [-1.2,1.2])box(g,.5,.34,.13,0xfff6dc,x,1.7,-4.6);
 wheels(1.93,-3.2,3.2);
 }
 
@@ -471,35 +790,20 @@ if(name==="Slap"){
 box(g,3.5,.85,8.3,0xe1d4b8,0,1.3,0);
 box(g,3.5,1.75,3.2,0xd2c2a3,0,2.55,-2.25);
 box(g,3.52,.95,.1,0x91d1ef,0,2.85,-3.92);
-
-for(const x of [-1.78,1.78]){
-box(g,.09,.95,1.3,0x95d7ee,x,2.85,-2.35);
-}
-
+for(const x of [-1.78,1.78])box(g,.09,.95,1.3,0x95d7ee,x,2.85,-2.35);
 box(g,3.2,.2,4.1,0x827463,0,1.95,1.8);
-
-for(const x of [-1.65,1.65]){
-box(g,.22,1.05,4.1,0xdac8a8,x,2.48,1.8);
-}
-
+for(const x of [-1.65,1.65])box(g,.22,1.05,4.1,0xdac8a8,x,2.48,1.8);
 box(g,3.4,1.05,.2,0xdac8a8,0,2.48,-.2);
 box(g,3.4,1.05,.2,0xdac8a8,0,2.48,3.88);
-
-for(const x of [-1.25,1.25]){
-box(g,.5,.34,.13,0xfff9e4,x,1.5,-4.25);
-}
-
+for(const x of [-1.25,1.25])box(g,.5,.34,.13,0xfff9e4,x,1.5,-4.25);
 wheels(1.9,-2.7,2.8);
 }
 
 return g;
 }
 
-/* PLAYER TRANSFORMATION */
-
 const playerModel=avatar();
 world.add(playerModel);
-
 let equippedModel=null;
 
 function updateModel(){
@@ -526,9 +830,9 @@ g.type==="car"?0:-.6
 playerModel.add(equippedModel);
 }
 
-updateModel();
-
-/* ISLAND BUILDING */
+/* =====================================
+   ISLANDS
+===================================== */
 
 function tree(parent,x,z){
 const t=new THREE.Group();
@@ -557,9 +861,7 @@ box(root,240,7,240,place.color,0,-3.5,0);
 box(root,248,2,248,0xdac997,0,-6,0);
 box(root,10,.1,225,0x80745b,0,.12,0);
 
-for(let z=-108;z<110;z+=14){
-box(root,.3,.04,6,0xffe7a1,0,.2,z);
-}
+for(let z=-108;z<110;z+=14)box(root,.3,.04,6,0xffe7a1,0,.2,z);
 
 box(root,13,7,11,0x526c8b,-25,3.5,-25);
 box(root,14,.6,12,0xc7d8e9,-25,7.3,-25);
@@ -587,8 +889,6 @@ else rock(root,x,z,place.name==="Ice");
 
 islands.forEach(buildIsland);
 
-/* WATER */
-
 const ocean=new THREE.Mesh(
 new THREE.PlaneGeometry(1800,900),
 new THREE.MeshStandardMaterial({
@@ -604,14 +904,16 @@ ocean.rotation.x=-Math.PI/2;
 ocean.position.y=-2;
 world.add(ocean);
 
-/* NPC SPAWNING */
+/* =====================================
+   NPC SPAWNING
+===================================== */
 
 const enemies=[];
 
 function validSpawn(x,z,place){
 if(Math.abs(x-place.x)>108||Math.abs(z)>108)return false;
 if(Math.hypot(x-place.x,z)<SAFE_RADIUS)return false;
-if(Math.hypot(x-player.x,z-player.z)<SAFE_RADIUS)return false;
+if(player&&Math.hypot(x-player.x,z-player.z)<SAFE_RADIUS)return false;
 return enemies.every(e=>Math.hypot(e.x-x,e.z-z)>=NPC_DISTANCE);
 }
 
@@ -640,7 +942,6 @@ const model=avatar(
 template.color,
 boss?"king":template.name==="Snow Man"?"snow":"human"
 );
-
 model.position.set(x,0,z);
 if(boss)model.scale.setScalar(1.3);
 
@@ -648,7 +949,6 @@ const title=nameTag(
 template.name+" LV "+template.level,
 boss?"#ffe67a":"#ffffff"
 );
-
 title.position.set(0,boss?8:6,0);
 model.add(title);
 world.add(model);
@@ -656,8 +956,7 @@ world.add(model);
 enemies.push({
 ...template,
 island:place.name,
-boss,
-x,z,
+boss,x,z,
 maxHp:template.hp,
 model,
 lastHit:0
@@ -669,9 +968,7 @@ for(const e of enemies)world.remove(e.model);
 enemies.length=0;
 
 for(const place of islands){
-for(let i=0;i<12;i++){
-spawnEnemy(place.mobs[i%place.mobs.length],place);
-}
+for(let i=0;i<12;i++)spawnEnemy(place.mobs[i%place.mobs.length],place);
 spawnEnemy(place.boss,place,true);
 }
 }
@@ -679,10 +976,7 @@ spawnEnemy(place.boss,place,true);
 function maintainSpawns(){
 for(const place of islands){
 const local=enemies.filter(e=>e.island===place.name);
-
-if(!local.some(e=>e.boss)){
-spawnEnemy(place.boss,place,true);
-}
+if(!local.some(e=>e.boss))spawnEnemy(place.boss,place,true);
 
 if(local.filter(e=>!e.boss).length<12){
 for(let i=0;i<2;i++){
@@ -695,11 +989,12 @@ place
 }
 }
 
-/* XP AND LEVELS */
+/* =====================================
+   XP, KILLS, ITEMS
+===================================== */
 
 function gainXP(value){
 if(player.level>=MAX_LEVEL)return;
-
 player.xp+=value;
 
 while(player.level<MAX_LEVEL&&player.xp>=xpNeed()){
@@ -716,8 +1011,6 @@ player.xp=0;
 notify("🏆 MAX LEVEL 150!");
 }
 }
-
-/* KILLS AND QUEST COMPLETION */
 
 function killEnemy(enemy){
 world.remove(enemy.model);
@@ -747,25 +1040,22 @@ const q=place.quests.find(q=>q.name===player.quest.name);
 
 player.cash+=q.cash;
 
-/* Apply reward multiplier without displaying its name. */
-const rewardedXP=q.xp*QUEST_XP_MULTIPLIER;
-gainXP(rewardedXP);
+const reward=q.xp*QUEST_XP_MULTIPLIER;
+gainXP(reward);
 
 player.questsDone++;
 player.quest=null;
 
-notify(
-"🏆 QUEST COMPLETE! +"+
-rewardedXP.toLocaleString()+
-" XP!"
-);
+notify("🏆 QUEST COMPLETE! +"+reward.toLocaleString()+" XP!");
 }
 }
 
 save();
 }
 
-/* ABILITIES AND COMBAT */
+/* =====================================
+   COMBAT
+===================================== */
 
 const cooldown=[0,0,0,0,0,0];
 const cooldownTimes=[.4,2,3.5,5,7,12];
@@ -779,7 +1069,7 @@ setTimeout(()=>scene.remove(m),350);
 }
 
 function attack(i){
-if(!playing||$("modal").classList.contains("open"))return;
+if(!playing||!player||$("modal").classList.contains("open"))return;
 
 const now=performance.now()/1000;
 if(now<cooldown[i])return;
@@ -813,8 +1103,6 @@ if(enemy.hp<=0)killEnemy(enemy);
 if(i>=4)effect(player.x,player.z,it.color);
 if(i>0)notify("⚡ "+it.moves[i]+"!");
 }
-
-/* ENEMY AI */
 
 function updateEnemies(dt,time){
 const place=island();
@@ -860,7 +1148,9 @@ save();
 }
 }
 
-/* QUESTS */
+/* =====================================
+   QUESTS
+===================================== */
 
 function acceptQuest(placeName,name){
 const place=islands.find(i=>i.name===placeName);
@@ -896,7 +1186,9 @@ return;
 openMenu("quests");
 }
 
-/* UI MENUS */
+/* =====================================
+   MENUS
+===================================== */
 
 function closeMenu(){
 $("modal").classList.remove("open");
@@ -922,6 +1214,8 @@ root.append(card);
 }
 
 function openMenu(type){
+if(!player)return;
+
 const root=$("menuBody");
 root.replaceChildren();
 
@@ -936,8 +1230,6 @@ travel:"🏝 Islands"
 
 $("menuTitle").textContent=names[type]||"Menu";
 
-/* QUEST MENU */
-
 if(type==="quests"){
 const p=island();
 
@@ -949,7 +1241,7 @@ const active=
 player.quest?.island===p.name&&
 player.quest?.name===q.name;
 
-const rewardedXP=q.xp*QUEST_XP_MULTIPLIER;
+const reward=q.xp*QUEST_XP_MULTIPLIER;
 
 addCard(
 root,
@@ -957,7 +1249,7 @@ q.name+" Quest",
 "Level "+q.level+
 " | Defeat "+q.count+
 " | $"+q.cash.toLocaleString()+
-" | "+rewardedXP.toLocaleString()+" XP",
+" | "+reward.toLocaleString()+" XP",
 active?"✓ Active":"Accept Quest",
 ()=>acceptQuest(p.name,q.name),
 player.level<q.level||active
@@ -965,8 +1257,6 @@ player.level<q.level||active
 }
 }
 }
-
-/* EQUIPMENT SHOP */
 
 if(type==="shop"){
 for(const g of gears){
@@ -984,6 +1274,7 @@ if(player.cash<g.price){
 notify("Not enough cash!");
 return;
 }
+
 player.cash-=g.price;
 player.owned.push(g.name);
 }
@@ -997,8 +1288,6 @@ equipped
 );
 }
 }
-
-/* STATS */
 
 if(type==="stats"){
 const info=document.createElement("h3");
@@ -1025,8 +1314,6 @@ player.statPoints<1
 }
 }
 
-/* ITEMS */
-
 if(type==="items"){
 for(const name of Object.values(drops)){
 addCard(
@@ -1039,8 +1326,6 @@ true
 );
 }
 }
-
-/* REBIRTHS */
 
 if(type==="rebirth"){
 rebirths.forEach((r,i)=>{
@@ -1062,7 +1347,7 @@ notify("Requirements not met!");
 return;
 }
 
-if(!confirm("Reset your progress for Rebirth "+number+"?"))return;
+if(!confirm("Reset progress for Rebirth "+number+"?"))return;
 
 player=fresh(number);
 player.hp=maxHP();
@@ -1072,14 +1357,13 @@ updateModel();
 spawnInitial();
 save();
 openMenu("rebirth");
+
 notify("✨ REBIRTH "+number+" COMPLETE!");
 },
 done||player.rebirth!==i
 );
 });
 }
-
-/* ISLAND TRAVEL */
 
 if(type==="travel"){
 for(const p of islands){
@@ -1095,6 +1379,7 @@ player.x=p.x;
 player.z=0;
 player.hp=maxHP();
 player.energy=maxEnergy();
+
 save();
 closeMenu();
 notify("WELCOME TO "+p.name.toUpperCase()+"!");
@@ -1107,7 +1392,9 @@ player.level<p.level
 $("modal").classList.add("open");
 }
 
-/* MOVEMENT */
+/* =====================================
+   MOVEMENT
+===================================== */
 
 const keys=new Set();
 let playing=false;
@@ -1137,6 +1424,7 @@ const vx=x*c+z*s;
 const vz=-x*s+z*c;
 
 const speed=item().speed||8;
+
 const nx=clamp(player.x+vx*speed*dt,-530,530);
 const nz=clamp(player.z+vz*speed*dt,-145,145);
 
@@ -1170,10 +1458,11 @@ camera.position.lerp(desired,Math.min(1,dt*5));
 camera.lookAt(player.x,2.5,player.z);
 }
 
-/* HUD */
-
 function updateHUD(){
+if(!player)return;
+
 $("information").innerHTML=
+"👤 "+(accounts()[currentUser]?.username||"Player")+"<br>"+
 "⭐ Level "+player.level+"/150<br>"+
 "💰 $"+player.cash.toLocaleString()+"<br>"+
 "🔄 Rebirth "+player.rebirth+"/5<br>"+
@@ -1209,7 +1498,9 @@ remaining>0
 }
 }
 
-/* GAME LOOP */
+/* =====================================
+   GAME LOOP
+===================================== */
 
 function frame(t){
 requestAnimationFrame(frame);
@@ -1217,7 +1508,7 @@ requestAnimationFrame(frame);
 const dt=Math.min((t-last)/1000,.05);
 last=t;
 
-if(!playing)return;
+if(!playing||!player)return;
 
 if(!$("modal").classList.contains("open")){
 updatePlayer(dt);
@@ -1246,9 +1537,16 @@ updateHUD();
 renderer.render(scene,camera);
 }
 
-/* KEYBOARD */
+/* =====================================
+   CONTROLS
+===================================== */
 
 window.addEventListener("keydown",e=>{
+if(!playing||!player)return;
+
+const tag=document.activeElement?.tagName;
+if(tag==="INPUT"||tag==="TEXTAREA")return;
+
 const k=e.key.toLowerCase();
 
 if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)){
@@ -1256,7 +1554,6 @@ e.preventDefault();
 }
 
 keys.add(k);
-
 if(e.repeat)return;
 
 if(k==="escape")closeMenu();
@@ -1272,8 +1569,6 @@ if(k==="v")attack(5);
 window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener("blur",()=>keys.clear());
 
-/* MOBILE CONTROLS */
-
 document.querySelectorAll("[data-key]").forEach(button=>{
 const k=button.dataset.key;
 
@@ -1287,8 +1582,6 @@ button.addEventListener("pointerup",()=>keys.delete(k));
 button.addEventListener("pointercancel",()=>keys.delete(k));
 button.addEventListener("lostpointercapture",()=>keys.delete(k));
 });
-
-/* CAMERA */
 
 let dragging=false;
 let mouseX=0;
@@ -1312,26 +1605,39 @@ camera.updateProjectionMatrix();
 renderer.setSize(innerWidth,innerHeight);
 });
 
-/* START */
+/* =====================================
+   START AND SESSION
+===================================== */
 
 $("play").onclick=()=>{
+if(!currentUser||!player)return;
+
 $("start").style.display="none";
 playing=true;
 updateHUD();
+
 notify("🚗 Welcome to Blox Cars v1.9!");
 };
 
-spawnInitial();
-
-playerModel.position.set(player.x,0,player.z);
-camera.position.set(player.x+18,15,player.z+18);
-camera.lookAt(player.x,2,player.z);
-
 updateHUD();
 
-window.addEventListener("beforeunload",()=>save());
+window.addEventListener("beforeunload",()=>{
+if(currentUser)save();
+});
 
 requestAnimationFrame(frame);
+
+/* Restore the signed-in browser session. */
+try{
+const remembered=sessionStorage.getItem(SESSION_KEY);
+if(remembered&&accounts()[remembered]){
+login(remembered);
+}else{
+showAuth("signin");
+}
+}catch(error){
+showAuth("signin");
+}
 
 </script>
 </body>
