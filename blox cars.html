@@ -3,333 +3,324 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blox Cars v2.1 | Winter Day 1</title>
+<title>Blox Cars v2.1 — Winter Day 1</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071322;color:white;font-family:Arial,sans-serif;overflow:hidden}
+body{margin:0;overflow:hidden;background:#081727;color:white;font-family:Arial,sans-serif}
 button,input,select{font:inherit}
-button{border:0;border-radius:10px;background:#2387ef;color:#fff;padding:10px 13px;font-weight:bold;cursor:pointer}
-button:hover{filter:brightness(1.15)}
+button{border:0;border-radius:9px;padding:10px 14px;background:#168fdb;color:white;font-weight:bold;cursor:pointer}
+button:hover:not(:disabled){filter:brightness(1.15)}
 button:disabled{opacity:.45;cursor:not-allowed}
-input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #54769c;background:#101f35;color:white;margin:6px 0 13px}
-label{display:block;text-align:left;font-size:13px;color:#d4e3f6}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #50758e;background:#0a1b30;color:white}
 .hidden{display:none!important}
 #game{position:fixed;inset:0}
-#hud{position:fixed;left:12px;top:12px;background:#08172de9;padding:13px;border:1px solid #41658e;border-radius:13px;font-size:13px;line-height:1.55;min-width:210px}
-.bar{height:9px;background:#263348;border-radius:9px;overflow:hidden;margin:3px 0 8px}
-.fill{height:100%;width:100%}
-#health{background:#33d86f}
-#energy{background:#329afa}
-#experience{background:#ffd04a}
-#toolbar{position:fixed;right:12px;top:12px;display:grid;gap:6px;max-height:95vh;overflow:auto}
-#toolbar button{background:#162b48;border:1px solid #49678e}
-#abilities{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:8px;background:#08172de9;border-radius:12px}
-#abilities button{min-width:49px;background:#355783}
-#quest{position:fixed;bottom:82px;left:12px;max-width:330px;background:#08172de9;padding:12px;border-radius:12px;font-size:13px}
-#toast{position:fixed;top:110px;left:50%;transform:translateX(-50%);background:#123455;border:1px solid #6bb8ff;padding:12px 20px;border-radius:12px;z-index:12;text-align:center;max-width:90vw}
-#modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:20;padding:15px}
-#modal.open{display:grid}
-#window{width:min(760px,100%);max-height:88vh;overflow:auto;background:#12223b;border:1px solid #58739b;border-radius:19px;padding:22px}
-.card{padding:14px;border-radius:12px;border:1px solid #415d83;background:#1b3151;margin:10px 0}
-.card p{color:#c4d1e3;line-height:1.5}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-#auth{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at top,#21518c,#071322 70%);padding:18px;overflow:auto}
-.auth-card{width:min(455px,100%);background:#11233df2;border:1px solid #537db1;padding:25px;border-radius:20px}
-.auth-card h1{text-align:center;color:#80c5ff;margin:0}
-.auth-card h3{text-align:center}
-.auth-tabs{display:flex;gap:8px;margin:18px 0}
-.auth-tabs button{flex:1;background:#283d5e}
-.auth-tabs button.active{background:#2387ef}
-.auth-submit{width:100%;background:#ffd04d;color:#15283d;padding:14px}
-.note{font-size:12px;color:#a9bdd8;line-height:1.6}
-.error{color:#ff9c9c;min-height:20px;font-size:13px}
-#start{position:fixed;inset:0;z-index:30;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at top,#21518c,#071322 70%);padding:20px}
-#start h1{font-size:clamp(42px,9vw,85px);color:#80c5ff;margin:0}
-#start button{font-size:23px;background:#ffd04d;color:#15283d;padding:17px 30px}
-#start p{line-height:1.8}
-#mobile{display:none;position:fixed;right:7px;bottom:90px;grid-template-columns:repeat(3,44px);gap:5px}
-#mobile button{height:44px;background:#174477cf}
-.snowflake{position:fixed;top:-30px;pointer-events:none;z-index:5;color:white;text-shadow:0 0 8px #a5eaff;animation:snowfall linear infinite}
-@keyframes snowfall{
-from{transform:translateY(-10vh) rotate(0deg)}
-to{transform:translateY(115vh) rotate(360deg)}
-}
-#eventBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:8;background:linear-gradient(90deg,#164b83,#348ec7);border:1px solid #a3eeff;border-radius:12px;padding:8px 17px;font-size:12px;font-weight:bold;pointer-events:none;text-align:center}
-#dashButton{background:#01a2dd!important}
+#game canvas{display:block}
+#auth{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(130deg,#07142b,#185482)}
+.panel{background:#10253ef2;border:1px solid #5180a2;border-radius:16px;padding:22px;box-shadow:0 12px 35px #0008}
+.authbox{width:min(420px,94vw)}
+h1{color:#70dcff;margin:0}
+h2{margin:8px 0 15px}
+.small{font-size:13px;color:#b7d0e0}
+#hud{position:fixed;top:12px;left:12px;width:230px;background:#081a2ce8;padding:12px;border-radius:12px;z-index:10;font-size:14px;pointer-events:none}
+#hud>div{margin:5px 0}
+.bar{height:11px;background:#263d52;border-radius:8px;overflow:hidden}
+.fill{height:100%;transition:width .15s}
+#hpFill{background:#f95555}
+#energyFill{background:#ffe056}
+#xpFill{background:#36c5ff}
+#buttons{position:fixed;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:65vw;z-index:11}
+#buttons button{padding:9px}
+#modal{position:fixed;inset:0;z-index:30;background:#000a;display:grid;place-items:center}
+#modalContent{width:min(600px,94vw);max-height:85vh;overflow:auto}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #38566d}
+.item small{color:#bdd1de}
+.locked{color:#ff9c9c!important}
+#toast{position:fixed;z-index:20;top:115px;left:50%;transform:translateX(-50%);text-align:center;font-size:19px;font-weight:bold;text-shadow:0 3px 8px black;pointer-events:none;max-width:90vw}
+#quest{position:fixed;left:12px;bottom:115px;background:#081a2ce8;padding:12px;border-radius:10px;z-index:10;font-size:13px;pointer-events:none}
+#controls{position:fixed;bottom:12px;left:12px;background:#081a2ce8;padding:10px;border-radius:10px;font-size:12px;z-index:10;pointer-events:none}
+#hotbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:10}
+#hotbar button{padding:8px;font-size:11px;background:#294661;border:1px solid #61809e}
+#hotbar button.selected{background:#0c9ee9;border-color:white}
+#attackButton{position:fixed;right:15px;bottom:18px;z-index:11;background:#d74b57}
+#crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;font-size:24px;color:#ffffffa0}
+#winterBanner{position:fixed;top:5px;left:50%;transform:translateX(-50%);z-index:9;text-align:center;background:#d7f8ffed;color:#16486d;border-radius:10px;padding:8px 15px;font-weight:bold;pointer-events:none}
+#snow{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.flake{position:absolute;color:#fff;animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-10vh)}to{transform:translateY(110vh)}}
 @media(max-width:700px){
-#hud{font-size:10px;min-width:140px;padding:8px}
-#toolbar{top:170px;right:6px;gap:4px}
-#toolbar button{font-size:10px;padding:6px}
-#abilities{bottom:4px;padding:5px;gap:3px}
-#abilities button{min-width:39px;font-size:10px;padding:8px}
-#mobile{display:grid}
-#quest{bottom:145px;font-size:10px}
-#eventBanner{top:auto;bottom:58px;font-size:9px;padding:5px 8px}
+#hud{width:165px;font-size:11px}
+#buttons{top:200px;max-width:180px}
+#buttons button{font-size:11px;padding:6px}
+#hotbar{bottom:75px}
+#hotbar button{padding:6px;font-size:9px}
+#controls{max-width:170px;font-size:10px}
+#winterBanner{font-size:10px;width:190px}
 }
 </style>
 </head>
 <body>
 
+<div id="game"></div>
+<div id="snow"></div>
+
 <section id="auth">
-<div class="auth-card">
+<div class="panel authbox">
 <h1>🚗 BLOX CARS</h1>
-<h3>Version 2.1 Account</h3>
+<h2>Version 2.1 — Winter Day 1 ❄️</h2>
+<p class="small">Create an account or sign in to continue.</p>
+<input id="username" placeholder="Username" maxlength="24">
+<input id="password" type="password" placeholder="Password" maxlength="100">
 
-<div class="auth-tabs">
-<button id="signInTab" class="active" type="button">Sign In</button>
-<button id="signUpTab" type="button">Sign Up</button>
-</div>
-
-<form id="authForm">
-<label>Username</label>
-<input id="username" required minlength="3" maxlength="20" autocomplete="username" placeholder="Username">
-
-<label>Password</label>
-<input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Password">
-
-<div id="signupFields" class="hidden">
-<label>Confirm Password</label>
-<input id="confirmPassword" type="password" placeholder="Repeat password">
-
-<label>Country</label>
+<div id="signupFields">
 <select id="country">
-<option value="SA">🇸🇦 Saudi Arabia</option>
-<option value="AE">🇦🇪 United Arab Emirates</option>
-<option value="EG">🇪🇬 Egypt</option>
-<option value="KW">🇰🇼 Kuwait</option>
-<option value="QA">🇶🇦 Qatar</option>
-<option value="BH">🇧🇭 Bahrain</option>
-<option value="OM">🇴🇲 Oman</option>
-<option value="JO">🇯🇴 Jordan</option>
-<option value="US">🇺🇸 United States</option>
-<option value="GB">🇬🇧 United Kingdom</option>
-<option value="OTHER">🌍 Other</option>
+<option>Saudi Arabia</option>
+<option>United Arab Emirates</option>
+<option>United States</option>
+<option>United Kingdom</option>
+<option>India</option>
+<option>Pakistan</option>
+<option>Other</option>
 </select>
 
-<label>Religion (optional)</label>
 <select id="religion">
-<option value="">Prefer not to say</option>
-<option value="Islam">Islam</option>
-<option value="Christianity">Christianity</option>
-<option value="Hinduism">Hinduism</option>
-<option value="Buddhism">Buddhism</option>
-<option value="Judaism">Judaism</option>
-<option value="Other">Other</option>
-<option value="None">No religion</option>
+<option>Prefer not to say</option>
+<option>Islam</option>
+<option>Christianity</option>
+<option>Hinduism</option>
+<option>Buddhism</option>
+<option>Other</option>
 </select>
 </div>
 
-<p id="authError" class="error"></p>
-<button id="authSubmit" class="auth-submit" type="submit">SIGN IN</button>
-</form>
-
-<p class="note">
-Browser-local accounts only. Progress does not sync between devices.
-Religion is optional. Do not reuse an important password.
-</p>
+<button id="authSubmit" style="width:100%;margin-top:10px">Create Account</button>
+<button id="authToggle" style="width:100%;margin-top:8px;background:#405c76">Already have an account? Sign In</button>
+<p id="authError" style="color:#ff9999"></p>
+<p class="small">Progress is saved separately for each username in this browser. There is no online multiplayer or cross-device syncing.</p>
 </div>
 </section>
 
-<div id="game"></div>
-
-<div id="eventBanner" class="hidden">
-❄️ WINTER DAY 1 — SNOW BOSS INVASION ❄️
+<div id="hud" class="hidden">
+<div>👤 <span id="playerName"></span></div>
+<div>⭐ Level <span id="level"></span> / 150</div>
+<div>💰 $<span id="money"></span></div>
+<div>❄️ Snowflakes: <span id="flakes"></span></div>
+<div>🔄 Rebirth: <span id="rebirth"></span> / 5</div>
+<div>❤️ <span id="hpLabel"></span></div>
+<div class="bar"><div id="hpFill" class="fill"></div></div>
+<div>⚡ <span id="energyLabel"></span></div>
+<div class="bar"><div id="energyFill" class="fill"></div></div>
+<div>✨ <span id="xpLabel"></span></div>
+<div class="bar"><div id="xpFill" class="fill"></div></div>
 </div>
 
-<div id="hud">
-<div id="information">Loading...</div>
-❤️ Health<div class="bar"><div id="health" class="fill"></div></div>
-⚡ Energy<div class="bar"><div id="energy" class="fill"></div></div>
-⭐ Experience<div class="bar"><div id="experience" class="fill"></div></div>
-</div>
+<div id="winterBanner" class="hidden">❄️ WINTER DAY 1 ❄️<br>3 Snow Bosses Every Hour!</div>
 
-<div id="toolbar">
-<button onclick="openMenu('quests')">📜 Quests</button>
+<div id="buttons" class="hidden">
 <button onclick="openMenu('shop')">🛒 Shop</button>
 <button onclick="openMenu('stats')">📊 Stats</button>
 <button onclick="openMenu('items')">🎒 Items</button>
+<button onclick="openMenu('quests')">📜 Quests</button>
 <button onclick="openMenu('rebirth')">🔄 Rebirth</button>
-<button onclick="openMenu('travel')">🏝 Islands</button>
-<button onclick="openMenu('events')">❄️ Winter Event</button>
-<button onclick="openMenu('settings')">⚙️ Settings</button>
-<button onclick="save(true)">💾 Save</button>
-<button onclick="signOut()">🚪 Sign Out</button>
+<button onclick="logout()">🚪 Exit</button>
 </div>
 
-<div id="quest">No active quest</div>
-<div id="toast" hidden></div>
+<div id="quest" class="hidden"></div>
 
-<div id="abilities">
-<button onclick="attack(0)">M1</button>
-<button onclick="attack(1)">Z</button>
-<button onclick="attack(2)">X</button>
-<button onclick="attack(3)">C</button>
-<button onclick="attack(4)">F</button>
-<button onclick="attack(5)">V</button>
-<button id="dashButton" onclick="dash()">Q 💨</button>
+<div id="controls" class="hidden">
+WASD — Move<br>
+Hold mouse + drag — Look left/right/up/down<br>
+Q — Dash<br>
+Click / F — Attack<br>
+E — Quest Master<br>
+1–6 — Equip weapons
 </div>
 
-<div id="mobile">
-<div></div><button data-key="w">▲</button><div></div>
-<button data-key="a">◀</button><button onclick="dash()">Q</button><button data-key="d">▶</button>
-<div></div><button data-key="s">▼</button><div></div>
+<div id="hotbar" class="hidden"></div>
+<div id="crosshair" class="hidden">+</div>
+<button id="attackButton" class="hidden" onclick="attack()">⚔ ATTACK</button>
+<div id="toast"></div>
+
+<div id="modal" class="hidden" onclick="if(event.target===this)closeMenu()">
+<div class="panel" id="modalContent"></div>
 </div>
 
-<div id="modal">
-<div id="window">
-<div class="row">
-<h2 id="menuTitle">Menu</h2>
-<button onclick="closeMenu()">✕ Close</button>
-</div>
-<div id="menuBody"></div>
-</div>
-</div>
-
-<div id="start">
-<div>
-<h1>🚗 BLOX CARS</h1>
-<h2>VERSION 2.1</h2>
-<h3>❄️ WINTER DAY 1 ❄️</h3>
-<p id="welcomeName"></p>
-<p>
-🌴 Jungle • 🏜️ Benge • ❄️ Ice<br>
-✈️ Flyer • 🚌 Rus • 🛻 Slap<br>
-⚔️ Swords • 🔫 Guns • 👑 Bosses<br>
-💨 Fast Movement • Q Dash • ❄️ Snow Bosses
-</p>
-<button id="play">▶ PLAY BLOX CARS</button>
-<p>
-WASD Move · Q Dash · J Attack · E Quests<br>
-Z X C F V Abilities · Hold Mouse to Rotate
-</p>
-</div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
 <script>
 "use strict";
 
-/* =====================================
-   BLOX CARS VERSION 2.1
+/* =====================================================
+   BLOX CARS v2.1
    WINTER DAY 1
-   MOUSE CAMERA UPDATE
-===================================== */
+   KARATE FREE
+   SNIPER $100,000
+   ===================================================== */
 
 const $=id=>document.getElementById(id);
-const random=(a,b)=>a+Math.random()*(b-a);
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-const ACCOUNT_KEY="blox_cars_v19_snow_accounts";
-const SESSION_KEY="blox_cars_v19_snow_session";
-
+const VERSION="2.1";
 const MAX_LEVEL=150;
+const MAX_REBIRTHS=5;
 const QUEST_XP_MULTIPLIER=3;
 
-const NPC_DISTANCE=22;
-const NPC_DETECTION=9;
-const NPC_ATTACK=3.3;
-const SAFE_RADIUS=36;
-
-/* MOVEMENT SPEEDS */
-
-const PLAYER_SPEED=20;
-const FLYER_SPEED=30;
-const RUS_SPEED=35;
-const SLAP_SPEED=40;
-
-/* DASH SETTINGS */
-
+const WALK_SPEED=20;
 const DASH_DISTANCE=18;
-const DASH_COOLDOWN=2;
-const DASH_ENERGY_COST=15;
+const DASH_COOLDOWN=2000;
+const DASH_COST=15;
 
-let lastDashTime=-Infinity;
-let facingX=0;
-let facingZ=-1;
+const ACCOUNT_KEY="blox_cars_v21_accounts";
+const SESSION_KEY="blox_cars_v21_session";
 
-/* WINTER EVENT DATES */
+/* =====================================================
+   ISLANDS
+   ===================================================== */
 
-const WINTER_DAY_1="2026-11-29";
-const WINTER_DECORATIONS_END="2026-12-01";
+const ISLANDS=[
+{id:"jungle",name:"Jungle Island",x:-390,z:0,level:1,color:0x4da75a},
+{id:"benge",name:"Benge Island",x:0,z:0,level:50,color:0xc69e56},
+{id:"ice",name:"Ice Island",x:390,z:0,level:100,color:0xaee8fa}
+];
 
-function saudiParts(){
-const parts=new Intl.DateTimeFormat("en-US",{
-timeZone:"Asia/Riyadh",
-year:"numeric",
-month:"2-digit",
-day:"2-digit",
-hour:"2-digit",
-hourCycle:"h23"
-}).formatToParts(new Date());
+/* =====================================================
+   NPCS
+   ===================================================== */
 
-const get=t=>parts.find(p=>p.type===t)?.value||"00";
+const MOBS=[
+{id:"monkey",name:"Monkey",island:"jungle",level:1,hp:90,damage:8,money:80,xp:160,item:"Monkey Fur",color:0x87532e},
+{id:"gorilla",name:"Gorilla",island:"jungle",level:15,hp:250,damage:14,money:250,xp:420,item:"Gorilla Hide",color:0x484848},
+{id:"gorillaKing",name:"Gorilla King",island:"jungle",level:25,hp:450,damage:20,money:650,xp:850,item:"King Crown",color:0xf7c542},
+{id:"noob",name:"Noob",island:"benge",level:50,hp:620,damage:25,money:1000,xp:1200,item:"Noob Badge",color:0xffeb31},
+{id:"bacon",name:"Bacon",island:"benge",level:65,hp:850,damage:30,money:1600,xp:1750,item:"Bacon Hair",color:0xb56d39},
+{id:"baconKing",name:"Bacon King",island:"benge",level:80,hp:1200,damage:36,money:2600,xp:2600,item:"Bacon Crown",color:0xffbb54},
+{id:"snowman",name:"Snowman",island:"ice",level:100,hp:1550,damage:42,money:3800,xp:3600,item:"Snowball",color:0xffffff},
+{id:"yeti",name:"Yeti",island:"ice",level:125,hp:2300,damage:52,money:6000,xp:5300,item:"Yeti Fur",color:0xd6f5ff}
+];
 
-return{
-date:get("year")+"-"+get("month")+"-"+get("day"),
-hour:get("hour")
-};
-}
+/* =====================================================
+   SHOP
+   THE SNIPER NOW COSTS $100,000
+   ===================================================== */
 
-function winterDecorationsActive(){
-const date=saudiParts().date;
-return date>=WINTER_DAY_1&&date<=WINTER_DECORATIONS_END;
-}
+const WEAPONS=[
+{id:"karate",name:"Karate",level:1,price:0,damage:22,range:5,type:"melee"},
+{id:"knife",name:"Knife",level:10,price:1000,damage:32,range:5,type:"melee"},
+{id:"katana",name:"Katana",level:30,price:4500,damage:55,range:8,type:"melee"},
+{id:"revolver",name:"Revolver",level:50,price:7000,damage:85,range:65,type:"gun"},
+{id:"scythe",name:"Scythe",level:90,price:15000,damage:120,range:10,type:"melee"},
+{id:"sniper",name:"Sniper",level:125,price:100000,damage:190,range:130,type:"gun"}
+];
 
-function snowBossEventActive(){
-return saudiParts().date===WINTER_DAY_1;
-}
+const CARS=[
+{id:"flyer",name:"Flyer",level:25,price:3000,speed:30,type:"plane"},
+{id:"rus",name:"Rus",level:70,price:10000,speed:35,type:"bus"},
+{id:"slap",name:"Slap",level:110,price:20000,speed:40,type:"truck"}
+];
 
-function hourlyEventId(){
-const p=saudiParts();
-return p.date+"-"+p.hour;
-}
+const REBIRTH_REQUIREMENTS=[
+{level:50,money:10000},
+{level:75,money:30000},
+{level:100,money:70000},
+{level:125,money:130000},
+{level:150,money:250000}
+];
 
-/* PLAYER SAVE */
+/* =====================================================
+   GLOBAL VARIABLES
+   ===================================================== */
 
-function fresh(rebirth=0){
-return{
-level:1,xp:0,cash:0,rebirth,
-x:-390,z:0,hp:120,energy:100,
-equipped:"Karate",
-owned:["Karate"],
-stats:{melee:0,defense:0,sword:0,gun:0,car:0},
-statPoints:0,
-items:{},
-kills:0,
-questsDone:0,
-quest:null,
-country:"SA",
-religion:"",
-snowflakes:0,
-snowEventEnabled:true,
-snowBossKills:{},
-boosts:{},
-rolls:0
-};
-}
-
+let accounts={};
+let currentUsername=null;
 let player=null;
-let currentUser=null;
-let authMode="signin";
 
-function accounts(){
+let scene,camera,renderer,clock;
+let playerModel=null;
+
+let worldReady=false;
+let playing=false;
+
+let mobs=[];
+let bosses=[];
+let questMasters=[];
+let winterGroups=[];
+
+let mouseHeld=false;
+let mouseDragged=false;
+let yaw=0;
+let pitch=.15;
+let keys={};
+
+let lastAttack=0;
+let lastDash=0;
+let lastSave=0;
+let lastBossHour="";
+let decorationState=null;
+
+let toastTimer=null;
+
+/* =====================================================
+   PLAYER DATA
+   ===================================================== */
+
+function newPlayer(username,country,religion){
+return {
+username,
+country,
+religion,
+level:1,
+xp:0,
+money:0,
+snowflakes:0,
+rebirths:0,
+statPoints:0,
+stats:{melee:0,defense:0,sword:0,gun:0},
+health:100,
+energy:100,
+x:-390,
+z:0,
+weapon:"karate",
+car:null,
+ownedWeapons:["karate"],
+ownedCars:[],
+items:{},
+quest:null,
+boosts:{damage:0,speed:0,health:0},
+bossKills:{}
+};
+}
+
+function safeJSON(text,fallback){
+try{return JSON.parse(text)||fallback}
+catch{return fallback}
+}
+
+function loadAccounts(){
+accounts=safeJSON(localStorage.getItem(ACCOUNT_KEY),{});
+}
+
+function saveAccounts(){
 try{
-const data=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||"{}");
-return data&&typeof data==="object"?data:{};
-}catch{return {}}
+localStorage.setItem(ACCOUNT_KEY,JSON.stringify(accounts));
+}catch(e){
+console.warn("Could not save accounts",e);
+}
 }
 
-function storeAccounts(data){
-localStorage.setItem(ACCOUNT_KEY,JSON.stringify(data));
+function saveGame(){
+if(!currentUsername||!player)return;
+if(!accounts[currentUsername])return;
+
+accounts[currentUsername].save=
+JSON.parse(JSON.stringify(player));
+
+saveAccounts();
 }
 
-function encode64(bytes){
-let text="";
-for(const byte of bytes)text+=String.fromCharCode(byte);
-return btoa(text);
+function randomHex(){
+const bytes=new Uint8Array(16);
+crypto.getRandomValues(bytes);
+return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
 }
 
-async function passwordHash(password,salt){
+async function hashPassword(password,salt){
 const encoder=new TextEncoder();
 
 const key=await crypto.subtle.importKey(
@@ -342,1688 +333,473 @@ false,
 
 const bits=await crypto.subtle.deriveBits({
 name:"PBKDF2",
-salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),
+salt:encoder.encode(salt),
 iterations:120000,
 hash:"SHA-256"
 },key,256);
 
-return encode64(new Uint8Array(bits));
+return Array.from(new Uint8Array(bits),
+b=>b.toString(16).padStart(2,"0")).join("");
 }
 
-function showAuth(mode="signin"){
-authMode=mode;
-$("auth").classList.remove("hidden");
-$("signupFields").classList.toggle("hidden",mode!=="signup");
-$("signInTab").classList.toggle("active",mode==="signin");
-$("signUpTab").classList.toggle("active",mode==="signup");
-$("authSubmit").textContent=mode==="signup"?"CREATE ACCOUNT":"SIGN IN";
-$("password").value="";
-$("confirmPassword").value="";
+/* =====================================================
+   SIGN UP AND SIGN IN
+   ===================================================== */
+
+let signInMode=false;
+
+function setAuthMode(mode){
+signInMode=mode;
+$("signupFields").classList.toggle("hidden",mode);
+$("authSubmit").textContent=mode?"Sign In":"Create Account";
+$("authToggle").textContent=mode?
+"Create a new account":
+"Already have an account? Sign In";
 $("authError").textContent="";
 }
 
-$("signInTab").onclick=()=>showAuth("signin");
-$("signUpTab").onclick=()=>showAuth("signup");
+$("authToggle").onclick=()=>setAuthMode(!signInMode);
 
-$("authForm").onsubmit=async e=>{
-e.preventDefault();
-
+$("authSubmit").onclick=async()=>{
 const username=$("username").value.trim();
-const id=username.toLowerCase();
 const password=$("password").value;
-const data=accounts();
+const error=$("authError");
 
-$("authError").textContent="";
-$("authSubmit").disabled=true;
-
-try{
-if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){
-throw Error("Username must be 3–20 letters, numbers or underscores.");
+if(username.length<3){
+error.textContent="Username must be at least 3 characters.";
+return;
 }
 
 if(password.length<6){
-throw Error("Password must have at least 6 characters.");
+error.textContent="Password must be at least 6 characters.";
+return;
 }
 
-if(authMode==="signup"){
-if(data[id])throw Error("Username already exists.");
-
-if(password!==$("confirmPassword").value){
-throw Error("Passwords do not match.");
+if(!crypto.subtle){
+error.textContent="Open the game using HTTPS or localhost.";
+return;
 }
 
-const salt=encode64(crypto.getRandomValues(new Uint8Array(16)));
-const progress=fresh();
+$("authSubmit").disabled=true;
 
-progress.country=$("country").value;
-progress.religion=$("religion").value;
+try{
+if(signInMode){
+const account=accounts[username];
 
-data[id]={
-username,
+if(!account){
+error.textContent="Account not found.";
+return;
+}
+
+const hash=await hashPassword(password,account.salt);
+
+if(hash!==account.hash){
+error.textContent="Incorrect password.";
+return;
+}
+
+startSession(username);
+}else{
+if(accounts[username]){
+error.textContent="Username already exists.";
+return;
+}
+
+const salt=randomHex();
+const hash=await hashPassword(password,salt);
+
+accounts[username]={
 salt,
-hash:await passwordHash(password,salt),
-progress
+hash,
+save:newPlayer(
+username,
+$("country").value,
+$("religion").value
+)
 };
 
-storeAccounts(data);
-}else{
-if(!data[id])throw Error("Account not found.");
-
-const hash=await passwordHash(password,data[id].salt);
-if(hash!==data[id].hash)throw Error("Incorrect password.");
+saveAccounts();
+startSession(username);
 }
-
-login(id);
-
-}catch(error){
-$("authError").textContent=error.message||"Account error.";
+}catch(e){
+console.error(e);
+error.textContent="An error occurred. Try again.";
 }finally{
 $("authSubmit").disabled=false;
 }
 };
 
-function login(id){
-const account=accounts()[id];
-if(!account)return;
+function startSession(username){
+currentUsername=username;
+player=JSON.parse(JSON.stringify(accounts[username].save));
 
-currentUser=id;
-sessionStorage.setItem(SESSION_KEY,id);
+player.stats||={melee:0,defense:0,sword:0,gun:0};
+player.items||={};
+player.ownedWeapons||=[];
+player.ownedCars||=[];
+player.boosts||={damage:0,speed:0,health:0};
+player.bossKills||={};
 
-player={...fresh(),...(account.progress||{})};
-player.stats={...fresh().stats,...(account.progress?.stats||{})};
+if(!player.ownedWeapons.includes("karate")){
+player.ownedWeapons.push("karate");
+}
 
-if(!Array.isArray(player.owned))player.owned=["Karate"];
-if(!player.items||typeof player.items!=="object")player.items={};
-if(!player.snowBossKills||typeof player.snowBossKills!=="object")player.snowBossKills={};
-if(!player.boosts||typeof player.boosts!=="object")player.boosts={};
+if(!player.weapon||!player.ownedWeapons.includes(player.weapon)){
+player.weapon="karate";
+}
 
-player.level=clamp(Number(player.level)||1,1,MAX_LEVEL);
-player.rebirth=clamp(Number(player.rebirth)||0,0,5);
-player.x=clamp(Number(player.x)||-390,-530,530);
-player.z=clamp(Number(player.z)||0,-145,145);
-player.hp=clamp(Number(player.hp)||maxHP(),1,maxHP());
-player.energy=clamp(Number(player.energy)||maxEnergy(),0,maxEnergy());
+if(!Number.isFinite(player.x))player.x=-390;
+if(!Number.isFinite(player.z))player.z=0;
+
+player.health=Math.min(
+maxHealth(),
+Number.isFinite(player.health)?player.health:maxHealth()
+);
+
+sessionStorage.setItem(SESSION_KEY,username);
 
 $("auth").classList.add("hidden");
-$("start").style.display="grid";
-$("welcomeName").textContent="Welcome, "+account.username+"!";
 
-playing=false;
-closeMenu();
-updateModel();
-spawnInitial();
-updateSnowBosses();
-updateSnowDecorations();
+for(const id of [
+"hud","buttons","quest","controls",
+"hotbar","crosshair","attackButton"
+]){
+$(id).classList.remove("hidden");
+}
+
+if(!worldReady)createWorld();
+
+rebuildPlayerModel();
+updateHotbar();
+
+playing=true;
 updateHUD();
 
-playerModel.position.set(player.x,0,player.z);
-camera.position.set(player.x+18,15,player.z+18);
-camera.lookAt(player.x,2,player.z);
+toast("Welcome, "+username+"!");
 }
 
-function save(show=false){
-if(!currentUser||!player)return;
-
-try{
-const data=accounts();
-if(!data[currentUser])return;
-
-data[currentUser].progress=JSON.parse(JSON.stringify(player));
-storeAccounts(data);
-
-if(show)notify("💾 Saved!");
-}catch(error){
-if(show)notify("Unable to save.");
-}
-}
-
-function signOut(){
-if(!currentUser)return;
-if(!confirm("Save and sign out?"))return;
-
-save();
+function logout(){
+saveGame();
 playing=false;
-currentUser=null;
+currentUsername=null;
 player=null;
-keys.clear();
 
 sessionStorage.removeItem(SESSION_KEY);
+
+$("auth").classList.remove("hidden");
+
+for(const id of [
+"hud","buttons","quest","controls",
+"hotbar","crosshair","attackButton"
+]){
+$(id).classList.add("hidden");
+}
+
 closeMenu();
-$("username").value="";
-$("start").style.display="grid";
-showAuth("signin");
 }
 
-/* ISLANDS */
+/* =====================================================
+   LEVELS, XP, HEALTH
+   ===================================================== */
 
-const islands=[
-{
-name:"Jungle",x:-390,level:1,color:0x45945b,
-mobs:[
-{name:"Monkey",level:1,hp:65,damage:6,xp:25,cash:45,color:0x99633e},
-{name:"Gorilla",level:15,hp:135,damage:11,xp:60,cash:95,color:0x5b5064}
-],
-boss:{name:"Gorilla King",level:25,hp:550,damage:22,xp:550,cash:800,color:0x493b55},
-quests:[
-{name:"Monkey",level:1,count:5,cash:450,xp:350},
-{name:"Gorilla",level:15,count:5,cash:750,xp:500},
-{name:"Gorilla King",level:25,count:1,cash:1000,xp:800}
-]
-},
-{
-name:"Benge",x:0,level:50,color:0xc3a45d,
-mobs:[
-{name:"Noob",level:50,hp:450,damage:30,xp:350,cash:500,color:0xe7d344},
-{name:"Bacon",level:65,hp:700,damage:45,xp:550,cash:750,color:0xa26043}
-],
-boss:{name:"Bacon King",level:80,hp:2800,damage:75,xp:3000,cash:5000,color:0x713b31},
-quests:[
-{name:"Noob",level:50,count:5,cash:2500,xp:1800},
-{name:"Bacon",level:65,count:5,cash:4000,xp:3000},
-{name:"Bacon King",level:80,count:1,cash:7000,xp:5500}
-]
-},
-{
-name:"Ice",x:390,level:100,color:0xd3eefa,
-mobs:[
-{name:"Snow Man",level:100,hp:1150,damage:65,xp:1000,cash:1350,color:0xffffff}
-],
-boss:{name:"Yeti",level:125,hp:5000,damage:110,xp:7000,cash:9500,color:0xbdd5f1},
-quests:[
-{name:"Snow Man",level:100,count:6,cash:7500,xp:6000},
-{name:"Yeti",level:125,count:1,cash:14000,xp:10000}
-]
-}
-];
-
-/* EQUIPMENT */
-
-const gears=[
-{name:"Karate",type:"melee",price:0,damage:16,range:7,color:0xffe4a2,moves:["Punch","Kick","Combo","Dash","Flurry","Ultimate"]},
-{name:"Flyer",type:"car",price:450,damage:30,range:12,speed:FLYER_SPEED,color:0x279bff,moves:["Wing Ram","Sky Boost","Air Spin","Cloud Rush","Skyfall","Flying Fury"]},
-{name:"Rus",type:"car",price:1600,damage:48,range:14,speed:RUS_SPEED,color:0xffcf37,moves:["Iron Ram","Turbo Burst","Road Crusher","Heavy Charge","Engine Storm","Rus Rampage"]},
-{name:"Slap",type:"car",price:4200,damage:75,range:16,speed:SLAP_SPEED,color:0xe0d3b4,moves:["Slap Hit","Slap Dash","Mega Spin","Ground Slap","Slap Cyclone","Ultimate Slap"]},
-{name:"Knife",type:"sword",price:200,damage:18,range:8,color:0xdce9ff,moves:["Quick Cut","Double Slice","Knife Throw","Shadow Step","Blade Dance","Final Cut"]},
-{name:"Katana",type:"sword",price:950,damage:35,range:12,color:0x75d5ff,moves:["Katana Slash","Wind Slash","Dragon Dash","Cross Cut","Sword Storm","Dragon Blade"]},
-{name:"Scythe",type:"sword",price:2900,damage:60,range:14,color:0xc98bff,moves:["Reaper Cut","Dark Wave","Shadow Spin","Phantom Dash","Reaper Storm","Final Reaper"]},
-{name:"Revolver",type:"gun",price:1050,damage:32,range:45,color:0xffd171,moves:["Revolver Shot","Quick Draw","Double Shot","Dodge Shot","Rapid Revolver","Golden Bullet"]},
-{name:"Sniper",type:"gun",price:3800,damage:80,range:90,color:0x69d8ff,moves:["Sniper Shot","Burst Fire","Precision Shot","Combat Roll","Bullet Barrage","Sniper Fury"]}
-];
-
-const drops={
-"Monkey":"Monkey Tail",
-"Gorilla":"Gorilla Fur",
-"Gorilla King":"King Crown",
-"Noob":"Noob Badge",
-"Bacon":"Bacon Strip",
-"Bacon King":"Bacon Crown",
-"Snow Man":"Frozen Crystal",
-"Yeti":"Yeti Horn"
-};
-
-const rebirths=[
-{level:30,cash:5000},
-{level:50,cash:15000},
-{level:75,cash:35000},
-{level:100,cash:75000},
-{level:150,cash:150000}
-];
-
-/* PLAYER HELPERS */
-
-function item(){return gears.find(g=>g.name===player?.equipped)||gears[0]}
-function bonus(){return 1+(player?.rebirth||0)*.2}
-function boostActive(name){return !!player&&Number(player.boosts[name]||0)>Date.now()}
-function speedBonus(){return boostActive("speed")?1.5:1}
-function damageBonus(){return boostActive("damage")?1.5:1}
-function healthBonus(){return boostActive("health")?1.5:1}
-function maxHP(){return Math.floor((120+(player.level-1)*15+player.stats.defense*5)*bonus()*healthBonus())}
-function maxEnergy(){return 100+player.stats.melee*2}
-function xpNeed(){return 100+player.level*45}
-function island(){return player?islands.find(i=>Math.abs(player.x-i.x)<118&&Math.abs(player.z)<118):null}
-function nearest(){return islands.reduce((a,b)=>Math.abs(player.x-a.x)<Math.abs(player.x-b.x)?a:b)}
-function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
-
-let toast;
-
-function notify(text){
-$("toast").textContent=text;
-$("toast").hidden=false;
-clearTimeout(toast);
-toast=setTimeout(()=>$("toast").hidden=true,2800);
+function xpNeeded(level){
+return Math.floor(220+level*level*16);
 }
 
-/* GRAPHICS */
-
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x89caee);
-scene.fog=new THREE.Fog(0x89caee,180,600);
-
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1600);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-
-$("game").append(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xe3f6ff,0x465c5a,2));
-
-const sunlight=new THREE.DirectionalLight(0xffffff,2.1);
-sunlight.position.set(-70,120,60);
-scene.add(sunlight);
-
-const world=new THREE.Group();
-scene.add(world);
-
-const material=c=>new THREE.MeshStandardMaterial({color:c,roughness:.65});
-
-function box(p,w,h,d,c,x=0,y=0,z=0){
-const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(c));
-m.position.set(x,y,z);
-m.castShadow=true;
-m.receiveShadow=true;
-p.add(m);
-return m;
+function activeBoost(type){
+return Date.now()<(player?.boosts?.[type]||0);
 }
 
-function sphere(p,r,c,x=0,y=0,z=0){
-const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),material(c));
-m.position.set(x,y,z);
-m.castShadow=true;
-p.add(m);
-return m;
-}
+function maxHealth(){
+if(!player)return 100;
 
-function cylinder(p,r,h,c,x=0,y=0,z=0){
-const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),material(c));
-m.position.set(x,y,z);
-p.add(m);
-return m;
-}
-
-function nameTag(text,color="#ffffff"){
-const canvas=document.createElement("canvas");
-canvas.width=512;
-canvas.height=128;
-const ctx=canvas.getContext("2d");
-
-ctx.fillStyle="#0b1c2caa";
-ctx.fillRect(0,0,512,128);
-ctx.font="bold 35px Arial";
-ctx.textAlign="center";
-ctx.fillStyle=color;
-ctx.fillText(text.slice(0,26),256,78);
-
-const texture=new THREE.CanvasTexture(canvas);
-const sprite=new THREE.Sprite(
-new THREE.SpriteMaterial({map:texture,transparent:true})
+return Math.floor(
+(100+(player.stats?.defense||0)*12)*
+(1+(player.rebirths||0)*.2)*
+(activeBoost("health")?1.5:1)
 );
-sprite.scale.set(13,3.3,1);
-return sprite;
 }
 
-/* AVATAR */
-
-function avatar(color=0x328aff,kind="human"){
-const root=new THREE.Group();
-const human=new THREE.Group();
-
-root.add(human);
-root.userData.human=human;
-
-const shirt=kind==="snow"?0xffffff:color;
-
-box(human,1.55,2.1,1,shirt,0,2.65,0);
-box(human,1.6,.15,1.05,0xe8eaff,0,3.58,0);
-
-for(const side of [-1,1]){
-box(human,.55,1.4,.65,0x283449,side*.42,.85,0);
-box(human,.7,.32,.9,0x1e2637,side*.42,.17,-.1);
-box(human,.46,1.75,.62,shirt,side*1.05,2.55,0);
-box(human,.48,.3,.62,0xe9be94,side*1.05,1.6,0);
+function maxEnergy(){
+return 100;
 }
 
-box(human,1.3,1.15,1.08,kind==="snow"?0xffffff:0xe8bc94,0,4.52,0);
-box(human,1.43,.24,1.2,0x2d222a,0,5.22,0);
-box(human,1.4,.2,.43,0x2d222a,0,5.1,-.44);
-box(human,.21,.19,.1,0x182433,-.33,4.65,-.56);
-box(human,.21,.19,.1,0x182433,.33,4.65,-.56);
-
-if(kind==="king")cylinder(human,1,.5,0xffd753,0,5.7,0);
-if(kind==="snow")cylinder(human,.8,.28,0x303944,0,5.6,0);
-
-return root;
+function damageMultiplier(){
+return (1+player.rebirths*.2)*
+(activeBoost("damage")?1.5:1);
 }
 
-/* WEAPON MODELS */
-
-function createWeapon(name){
-const g=new THREE.Group();
-
-if(name==="Knife"){
-box(g,.3,1,.3,0x3c2927);
-for(let y=-.4;y<.4;y+=.2)box(g,.35,.06,.34,0xab9972,0,y,0);
-box(g,.7,.13,.4,0xd8b65b,0,.58,0);
-box(g,.18,1.8,.14,0xb9cbd8,0,1.55,0);
-const tip=new THREE.Mesh(new THREE.ConeGeometry(.16,.5,4),material(0xe9f8ff));
-tip.position.y=2.68;
-g.add(tip);
-}
-
-if(name==="Katana"){
-box(g,.28,1.4,.28,0x292630,0,-.2,0);
-for(let y=-.8;y<.4;y+=.2)box(g,.34,.055,.34,0xe7d5a9,0,y,0);
-cylinder(g,.55,.12,0xd6b24c,0,.5,0);
-box(g,.16,3.7,.12,0xc4d5e2,.18,2.5,0).rotation.z=-.08;
-box(g,.04,3.5,.13,0xf6ffff,.08,2.5,0).rotation.z=-.08;
-}
-
-if(name==="Scythe"){
-box(g,.25,5.5,.25,0x4b3025,0,2,0);
-const shape=new THREE.Shape();
-shape.moveTo(0,0);
-shape.lineTo(1.7,.2);
-shape.quadraticCurveTo(4.2,1,4.5,2.3);
-shape.quadraticCurveTo(3.1,1.3,1.4,.9);
-shape.lineTo(0,.5);
-shape.closePath();
-
-const blade=new THREE.Mesh(
-new THREE.ExtrudeGeometry(shape,{depth:.15,bevelEnabled:false}),
-material(0xcbd8e8)
-);
-
-blade.position.y=4.8;
-g.add(blade);
-sphere(g,.28,0xbd80f5,0,5.1,0);
-}
-
-if(name==="Revolver"){
-box(g,.7,.7,2.3,0x303947,0,.2,-1);
-box(g,.5,1,.6,0x6d4a37,0,-.7,-.3);
-cylinder(g,.43,.75,0xa5b4c5,0,.22,-1).rotation.z=Math.PI/2;
-cylinder(g,.18,1.9,0x9aaec2,0,.25,-2.3).rotation.x=Math.PI/2;
-box(g,.7,.16,1.2,0xd7b769,0,.65,-1.2);
-}
-
-if(name==="Sniper"){
-box(g,.75,.72,5.8,0x303b4a,0,.2,-1.6);
-box(g,.85,.9,1.5,0x4b6075,0,0,1.3);
-box(g,.3,1,.55,0x252d3a,0,-.8,-.2);
-cylinder(g,.14,3.5,0xa6b6c8,0,.3,-4.7).rotation.x=Math.PI/2;
-cylinder(g,.31,2,0x172432,0,1.1,-1.3).rotation.x=Math.PI/2;
-cylinder(g,.22,.08,0x83dfff,0,1.1,-2.35).rotation.x=Math.PI/2;
-}
-
-return g;
-}
-
-/* VEHICLES */
-
-function createVehicle(name){
-const g=new THREE.Group();
-
-function wheels(width,front,back){
-for(const x of [-width,width]){
-for(const z of [front,back]){
-cylinder(g,.78,.42,0x191f29,x,.8,z).rotation.z=Math.PI/2;
-cylinder(g,.35,.44,0x9aa5b2,x,.8,z).rotation.z=Math.PI/2;
-}
-}
-}
-
-if(name==="Flyer"){
-box(g,2.5,1.35,10,0x258eff,0,2,0);
-box(g,13,.2,2.6,0x1479df,0,1.9,.3);
-box(g,4.6,.2,1.5,0x1479df,0,2.25,4);
-box(g,.25,2.7,1.8,0x1479df,0,3.4,4.15);
-box(g,1.7,.65,2.1,0x89d8ff,0,2.88,-2.8);
-for(const x of [-2.1,2.1]){
-cylinder(g,.56,2.1,0x3a485b,x,1.2,.45).rotation.x=Math.PI/2;
-}
-sphere(g,1.25,0x259cff,0,2,-4.85).scale.z=1.4;
-}
-
-if(name==="Rus"){
-box(g,3.6,3.25,9,0xffca31,0,2.25,0);
-box(g,3.65,.25,9,0x303b49,0,4,0);
-for(let z=-3.5;z<=3.5;z+=1.25){
-for(const x of [-1.83,1.83]){
-box(g,.08,1,1,0x90d7ee,x,2.9,z);
-}
-}
-box(g,3.24,1.1,.08,0x90d7ee,0,2.95,-4.54);
-for(const x of [-1.2,1.2])box(g,.5,.34,.13,0xfff6dc,x,1.7,-4.6);
-wheels(1.93,-3.2,3.2);
-}
-
-if(name==="Slap"){
-box(g,3.5,.85,8.3,0xe1d4b8,0,1.3,0);
-box(g,3.5,1.75,3.2,0xd2c2a3,0,2.55,-2.25);
-box(g,3.52,.95,.1,0x91d1ef,0,2.85,-3.92);
-for(const x of [-1.78,1.78])box(g,.09,.95,1.3,0x95d7ee,x,2.85,-2.35);
-box(g,3.2,.2,4.1,0x827463,0,1.95,1.8);
-for(const x of [-1.65,1.65])box(g,.22,1.05,4.1,0xdac8a8,x,2.48,1.8);
-box(g,3.4,1.05,.2,0xdac8a8,0,2.48,-.2);
-box(g,3.4,1.05,.2,0xdac8a8,0,2.48,3.88);
-for(const x of [-1.25,1.25])box(g,.5,.34,.13,0xfff9e4,x,1.5,-4.25);
-wheels(1.9,-2.7,2.8);
-}
-
-return g;
-}
-
-const playerModel=avatar();
-world.add(playerModel);
-let equippedModel=null;
-
-function updateModel(){
-if(equippedModel){
-equippedModel.parent.remove(equippedModel);
-equippedModel=null;
-}
-
-const g=item();
-playerModel.userData.human.visible=g.type!=="car";
-
-if(g.name==="Karate")return;
-
-equippedModel=g.type==="car"?createVehicle(g.name):createWeapon(g.name);
-equippedModel.position.set(
-g.type==="car"?0:1.05,
-g.type==="car"?0:2.5,
-g.type==="car"?0:-.6
-);
-
-playerModel.add(equippedModel);
-}
-
-/* ISLAND BUILDING */
-
-function tree(parent,x,z){
-const t=new THREE.Group();
-t.position.set(x,0,z);
-cylinder(t,.4,5,0x755132,0,2.5,0);
-sphere(t,2.4,0x237e43,0,5.7,0);
-sphere(t,1.8,0x2da351,1.3,5.4,0);
-parent.add(t);
-}
-
-function rock(parent,x,z,ice=false){
-const m=new THREE.Mesh(
-new THREE.DodecahedronGeometry(random(1,3)),
-material(ice?0xe9f9ff:0x857258)
-);
-m.position.set(x,1,z);
-parent.add(m);
-}
-
-function buildIsland(place){
-const root=new THREE.Group();
-root.position.x=place.x;
-world.add(root);
-
-box(root,240,7,240,place.color,0,-3.5,0);
-box(root,248,2,248,0xdac997,0,-6,0);
-box(root,10,.1,225,0x80745b,0,.12,0);
-
-for(let z=-108;z<110;z+=14)box(root,.3,.04,6,0xffe7a1,0,.2,z);
-
-box(root,13,7,11,0x526c8b,-25,3.5,-25);
-box(root,14,.6,12,0xc7d8e9,-25,7.3,-25);
-
-const questMaster=avatar(0x3795f4);
-questMaster.position.set(0,.1,-10);
-root.add(questMaster);
-
-const tag=nameTag("QUEST MASTER","#ffe37e");
-tag.position.set(0,8,-10);
-root.add(tag);
-
-const sign=nameTag(place.name.toUpperCase()+" ISLAND");
-sign.position.set(0,12,-106);
-root.add(sign);
-
-for(let i=0;i<170;i++){
-const x=random(-112,112);
-const z=random(-112,112);
-if(Math.abs(x)<14||Math.hypot(x,z)<30)continue;
-
-if(place.name==="Jungle")tree(root,x,z);
-else rock(root,x,z,place.name==="Ice");
-}
-}
-
-islands.forEach(buildIsland);
-
-const ocean=new THREE.Mesh(
-new THREE.PlaneGeometry(1800,900),
-new THREE.MeshStandardMaterial({
-color:0x078bc9,
-transparent:true,
-opacity:.86,
-metalness:.3,
-roughness:.2,
-side:THREE.DoubleSide
-})
-);
-
-ocean.rotation.x=-Math.PI/2;
-ocean.position.y=-2;
-world.add(ocean);
-
-/* WINTER DECORATIONS */
-
-const snowDecorations=new THREE.Group();
-world.add(snowDecorations);
-
-function snowTree(parent,x,z){
-const group=new THREE.Group();
-group.position.set(x,0,z);
-
-cylinder(group,.5,5,0x765641,0,2.5,0);
-
-for(let i=0;i<4;i++){
-const branch=new THREE.Mesh(
-new THREE.ConeGeometry(3.7-i*.65,3.2,10),
-material(i%2?0xe7faff:0xffffff)
-);
-branch.position.y=3.2+i*1.4;
-group.add(branch);
-}
-
-parent.add(group);
-}
-
-function createWinterDecorations(){
-snowDecorations.clear();
-
-for(const place of islands){
-for(let i=0;i<50;i++){
-const x=place.x+random(-110,110);
-const z=random(-110,110);
-
-if(Math.abs(x-place.x)<17)continue;
-snowTree(snowDecorations,x,z);
-}
-
-for(let i=0;i<45;i++){
-const x=place.x+random(-105,105);
-const z=random(-105,105);
-sphere(snowDecorations,random(1.5,4),0xffffff,x,.4,z).scale.y=.3;
-}
-
-for(const side of [-1,1]){
-snowTree(snowDecorations,place.x+side*15,-18);
-snowTree(snowDecorations,place.x+side*22,18);
-}
-}
-}
-
-createWinterDecorations();
-
-const snowParticles=[];
-
-for(let i=0;i<120;i++){
-const particle=document.createElement("span");
-particle.className="snowflake";
-particle.textContent="❄";
-particle.style.left=random(0,100)+"%";
-particle.style.fontSize=random(12,25)+"px";
-particle.style.opacity=random(.45,.95);
-particle.style.animationDuration=random(7,18)+"s";
-particle.style.animationDelay=-random(0,20)+"s";
-document.body.append(particle);
-snowParticles.push(particle);
-}
-
-function updateSnowDecorations(){
-const visible=winterDecorationsActive();
-
-snowDecorations.visible=visible;
-
-for(const particle of snowParticles){
-particle.style.display=visible?"block":"none";
-}
-
-$("eventBanner").classList.toggle("hidden",!visible);
-}
-
-updateSnowDecorations();
-
-/* NPCS */
-
-const enemies=[];
-
-function validSpawn(x,z,place){
-if(Math.abs(x-place.x)>108||Math.abs(z)>108)return false;
-if(Math.hypot(x-place.x,z)<SAFE_RADIUS)return false;
-if(player&&Math.hypot(x-player.x,z-player.z)<SAFE_RADIUS)return false;
-return enemies.every(e=>Math.hypot(e.x-x,e.z-z)>=NPC_DISTANCE);
-}
-
-function spawnEnemy(template,place,boss=false){
-let x,z,found=false;
-
-for(let i=0;i<150;i++){
-x=place.x+random(-108,108);
-z=random(-108,108);
-
-if(place.name==="Jungle"){
-if(boss)z=random(78,108);
-else if(template.name==="Monkey")z=random(-108,-42);
-else z=random(42,108);
-}
-
-if(validSpawn(x,z,place)){
-found=true;
-break;
-}
-}
-
-if(!found)return;
-
-const model=avatar(
-template.color,
-boss?"king":template.name==="Snow Man"?"snow":"human"
-);
-
-model.position.set(x,0,z);
-if(boss)model.scale.setScalar(1.3);
-
-const title=nameTag(template.name+" LV "+template.level);
-title.position.set(0,boss?8:6,0);
-model.add(title);
-world.add(model);
-
-enemies.push({
-...template,
-island:place.name,
-boss,
-eventBoss:false,
-x,z,
-maxHp:template.hp,
-model,
-lastHit:0
-});
-}
-
-function spawnInitial(){
-for(const enemy of enemies)world.remove(enemy.model);
-enemies.length=0;
-
-for(const place of islands){
-for(let i=0;i<12;i++)spawnEnemy(place.mobs[i%place.mobs.length],place);
-spawnEnemy(place.boss,place,true);
-}
-}
-
-function maintainSpawns(){
-for(const place of islands){
-const local=enemies.filter(e=>e.island===place.name&&!e.eventBoss);
-
-if(!local.some(e=>e.boss))spawnEnemy(place.boss,place,true);
-
-if(local.filter(e=>!e.boss).length<12){
-for(let i=0;i<2;i++){
-spawnEnemy(place.mobs[Math.floor(random(0,place.mobs.length))],place);
-}
-}
-}
-}
-
-/* SNOW BOSSES */
-
-let currentSnowHour="";
-
-function clearSnowBosses(){
-for(let i=enemies.length-1;i>=0;i--){
-if(enemies[i].eventBoss){
-world.remove(enemies[i].model);
-enemies.splice(i,1);
-}
-}
-}
-
-function createSnowBoss(place,hourId){
-const model=avatar(0xdaf6ff,"king");
-model.position.set(place.x+75,0,70);
-model.scale.setScalar(1.65);
-
-for(let i=-2;i<=2;i++){
-const shard=new THREE.Mesh(
-new THREE.ConeGeometry(.28,1.4,5),
-material(0x69dcff)
-);
-shard.position.set(i*.37,6,0);
-model.add(shard);
-}
-
-const title=nameTag("SNOW BOSS LV 60","#9deaff");
-title.position.set(0,9,0);
-model.add(title);
-world.add(model);
-
-enemies.push({
-name:"Snow Boss",
-level:60,
-hp:1600,
-maxHp:1600,
-damage:35,
-xp:700,
-cash:650,
-color:0x98eaff,
-island:place.name,
-boss:true,
-eventBoss:true,
-hourId,
-x:place.x+75,
-z:70,
-model,
-lastHit:0
-});
-}
-
-function updateSnowBosses(){
-if(!player||!snowBossEventActive()||!player.snowEventEnabled){
-clearSnowBosses();
-currentSnowHour="";
-return;
-}
-
-const hourId=hourlyEventId();
-
-if(currentSnowHour!==hourId){
-clearSnowBosses();
-currentSnowHour=hourId;
-notify("❄️ SNOW BOSS INVASION! THREE BOSSES APPEARED!");
-}
-
-for(const place of islands){
-const defeated=player.snowBossKills[hourId]?.includes(place.name);
-
-const exists=enemies.some(e=>
-e.eventBoss&&
-e.hourId===hourId&&
-e.island===place.name
-);
-
-if(!defeated&&!exists){
-createSnowBoss(place,hourId);
-}
-}
-}
-
-/* XP */
-
-function gainXP(value){
+function gainXP(amount){
 if(player.level>=MAX_LEVEL)return;
 
-player.xp+=value;
+player.xp+=Math.floor(amount);
 
-while(player.level<MAX_LEVEL&&player.xp>=xpNeed()){
-player.xp-=xpNeed();
+while(
+player.level<MAX_LEVEL&&
+player.xp>=xpNeeded(player.level)
+){
+player.xp-=xpNeeded(player.level);
 player.level++;
 player.statPoints+=3;
-player.hp=maxHP();
-notify("⭐ LEVEL "+player.level+"! +3 STAT POINTS");
+player.health=maxHealth();
+player.energy=maxEnergy();
+
+toast("⭐ LEVEL UP! Level "+player.level+"!");
 }
 
 if(player.level>=MAX_LEVEL){
-player.level=MAX_LEVEL;
 player.xp=0;
-notify("🏆 MAX LEVEL 150!");
 }
 }
 
-function snowBossReward(enemy){
-const hourId=enemy.hourId;
-
-if(!player.snowBossKills[hourId]){
-player.snowBossKills[hourId]=[];
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+})[c]);
 }
 
-if(player.snowBossKills[hourId].includes(enemy.island))return;
-
-player.snowBossKills[hourId].push(enemy.island);
-
-const amount=Math.floor(random(25,76));
-player.snowflakes+=amount;
-
-notify("❄️ SNOW BOSS DEFEATED! +"+amount+" SNOWFLAKES!");
+function toast(message){
+$("toast").textContent=message;
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>$("toast").textContent="",3000);
 }
-
-function killEnemy(enemy){
-const index=enemies.indexOf(enemy);
-if(index<0)return;
-
-world.remove(enemy.model);
-enemies.splice(index,1);
-
-player.kills++;
-player.cash+=enemy.cash;
-gainXP(enemy.xp);
-
-if(enemy.eventBoss){
-snowBossReward(enemy);
-}else{
-const drop=drops[enemy.name];
-
-if(drop&&Math.random()<(enemy.boss?.7:.4)){
-player.items[drop]=(player.items[drop]||0)+1;
-notify("🎒 FOUND "+drop+"!");
-}
-}
-
-if(player.quest&&
-player.quest.island===enemy.island&&
-player.quest.name===enemy.name){
-
-player.quest.progress++;
-
-if(player.quest.progress>=player.quest.count){
-const place=islands.find(i=>i.name===player.quest.island);
-const q=place.quests.find(q=>q.name===player.quest.name);
-
-player.cash+=q.cash;
-gainXP(q.xp*QUEST_XP_MULTIPLIER);
-player.questsDone++;
-player.quest=null;
-notify("🏆 QUEST COMPLETE!");
-}
-}
-
-save();
-}
-
-/* SNOWFLAKE ROLLS */
-
-const ROLL_REWARDS=[
-{name:"⭐ 5,000 XP",weight:30,apply(){gainXP(5000)}},
-{name:"💰 $10,000",weight:25,apply(){player.cash+=10000}},
-{name:"⚔️ Damage Boost — 10 Minutes",weight:18,apply(){player.boosts.damage=Date.now()+600000}},
-{name:"⚡ Speed Boost — 10 Minutes",weight:17,apply(){player.boosts.speed=Date.now()+600000}},
-{name:"❤️ Health Boost — 10 Minutes",weight:10,apply(){
-player.boosts.health=Date.now()+600000;
-player.hp=maxHP();
-}}
-];
-
-function randomRollReward(){
-const total=ROLL_REWARDS.reduce((sum,r)=>sum+r.weight,0);
-let roll=Math.random()*total;
-
-for(const reward of ROLL_REWARDS){
-roll-=reward.weight;
-if(roll<0)return reward;
-}
-
-return ROLL_REWARDS[0];
-}
-
-function rollSnowflakes(){
-if(!player)return;
-
-if(player.snowflakes<200){
-notify("❄️ You need 200 Snowflakes!");
-return;
-}
-
-if(!confirm("Spend 200 Snowflakes on a random boost?"))return;
-
-player.snowflakes-=200;
-
-const reward=randomRollReward();
-reward.apply();
-
-player.rolls++;
-save();
-
-alert("🎰 YOU WON: "+reward.name+"!");
-openMenu("shop");
-}
-
-/* COMBAT */
-
-const cooldown=[0,0,0,0,0,0];
-const cooldownTimes=[.4,2,3.5,5,7,12];
-const energyCosts=[0,10,18,25,35,55];
-
-function effect(x,z,color){
-const m=sphere(scene,2,color,x,2,z);
-m.material.transparent=true;
-m.material.opacity=.6;
-setTimeout(()=>scene.remove(m),350);
-}
-
-function attack(i){
-if(!playing||!player||$("modal").classList.contains("open"))return;
-
-const now=performance.now()/1000;
-if(now<cooldown[i])return;
-
-if(player.energy<energyCosts[i]){
-notify("Not enough energy!");
-return;
-}
-
-player.energy-=energyCosts[i];
-cooldown[i]=now+cooldownTimes[i];
-
-const it=item();
-const power=[1,1.5,2,2.6,3.5,5.5][i];
-const stat=player.stats[it.type]||0;
-
-const damage=Math.floor(
-it.damage*power*(1+stat*.02)*bonus()*damageBonus()
-);
-
-const range=it.range*(1+i*.15);
-
-const targets=enemies
-.filter(e=>dist(e,player)<=range)
-.sort((a,b)=>dist(a,player)-dist(b,player));
-
-const count=i>=4?6:i>=2?3:1;
-
-for(const enemy of targets.slice(0,count)){
-enemy.hp-=damage;
-effect(enemy.x,enemy.z,it.color);
-if(enemy.hp<=0)killEnemy(enemy);
-}
-
-if(i>=4)effect(player.x,player.z,it.color);
-if(i>0)notify("⚡ "+it.moves[i]+"!");
-}
-
-function updateEnemies(dt,time){
-const place=island();
-
-for(const enemy of enemies){
-if(!place||enemy.island!==place.name)continue;
-
-const d=dist(enemy,player);
-if(d>NPC_DETECTION)continue;
-
-if(d>NPC_ATTACK){
-const speed=enemy.eventBoss?3.5:enemy.boss?2.2:2.8;
-
-const dx=(player.x-enemy.x)/d;
-const dz=(player.z-enemy.z)/d;
-
-const nx=enemy.x+dx*speed*dt;
-const nz=enemy.z+dz*speed*dt;
-
-if(Math.abs(nx-place.x)<112&&Math.abs(nz)<112){
-enemy.x=nx;
-enemy.z=nz;
-}
-}
-
-enemy.model.position.set(enemy.x,0,enemy.z);
-enemy.model.rotation.y=Math.atan2(player.x-enemy.x,player.z-enemy.z);
-
-if(d<NPC_ATTACK&&time-enemy.lastHit>1.5){
-enemy.lastHit=time;
-player.hp-=enemy.damage;
-
-if(player.hp<=0){
-const safe=nearest();
-player.x=safe.x;
-player.z=0;
-player.hp=maxHP();
-player.energy=maxEnergy();
-player.cash=Math.max(0,player.cash-40);
-notify("❤️ Respawned safely!");
-save();
-}
-}
-}
-}
-
-/* =====================================
-   Q DASH
-===================================== */
-
-function dash(){
-if(!playing||!player)return;
-if($("modal").classList.contains("open"))return;
-
-const now=performance.now()/1000;
-
-if(now-lastDashTime<DASH_COOLDOWN){
-notify("💨 Dash cooling down!");
-return;
-}
-
-if(player.energy<DASH_ENERGY_COST){
-notify("⚡ Not enough energy!");
-return;
-}
-
-const nx=clamp(player.x+facingX*DASH_DISTANCE,-530,530);
-const nz=clamp(player.z+facingZ*DASH_DISTANCE,-145,145);
-
-const target=islands.find(place=>
-Math.abs(nx-place.x)<118&&Math.abs(nz)<118
-);
-
-if(target&&player.level<target.level){
-notify("🔒 Requires Level "+target.level+"!");
-return;
-}
-
-lastDashTime=now;
-player.energy-=DASH_ENERGY_COST;
-
-const oldX=player.x;
-const oldZ=player.z;
-
-player.x=nx;
-player.z=nz;
-
-playerModel.position.set(player.x,0,player.z);
-
-for(let i=0;i<12;i++){
-const ratio=i/11;
-
-const particle=sphere(
-scene,
-random(.35,.8),
-0x38cfff,
-oldX+(player.x-oldX)*ratio+random(-.8,.8),
-random(1,4),
-oldZ+(player.z-oldZ)*ratio+random(-.8,.8)
-);
-
-particle.material.transparent=true;
-particle.material.opacity=.8;
-
-setTimeout(()=>{
-scene.remove(particle);
-particle.geometry.dispose();
-particle.material.dispose();
-},350);
-}
-
-notify("💨 DASH!");
-}
-
-/* QUEST MASTER */
-
-function acceptQuest(placeName,name){
-const place=islands.find(i=>i.name===placeName);
-const q=place?.quests.find(q=>q.name===name);
-
-if(!q||player.level<q.level)return;
-
-player.quest={
-island:placeName,
-name,
-count:q.count,
-progress:0
-};
-
-save();
-closeMenu();
-notify("📜 QUEST ACCEPTED: "+name);
-}
-
-function interact(){
-const place=island();
-
-if(!place){
-notify("Go to an island!");
-return;
-}
-
-if(Math.hypot(player.x-place.x,player.z+10)>14){
-notify("Move close to the Quest Master!");
-return;
-}
-
-openMenu("quests");
-}
-
-/* MENUS */
-
-function closeMenu(){
-$("modal").classList.remove("open");
-}
-
-function addCard(root,title,description,buttonText,action,disabled=false){
-const card=document.createElement("div");
-card.className="card";
-
-const h=document.createElement("h3");
-h.textContent=title;
-
-const p=document.createElement("p");
-p.textContent=description;
-
-const b=document.createElement("button");
-b.textContent=buttonText;
-b.disabled=disabled;
-b.onclick=action;
-
-card.append(h,p,b);
-root.append(card);
-}
-
-function openMenu(type){
-if(!player)return;
-
-const root=$("menuBody");
-root.replaceChildren();
-
-const names={
-quests:"📜 Quests",
-shop:"🛒 Equipment and Snowflake Shop",
-stats:"📊 Stats",
-items:"🎒 Inventory",
-rebirth:"🔄 Rebirths",
-travel:"🏝 Islands",
-events:"❄️ Winter Day 1",
-settings:"⚙️ Settings"
-};
-
-$("menuTitle").textContent=names[type]||"Menu";
-
-if(type==="quests"){
-const place=island();
-
-if(!place){
-root.textContent="Travel to an island first.";
-}else{
-for(const q of place.quests){
-const active=
-player.quest?.island===place.name&&
-player.quest?.name===q.name;
-
-addCard(
-root,
-q.name+" Quest",
-"Level "+q.level+
-" | Defeat "+q.count+
-" | $"+q.cash+
-" | "+q.xp*QUEST_XP_MULTIPLIER+" XP",
-active?"✓ Active":"Accept Quest",
-()=>acceptQuest(place.name,q.name),
-player.level<q.level||active
-);
-}
-}
-}
-
-if(type==="shop"){
-const snowTitle=document.createElement("h3");
-snowTitle.textContent="❄️ Your Snowflakes: "+player.snowflakes;
-root.append(snowTitle);
-
-addCard(
-root,
-"🎰 SNOWFLAKE BOOST ROLL",
-"Costs 200 Snowflakes. Win 5,000 XP, $10,000, Damage Boost, Speed Boost, or Health Boost.",
-"ROLL — 200 ❄️",
-rollSnowflakes,
-player.snowflakes<200
-);
-
-const heading=document.createElement("h3");
-heading.textContent="🛒 Equipment";
-root.append(heading);
-
-for(const g of gears){
-const owned=player.owned.includes(g.name);
-const equipped=player.equipped===g.name;
-
-addCard(
-root,
-g.name+" — "+g.type,
-"Damage "+g.damage+" | Range "+g.range+" | $"+g.price,
-equipped?"✓ Equipped":owned?"Equip":"Buy",
-()=>{
-if(!owned){
-if(player.cash<g.price){
-notify("Not enough cash!");
-return;
-}
-
-player.cash-=g.price;
-player.owned.push(g.name);
-}
-
-player.equipped=g.name;
-updateModel();
-save();
-openMenu("shop");
-},
-equipped
-);
-}
-}
-
-if(type==="stats"){
-const info=document.createElement("h3");
-info.textContent="Available Stat Points: "+player.statPoints;
-root.append(info);
-
-for(const key of Object.keys(player.stats)){
-addCard(
-root,
-key.toUpperCase(),
-"Current Points: "+player.stats[key],
-"+1 Stat",
-()=>{
-if(player.statPoints<1)return;
-player.stats[key]++;
-player.statPoints--;
-player.hp=Math.min(maxHP(),player.hp);
-save();
-openMenu("stats");
-},
-player.statPoints<1
-);
-}
-}
-
-if(type==="items"){
-addCard(root,"❄️ Snowflakes","Owned: "+player.snowflakes,"Event Currency",()=>{},true);
-
-for(const name of Object.values(drops)){
-addCard(root,"🎁 "+name,"Owned: "+(player.items[name]||0),"Collected",()=>{},true);
-}
-}
-
-if(type==="rebirth"){
-rebirths.forEach((r,i)=>{
-const number=i+1;
-const done=player.rebirth>=number;
-
-addCard(
-root,
-"🔄 Rebirth "+number,
-"Requires Level "+r.level+
-" and $"+r.cash+
-" | Permanent HP and Damage Bonus: +"+number*20+"%",
-done?"✓ Completed":"Rebirth",
-()=>{
-if(player.rebirth!==i)return;
-
-if(player.level<r.level||player.cash<r.cash){
-notify("Requirements not met!");
-return;
-}
-
-if(!confirm("Reset progress for Rebirth "+number+"?"))return;
-
-const country=player.country;
-const religion=player.religion;
-const snowEnabled=player.snowEventEnabled;
-
-player=fresh(number);
-player.country=country;
-player.religion=religion;
-player.snowEventEnabled=snowEnabled;
-player.hp=maxHP();
-player.energy=maxEnergy();
-
-updateModel();
-spawnInitial();
-updateSnowBosses();
-save();
-openMenu("rebirth");
-
-notify("✨ REBIRTH "+number+" COMPLETE!");
-},
-done||player.rebirth!==i
-);
-});
-}
-
-if(type==="travel"){
-for(const place of islands){
-addCard(
-root,
-"🏝 "+place.name,
-"Required Level: "+place.level,
-player.level<place.level?"🔒 Locked":"Travel",
-()=>{
-if(player.level<place.level)return;
-
-player.x=place.x;
-player.z=0;
-player.hp=maxHP();
-player.energy=maxEnergy();
-
-save();
-closeMenu();
-notify("WELCOME TO "+place.name.toUpperCase()+"!");
-},
-player.level<place.level
-);
-}
-}
-
-if(type==="events"){
-const info=document.createElement("h3");
-info.textContent="❄️ Snowflakes: "+player.snowflakes;
-root.append(info);
-
-if(!snowBossEventActive()){
-root.append(document.createTextNode(
-"Winter Day 1 takes place on November 29, 2026."
-));
-}else if(!player.snowEventEnabled){
-root.append(document.createTextNode(
-"Snow Boss spawning is disabled in Settings."
-));
-}else{
-const hour=hourlyEventId();
-
-for(const place of islands){
-const defeated=player.snowBossKills[hour]?.includes(place.name);
-
-addCard(
-root,
-"👑 Snow Boss — "+place.name,
-defeated
-?"Defeated this hour. Returns next hour."
-:"Defeat this boss for 25–75 Snowflakes.",
-defeated?"✓ Defeated":"Travel to Boss",
-()=>{
-if(player.level<place.level){
-notify("Requires Level "+place.level+"!");
-return;
-}
-
-player.x=place.x+56;
-player.z=70;
-
-save();
-closeMenu();
-notify("❄️ Find the Snow Boss!");
-},
-defeated||player.level<place.level
-);
-}
-}
-
-addCard(
-root,
-"🎰 Random Boost Roll",
-"Spend 200 Snowflakes for a random reward.",
-"Open Shop",
-()=>openMenu("shop")
-);
-}
-
-if(type==="settings"){
-addCard(
-root,
-"❄️ Snow Boss Event",
-player.snowEventEnabled
-?"Snow Boss spawning is enabled."
-:"Snow Boss spawning is disabled. Decorations remain visible.",
-player.snowEventEnabled?"Disable Bosses":"Enable Bosses",
-()=>{
-player.snowEventEnabled=!player.snowEventEnabled;
-updateSnowBosses();
-save();
-openMenu("settings");
-}
-);
-}
-
-$("modal").classList.add("open");
-}
-
-/* =====================================
-   MOUSE CAMERA AND MOVEMENT
-===================================== */
-
-const keys=new Set();
-
-let playing=false;
-let angle=0;
-let dragging=false;
-let mouseX=0;
-
-let last=performance.now();
-let spawnTimer=0;
-let saveTimer=0;
-let hudTimer=0;
-let snowTimer=0;
-
-/*
-  Holding left mouse and dragging rotates
-  both camera and character.
-
-  WASD is camera-relative.
-*/
-
-renderer.domElement.addEventListener("pointerdown",e=>{
-if(e.button!==0)return;
-dragging=true;
-mouseX=e.clientX;
-});
-
-window.addEventListener("pointerup",()=>{
-dragging=false;
-});
-
-window.addEventListener("pointermove",e=>{
-if(!dragging||!playing||!player)return;
-
-const movement=e.clientX-mouseX;
-angle+=movement*.006;
-mouseX=e.clientX;
-
-playerModel.rotation.y=angle;
-
-facingX=-Math.sin(angle);
-facingZ=-Math.cos(angle);
-});
-
-renderer.domElement.addEventListener("contextmenu",e=>{
-e.preventDefault();
-});
-
-/* =====================================
-   MOVEMENT UPDATE
-===================================== */
-
-function updatePlayer(dt){
-let x=0,z=0;
-
-if(keys.has("w")||keys.has("arrowup"))z--;
-if(keys.has("s")||keys.has("arrowdown"))z++;
-if(keys.has("a")||keys.has("arrowleft"))x--;
-if(keys.has("d")||keys.has("arrowright"))x++;
-
-if(x||z){
-const length=Math.hypot(x,z);
-x/=length;
-z/=length;
-
-const c=Math.cos(angle);
-const s=Math.sin(angle);
-
-const vx=x*c+z*s;
-const vz=-x*s+z*c;
-
-const speed=(item().speed||PLAYER_SPEED)*speedBonus();
-
-const nx=clamp(player.x+vx*speed*dt,-530,530);
-const nz=clamp(player.z+vz*speed*dt,-145,145);
-
-const target=islands.find(place=>
-Math.abs(nx-place.x)<118&&Math.abs(nz)<118
-);
-
-if(!target||player.level>=target.level){
-player.x=nx;
-player.z=nz;
-}
-
-if(dragging){
-playerModel.rotation.y=angle;
-facingX=-Math.sin(angle);
-facingZ=-Math.cos(angle);
-}else{
-playerModel.rotation.y=Math.atan2(-vx,-vz);
-facingX=vx;
-facingZ=vz;
-}
-}
-
-player.energy=Math.min(maxEnergy(),player.energy+12*dt);
-
-playerModel.position.set(player.x,island()?0:-1.2,player.z);
-
-const desired=new THREE.Vector3(
-player.x+Math.sin(angle)*18,
-15,
-player.z+Math.cos(angle)*18
-);
-
-camera.position.lerp(desired,Math.min(1,dt*5));
-camera.lookAt(player.x,2.5,player.z);
-}
-
-/* HUD */
 
 function updateHUD(){
 if(!player)return;
 
-$("information").innerHTML=
-"👤 "+(accounts()[currentUser]?.username||"Player")+"<br>"+
-"⭐ Level "+player.level+"/150<br>"+
-"💰 $"+player.cash.toLocaleString()+"<br>"+
-"❄️ Snowflakes "+player.snowflakes+"<br>"+
-"🔄 Rebirth "+player.rebirth+"/5<br>"+
-"🏝 "+(island()?.name||"Ocean")+"<br>"+
-"⚔️ "+player.equipped+"<br>"+
-"📊 Stat Points "+player.statPoints;
+$("playerName").textContent=player.username;
+$("level").textContent=player.level;
+$("money").textContent=Math.floor(player.money).toLocaleString();
+$("flakes").textContent=player.snowflakes;
+$("rebirth").textContent=player.rebirths;
 
-$("health").style.width=clamp(player.hp/maxHP()*100,0,100)+"%";
-$("energy").style.width=clamp(player.energy/maxEnergy()*100,0,100)+"%";
+$("hpLabel").textContent=
+Math.ceil(player.health)+" / "+maxHealth();
 
-$("experience").style.width=
-(player.level===MAX_LEVEL?100:clamp(player.xp/xpNeed()*100,0,100))+"%";
+$("energyLabel").textContent=
+Math.ceil(player.energy)+" / "+maxEnergy();
 
-$("quest").textContent=player.quest
-?"📜 "+player.quest.name+" "+player.quest.progress+"/"+player.quest.count
-:"📜 No active quest. Visit the Quest Master.";
+const needed=xpNeeded(player.level);
 
-for(let i=0;i<6;i++){
-const remaining=Math.max(0,cooldown[i]-performance.now()/1000);
+$("xpLabel").textContent=player.level===MAX_LEVEL?
+"MAX LEVEL":
+Math.floor(player.xp)+" / "+needed;
 
-$("abilities").children[i].textContent=
-remaining>0?remaining.toFixed(1)+"s":["M1","Z","X","C","F","V"][i];
+$("hpFill").style.width=
+Math.max(0,player.health/maxHealth()*100)+"%";
+
+$("energyFill").style.width=
+Math.max(0,player.energy/maxEnergy()*100)+"%";
+
+$("xpFill").style.width=
+(player.level===MAX_LEVEL?100:player.xp/needed*100)+"%";
+
+if(player.quest){
+const q=player.quest;
+
+$("quest").innerHTML=
+"<b>📜 "+escapeHTML(q.name)+" Quest</b><br>"+
+"Kills: "+q.progress+" / "+q.kills+"<br>"+
+"Reward: "+(q.xp*QUEST_XP_MULTIPLIER).toLocaleString()+
+" XP + $"+q.money.toLocaleString();
+}else{
+$("quest").innerHTML=
+"<b>📜 No Active Quest</b><br>"+
+"Find a Quest Master and press E.";
+}
 }
 
-const dashRemaining=Math.max(
-0,
-DASH_COOLDOWN-(performance.now()/1000-lastDashTime)
+/* =====================================================
+   THREE.JS HELPERS
+   ===================================================== */
+
+function mat(color){
+return new THREE.MeshStandardMaterial({
+color,
+roughness:.7
+});
+}
+
+function box(parent,w,h,d,color,x=0,y=0,z=0){
+const mesh=new THREE.Mesh(
+new THREE.BoxGeometry(w,h,d),
+mat(color)
 );
 
-$("dashButton").textContent=
-dashRemaining>0?dashRemaining.toFixed(1)+"s":"Q 💨";
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+mesh.receiveShadow=true;
+parent.add(mesh);
+
+return mesh;
 }
 
-/* GAME LOOP */
+function ball(parent,r,color,x=0,y=0,z=0){
+const mesh=new THREE.Mesh(
+new THREE.SphereGeometry(r,12,10),
+mat(color)
+);
 
-function frame(t){
-requestAnimationFrame(frame);
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+parent.add(mesh);
 
-const dt=Math.min((t-last)/1000,.05);
-last=t;
-
-if(!playing||!player)return;
-
-if(!$("modal").classList.contains("open")){
-updatePlayer(dt);
-updateEnemies(dt,t/1000);
+return mesh;
 }
 
-spawnTimer+=dt;
-saveTimer+=dt;
-hudTimer+=dt;
-snowTimer+=dt;
+function cylinder(parent,r1,r2,h,color,x=0,y=0,z=0){
+const mesh=new THREE.Mesh(
+new THREE.CylinderGeometry(r1,r2,h,10),
+mat(color)
+);
 
-if(spawnTimer>8){
-spawnTimer=0;
-maintainSpawns();
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+parent.add(mesh);
+
+return mesh;
 }
 
-if(saveTimer>30){
-saveTimer=0;
-save();
+function label(parent,text,height=12){
+const canvas=document.createElement("canvas");
+canvas.width=512;
+canvas.height=96;
+
+const ctx=canvas.getContext("2d");
+
+ctx.fillStyle="#132536dd";
+ctx.fillRect(0,0,512,96);
+
+ctx.fillStyle="#ffffff";
+ctx.font="bold 34px Arial";
+ctx.textAlign="center";
+ctx.fillText(text,256,60);
+
+const sprite=new THREE.Sprite(
+new THREE.SpriteMaterial({
+map:new THREE.CanvasTexture(canvas),
+transparent:true,
+depthTest:false
+})
+);
+
+sprite.position.y=height;
+sprite.scale.set(17,3.2,1);
+parent.add(sprite);
 }
 
-if(hudTimer>.15){
-hudTimer=0;
-updateHUD();
+function tree(parent,x,z,color){
+const g=new THREE.Group();
+g.position.set(x,0,z);
+
+cylinder(g,.8,1.2,7,0x795132,0,3.5,0);
+
+for(let i=0;i<3;i++){
+const crown=new THREE.Mesh(
+new THREE.ConeGeometry(6-i*.6,9,8),
+mat(color)
+);
+
+crown.position.y=9+i*4;
+crown.castShadow=true;
+g.add(crown);
 }
 
-if(snowTimer>2){
-snowTimer=0;
-updateSnowBosses();
-updateSnowDecorations();
+parent.add(g);
 }
 
-renderer.render(scene,camera);
+/* =====================================================
+   ISLANDS
+   ===================================================== */
+
+function makeIsland(island){
+const group=new THREE.Group();
+group.position.set(island.x,0,island.z);
+
+box(group,240,5,240,island.color,0,-2.5,0);
+box(group,250,8,250,0x927755,0,-9,0);
+
+for(let i=0;i<32;i++){
+const x=(Math.random()-.5)*215;
+const z=(Math.random()-.5)*215;
+
+if(Math.abs(x)<25&&Math.abs(z)<25)continue;
+
+tree(
+group,x,z,
+island.id==="jungle"?0x268143:
+island.id==="benge"?0x8d8e43:
+0xe8faff
+);
 }
 
-/* KEYBOARD */
+const sign=new THREE.Group();
+sign.position.set(0,0,-97);
 
-window.addEventListener("keydown",e=>{
-if(!playing||!player)return;
+cylinder(sign,.5,.5,9,0x664b30,0,4,0);
+box(sign,25,6,1,0x254a75,0,9,0);
+label(sign,island.name+" LV "+island.level,14);
 
-const tag=document.activeElement?.tagName;
-if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
-
-const k=e.key.toLowerCase();
-
-if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)){
-e.preventDefault();
+group.add(sign);
+scene.add(group);
 }
 
-keys.add(k);
-if(e.repeat)return;
+/* =====================================================
+   CREATE WORLD
+   ===================================================== */
 
-if(k==="escape")closeMenu();
-if(k==="e")interact();
-if(k==="q")dash();
-if(k==="j"||k===" ")attack(0);
-if(k==="z")attack(1);
-if(k==="x")attack(2);
-if(k==="c")attack(3);
-if(k==="f")attack(4);
-if(k==="v")attack(5);
-});
+function createWorld(){
+scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8dd6ff);
+scene.fog=new THREE.Fog(0x8dd6ff,260,1000);
 
-window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
-window.addEventListener("blur",()=>keys.clear());
+camera=new THREE.PerspectiveCamera(
+70,
+innerWidth/innerHeight,
+.1,
+1700
+);
 
-document.querySelectorAll("[data-key]").forEach(button=>{
-const k=button.dataset.key;
+renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
 
-button.addEventListener("pointerdown",e=>{
-e.preventDefault();
-keys.add(k);
-button.setPointerCapture(e.pointerId);
-});
+$("game").appendChild(renderer.domElement);
 
-button.addEventListener("pointerup",()=>keys.delete(k));
-button.addEventListener("pointercancel",()=>keys.delete(k));
-button.addEventListener("lostpointercapture",()=>keys.delete(k));
-});
+clock=new THREE.Clock();
 
-/* RESIZE */
+scene.add(new THREE.HemisphereLight(
+0xeaffff,0x415d61,2.1
+));
+
+const sun=new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(150,240,120);
+scene.add(sun);
+
+const ocean=new THREE.Mesh(
+new THREE.PlaneGeometry(1800,1200),
+new THREE.MeshStandardMaterial({
+color:0x1597d5,
+metalness:.12,
+roughness:.35
+})
+);
+
+ocean.rotation.x=-Math.PI/2;
+ocean.position.y=-4;
+scene.add(ocean);
+
+ISLANDS.forEach(makeIsland);
+
+createWinterDecorations();
+createMobs();
+createQuestMasters();
+addControls();
 
 window.addEventListener("resize",()=>{
 camera.aspect=innerWidth/innerHeight;
@@ -2031,36 +807,1317 @@ camera.updateProjectionMatrix();
 renderer.setSize(innerWidth,innerHeight);
 });
 
-/* START */
+worldReady=true;
+requestAnimationFrame(frame);
+}
 
-$("play").onclick=()=>{
-if(!player||!currentUser)return;
+/* =====================================================
+   WINTER DECORATIONS
+   ===================================================== */
 
-$("start").style.display="none";
-playing=true;
+function riyadhParts(){
+const parts=new Intl.DateTimeFormat("en-US",{
+timeZone:"Asia/Riyadh",
+year:"numeric",
+month:"2-digit",
+day:"2-digit",
+hour:"2-digit",
+hourCycle:"h23"
+}).formatToParts(new Date());
 
-updateSnowBosses();
-updateSnowDecorations();
-updateHUD();
+return Object.fromEntries(parts.map(p=>[p.type,p.value]));
+}
 
-notify("❄️ Welcome to Blox Cars v2.1 — Winter Day 1!");
+function winterActive(){
+const p=riyadhParts();
+const date=p.year+"-"+p.month+"-"+p.day;
+
+return date>="2026-11-29"&&date<="2026-12-01";
+}
+
+function createWinterDecorations(){
+for(const island of ISLANDS){
+const group=new THREE.Group();
+group.position.set(island.x,0,island.z);
+
+for(let i=0;i<50;i++){
+const x=(Math.random()-.5)*215;
+const z=(Math.random()-.5)*215;
+
+if(Math.abs(x)<25&&Math.abs(z)<25)continue;
+
+tree(group,x,z,0xf3fbff);
+}
+
+for(let i=0;i<45;i++){
+ball(
+group,
+1+Math.random()*2.5,
+0xffffff,
+(Math.random()-.5)*215,
+.4,
+(Math.random()-.5)*215
+);
+}
+
+for(let i=0;i<10;i++){
+const snowman=new THREE.Group();
+
+snowman.position.set(
+(Math.random()-.5)*205,
+0,
+(Math.random()-.5)*205
+);
+
+ball(snowman,3,0xffffff,0,3,0);
+ball(snowman,2,0xffffff,0,7,0);
+ball(snowman,.5,0xff8800,0,7,2);
+
+group.add(snowman);
+}
+
+scene.add(group);
+winterGroups.push(group);
+}
+
+for(let i=0;i<100;i++){
+const flake=document.createElement("div");
+flake.className="flake";
+flake.textContent="❄";
+
+flake.style.left=Math.random()*100+"%";
+flake.style.top=-Math.random()*100+"vh";
+flake.style.opacity=.3+Math.random()*.7;
+flake.style.fontSize=10+Math.random()*18+"px";
+flake.style.animationDuration=6+Math.random()*11+"s";
+flake.style.animationDelay=-Math.random()*12+"s";
+
+$("snow").appendChild(flake);
+}
+
+updateWinter();
+}
+
+function updateWinter(){
+const active=winterActive();
+
+if(decorationState===active)return;
+decorationState=active;
+
+winterGroups.forEach(g=>g.visible=active);
+
+$("snow").classList.toggle("hidden",!active);
+$("winterBanner").classList.toggle("hidden",!active);
+}
+
+/* =====================================================
+   AVATAR
+   ===================================================== */
+
+function makeAvatar(color=0x328ff2){
+const g=new THREE.Group();
+
+box(g,3.8,4.3,2.4,color,0,5,0);
+box(g,2.8,2.6,2.5,0xffcf91,0,8.5,0);
+
+box(g,1.3,4,1.5,0x24344b,-2.8,5,0);
+box(g,1.3,4,1.5,0x24344b,2.8,5,0);
+
+box(g,1.4,3.4,1.5,0x173063,-1,1.7,0);
+box(g,1.4,3.4,1.5,0x173063,1,1.7,0);
+
+box(g,.35,.35,.2,0x151515,-.65,9,1.3);
+box(g,.35,.35,.2,0x151515,.65,9,1.3);
+
+box(g,3,.7,2.8,0x1b2738,0,10.4,0);
+
+return g;
+}
+
+/* =====================================================
+   WEAPON MODELS
+   ===================================================== */
+
+function makeWeapon(id){
+const g=new THREE.Group();
+
+if(id==="karate"){
+ball(g,1.2,0xffa830,0,2,0);
+ball(g,.65,0xffe96a,0,2,0);
+}
+
+if(id==="knife"){
+cylinder(g,.2,.2,2,0x222222,0,-.6,0);
+box(g,.3,3,.15,0xd7e2e9,0,1.7,0);
+}
+
+if(id==="katana"){
+cylinder(g,.3,.3,3.3,0x222222,0,-1,0);
+box(g,2,.25,.5,0xc4a55e,0,.8,0);
+
+const blade=box(g,.3,8,.18,0xe0eff7,0,4.8,0);
+blade.rotation.z=-.06;
+}
+
+if(id==="scythe"){
+cylinder(g,.23,.23,11,0x563a26,0,3.5,0);
+
+const blade=box(g,6,.4,.4,0xd9e6ed,-2.3,8.6,0);
+blade.rotation.z=.5;
+}
+
+if(id==="revolver"){
+box(g,1.4,1.3,4,0x49525b,0,2,1);
+cylinder(g,.8,.8,1.5,0x858e97,0,2.2,0);
+
+const barrel=cylinder(g,.35,.35,4,0x2d3238,0,2.1,3);
+barrel.rotation.x=Math.PI/2;
+
+box(g,.8,2,1,0x68442d,0,.6,-1);
+}
+
+if(id==="sniper"){
+box(g,1.4,1.5,9,0x30373e,0,2,1);
+
+const barrel=cylinder(g,.3,.3,10,0x626e78,0,2.2,8);
+barrel.rotation.x=Math.PI/2;
+
+cylinder(g,.6,.6,3,0x131920,0,3.5,0);
+box(g,.4,2,3,0x6d5a3c,0,.7,-2);
+}
+
+return g;
+}
+
+/* =====================================================
+   VEHICLE MODELS
+   ===================================================== */
+
+function makeVehicle(id){
+const g=new THREE.Group();
+
+if(id==="flyer"){
+box(g,4,2.3,14,0x358ee3,0,3,0);
+box(g,20,.5,4,0x80d6ff,0,3,1);
+box(g,7,.5,3,0x70baff,0,5,-5);
+box(g,1,5,.6,0xffffff,0,5.5,-6);
+box(g,3,1.6,4,0x27518e,0,4,-1);
+}
+
+if(id==="rus"){
+box(g,6,5.5,13,0xffcb24,0,4,0);
+box(g,5.7,2.3,8,0x2d668e,0,5,1);
+box(g,5.5,1.7,.3,0x9cddff,0,5,6.6);
+}
+
+if(id==="slap"){
+box(g,6,2,12,0x9eaaa0,0,2.5,0);
+box(g,6,4.8,5.5,0xd1cbb5,0,5,3);
+box(g,5.5,2,.2,0x80cdec,0,5.4,5.85);
+
+box(g,.5,3.3,6,0x787c74,-2.8,5,-3);
+box(g,.5,3.3,6,0x787c74,2.8,5,-3);
+box(g,6,3.3,.5,0x787c74,0,5,-6);
+}
+
+if(id!=="flyer"){
+for(const z of [-4,4]){
+for(const x of [-3.3,3.3]){
+const wheel=cylinder(g,1.6,1.6,1.1,0x151515,x,1.5,z);
+wheel.rotation.z=Math.PI/2;
+}
+}
+}
+
+return g;
+}
+
+function rebuildPlayerModel(){
+if(playerModel)scene.remove(playerModel);
+
+playerModel=player.car?
+makeVehicle(player.car):
+makeAvatar();
+
+if(!player.car){
+const weapon=makeWeapon(player.weapon);
+weapon.position.set(3.6,4.2,1.4);
+playerModel.add(weapon);
+}
+
+scene.add(playerModel);
+}
+
+function equipWeapon(id){
+if(!player.ownedWeapons.includes(id)){
+toast("You don't own that weapon!");
+return;
+}
+
+player.weapon=id;
+player.car=null;
+
+rebuildPlayerModel();
+updateHotbar();
+closeMenu();
+saveGame();
+}
+
+function equipCar(id){
+if(!player.ownedCars.includes(id)){
+toast("You don't own that vehicle!");
+return;
+}
+
+player.car=player.car===id?null:id;
+
+rebuildPlayerModel();
+closeMenu();
+saveGame();
+
+toast(player.car?
+"You became the "+CARS.find(c=>c.id===id).name+"!":
+"Returned to normal avatar!");
+}
+
+function updateHotbar(){
+if(!player)return;
+
+$("hotbar").innerHTML=WEAPONS.map((w,i)=>`
+<button
+class="${player.weapon===w.id&&!player.car?"selected":""}"
+onclick="equipWeapon('${w.id}')"
+${player.ownedWeapons.includes(w.id)?"":"disabled"}>
+${i+1}. ${escapeHTML(w.name)}
+</button>
+`).join("");
+}
+
+/* =====================================================
+   NPCS
+   ===================================================== */
+
+function makeNPC(name,color){
+const g=makeAvatar(color);
+label(g,name,13);
+return g;
+}
+
+function createQuestMasters(){
+for(const island of ISLANDS){
+const model=makeNPC("QUEST MASTER",0x8951ef);
+model.position.set(island.x+10,0,island.z-12);
+
+scene.add(model);
+
+questMasters.push({
+island:island.id,
+x:island.x+10,
+z:island.z-12,
+model
+});
+}
+}
+
+function createMobs(){
+for(const config of MOBS){
+const island=ISLANDS.find(i=>i.id===config.island);
+const group=MOBS.filter(m=>m.island===config.island);
+const index=group.indexOf(config);
+
+for(let j=0;j<3;j++){
+const x=island.x-80+index*65;
+const z=-62+j*46;
+
+const model=makeNPC(config.name,config.color);
+model.position.set(x,0,z);
+scene.add(model);
+
+mobs.push({
+config,
+x,z,
+homeX:x,
+homeZ:z,
+hp:config.hp,
+alive:true,
+model,
+nextAttack:0,
+respawnAt:0
+});
+}
+}
+}
+
+function distance(a,b){
+return Math.hypot(a.x-b.x,a.z-b.z);
+}
+
+function currentIsland(){
+let closest=ISLANDS[0];
+let best=Infinity;
+
+for(const island of ISLANDS){
+const d=Math.hypot(player.x-island.x,player.z-island.z);
+
+if(d<best){
+best=d;
+closest=island;
+}
+}
+
+return closest;
+}
+
+function moveAllowed(x,z){
+for(const island of ISLANDS){
+if(
+Math.abs(x-island.x)<=113&&
+Math.abs(z-island.z)<=113
+){
+return player.level>=island.level;
+}
+}
+
+return false;
+}
+
+function respawnPlayer(){
+const island=currentIsland();
+
+player.x=island.x;
+player.z=island.z;
+player.health=maxHealth();
+player.energy=maxEnergy();
+
+toast("💀 Defeated! You respawned.");
+}
+
+function updateMobs(dt,now){
+for(const mob of mobs){
+if(!mob.alive){
+if(now>=mob.respawnAt){
+mob.alive=true;
+mob.hp=mob.config.hp;
+mob.x=mob.homeX;
+mob.z=mob.homeZ;
+mob.model.visible=true;
+}
+continue;
+}
+
+const d=distance(player,mob);
+
+if(d<9&&d>3.3){
+mob.x+=(player.x-mob.x)/d*dt*4.5;
+mob.z+=(player.z-mob.z)/d*dt*4.5;
+}
+
+if(d<=3.3&&now>=mob.nextAttack){
+player.health-=Math.max(
+1,
+mob.config.damage-player.stats.defense*.4
+);
+
+mob.nextAttack=now+1500;
+
+if(player.health<=0)respawnPlayer();
+}
+
+if(d>=9){
+const home=Math.hypot(
+mob.x-mob.homeX,
+mob.z-mob.homeZ
+);
+
+if(home>1){
+mob.x+=(mob.homeX-mob.x)/home*dt*3;
+mob.z+=(mob.homeZ-mob.z)/home*dt*3;
+}
+}
+
+mob.model.position.set(mob.x,0,mob.z);
+}
+}
+
+/* =====================================================
+   QUESTS
+   ===================================================== */
+
+function startQuest(id){
+const mob=MOBS.find(m=>m.id===id);
+
+if(!mob)return;
+
+if(player.level<mob.level){
+toast("Requires Level "+mob.level+"!");
+return;
+}
+
+player.quest={
+id,
+name:mob.name,
+kills:3,
+progress:0,
+xp:mob.xp*4,
+money:mob.money*4
 };
 
-window.addEventListener("beforeunload",()=>save());
+closeMenu();
+saveGame();
+toast("Quest accepted!");
+}
 
-requestAnimationFrame(frame);
+function completeQuest(){
+if(!player.quest)return;
+
+const quest=player.quest;
+const rewardXP=quest.xp*QUEST_XP_MULTIPLIER;
+
+player.money+=quest.money;
+gainXP(rewardXP);
+player.quest=null;
+
+toast("✅ Quest completed! +"+rewardXP+" XP!");
+saveGame();
+}
+
+function interact(){
+const nearby=questMasters.find(q=>distance(player,q)<12);
+
+if(nearby){
+openMenu("quests");
+}else{
+toast("Move closer to a Quest Master!");
+}
+}
+
+/* =====================================================
+   COMBAT
+   ===================================================== */
+
+function attack(){
+if(!playing||!player)return;
+
+const weapon=WEAPONS.find(w=>w.id===player.weapon);
+if(!weapon)return;
+
+const now=performance.now();
+
+if(now-lastAttack<(weapon.type==="gun"?600:380)){
+return;
+}
+
+lastAttack=now;
+
+const stat=weapon.type==="gun"?
+player.stats.gun:
+player.stats.sword;
+
+const damage=Math.floor(
+(weapon.damage+stat*2+player.stats.melee)*
+damageMultiplier()
+);
+
+const forward=new THREE.Vector3(
+Math.sin(yaw),0,Math.cos(yaw)
+);
+
+let nearest=null;
+let nearestDistance=Infinity;
+
+for(const target of [
+...mobs.filter(m=>m.alive),
+...bosses.filter(b=>b.alive)
+]){
+const delta=new THREE.Vector3(
+target.x-player.x,
+0,
+target.z-player.z
+);
+
+const range=delta.length();
+
+if(range>weapon.range)continue;
+
+if(range>3){
+delta.normalize();
+
+if(delta.dot(forward)<(weapon.type==="gun"?.87:.15)){
+continue;
+}
+}
+
+if(range<nearestDistance){
+nearest=target;
+nearestDistance=range;
+}
+}
+
+if(!nearest){
+toast(weapon.type==="gun"?"Missed shot!":"Swing!");
+return;
+}
+
+nearest.hp-=damage;
+
+if(nearest.hp<=0){
+if(nearest.snowBoss){
+defeatBoss(nearest);
+}else{
+defeatMob(nearest);
+}
+}else{
+toast("💥 "+damage+" damage!");
+}
+}
+
+function defeatMob(mob){
+mob.alive=false;
+mob.model.visible=false;
+mob.respawnAt=performance.now()+14000;
+
+player.money+=mob.config.money;
+gainXP(mob.config.xp);
+
+const item=mob.config.item;
+player.items[item]=(player.items[item]||0)+1;
+
+if(player.quest&&player.quest.id===mob.config.id){
+player.quest.progress++;
+
+if(player.quest.progress>=player.quest.kills){
+completeQuest();
+}
+}
+
+toast("Defeated "+mob.config.name+"! Found "+item+"!");
+saveGame();
+}
+
+/* =====================================================
+   SNOW BOSS EVENT
+   ===================================================== */
+
+function currentEventHour(){
+const p=riyadhParts();
+return [p.year,p.month,p.day,p.hour].join("-");
+}
+
+function createBoss(island,hour){
+const model=makeNPC("❄ SNOW BOSS ❄",0xe8faff);
+model.scale.set(2.6,2.6,2.6);
+model.position.set(island.x+75,0,70);
+
+scene.add(model);
+
+bosses.push({
+snowBoss:true,
+island:island.id,
+hour,
+x:island.x+75,
+z:70,
+hp:1600,
+alive:true,
+model,
+nextAttack:0
+});
+}
+
+function updateBosses(dt,now){
+if(!winterActive()){
+for(const boss of bosses){
+scene.remove(boss.model);
+}
+
+bosses=[];
+lastBossHour="";
+return;
+}
+
+const hour=currentEventHour();
+
+if(hour!==lastBossHour){
+lastBossHour=hour;
+
+bosses.forEach(b=>scene.remove(b.model));
+bosses=[];
+
+ISLANDS.forEach(island=>createBoss(island,hour));
+
+toast("❄️ 3 SNOW BOSSES HAVE SPAWNED!");
+}
+
+for(const boss of bosses){
+if(!boss.alive)continue;
+
+const d=distance(player,boss);
+
+if(d<10&&d>4){
+boss.x+=(player.x-boss.x)/d*dt*3.5;
+boss.z+=(player.z-boss.z)/d*dt*3.5;
+}
+
+if(d<4&&now>=boss.nextAttack){
+player.health-=Math.max(
+1,
+35-player.stats.defense*.4
+);
+
+boss.nextAttack=now+1700;
+
+if(player.health<=0){
+respawnPlayer();
+}
+}
+
+boss.model.position.set(boss.x,0,boss.z);
+}
+}
+
+function defeatBoss(boss){
+boss.alive=false;
+boss.model.visible=false;
+
+const key=boss.hour+"_"+boss.island;
+
+if(player.bossKills[key]){
+toast("Boss defeated!");
+return;
+}
+
+player.bossKills[key]=true;
+
+const flakes=25+Math.floor(Math.random()*51);
+
+player.snowflakes+=flakes;
+player.money+=3000;
+gainXP(2500);
+
+toast("❄️ SNOW BOSS DEFEATED! +"+flakes+" snowflakes!");
+saveGame();
+}
+
+function rollWinter(){
+if(player.snowflakes<200){
+toast("You need 200 snowflakes!");
+return;
+}
+
+player.snowflakes-=200;
+
+const chance=Math.random();
+const boostEnd=Date.now()+600000;
+
+if(chance<.30){
+gainXP(5000);
+toast("🎁 You won 5,000 XP!");
+}else if(chance<.55){
+player.money+=10000;
+toast("🎁 You won $10,000!");
+}else if(chance<.73){
+player.boosts.damage=boostEnd;
+toast("🎁 +50% damage for 10 minutes!");
+}else if(chance<.90){
+player.boosts.speed=boostEnd;
+toast("🎁 +50% speed for 10 minutes!");
+}else{
+player.boosts.health=boostEnd;
+player.health=maxHealth();
+toast("🎁 +50% health for 10 minutes!");
+}
+
+saveGame();
+openMenu("shop");
+}
+
+/* =====================================================
+   MOVEMENT AND CAMERA
+   ===================================================== */
+
+function addControls(){
+window.addEventListener("keydown",e=>{
+if(["INPUT","SELECT","TEXTAREA"].includes(
+document.activeElement.tagName
+))return;
+
+keys[e.key.toLowerCase()]=true;
+
+if(!playing)return;
+
+if(e.key.toLowerCase()==="q")dash();
+if(e.key.toLowerCase()==="e")interact();
+if(e.key.toLowerCase()==="f")attack();
+
+const number=Number(e.key);
+
+if(number>=1&&number<=6){
+equipWeapon(WEAPONS[number-1].id);
+}
+});
+
+window.addEventListener("keyup",e=>{
+keys[e.key.toLowerCase()]=false;
+});
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+if(e.button!==0)return;
+
+mouseHeld=true;
+mouseDragged=false;
 
 try{
-const session=sessionStorage.getItem(SESSION_KEY);
+renderer.domElement.setPointerCapture(e.pointerId);
+}catch{}
+});
 
-if(session&&accounts()[session]){
-login(session);
+window.addEventListener("pointerup",()=>{
+mouseHeld=false;
+});
+
+window.addEventListener("pointercancel",()=>{
+mouseHeld=false;
+});
+
+window.addEventListener("blur",()=>{
+mouseHeld=false;
+keys={};
+});
+
+renderer.domElement.addEventListener("pointermove",e=>{
+if(!mouseHeld||!playing)return;
+
+const sensitivity=.004;
+
+if(Math.abs(e.movementX)+Math.abs(e.movementY)>1){
+mouseDragged=true;
+}
+
+// LOOK LEFT AND RIGHT
+yaw-=e.movementX*sensitivity;
+
+// LOOK UP AND DOWN
+pitch-=e.movementY*sensitivity;
+
+// LIMIT VERTICAL ROTATION
+pitch=THREE.MathUtils.clamp(pitch,-.32,1.17);
+});
+
+renderer.domElement.addEventListener("click",()=>{
+if(playing&&!mouseDragged){
+attack();
+}
+mouseDragged=false;
+});
+
+renderer.domElement.addEventListener("contextmenu",e=>{
+e.preventDefault();
+});
+}
+
+function playerSpeed(){
+let speed=WALK_SPEED;
+
+if(player.car){
+const vehicle=CARS.find(c=>c.id===player.car);
+if(vehicle)speed=vehicle.speed;
+}
+
+if(activeBoost("speed")){
+speed*=1.5;
+}
+
+return speed;
+}
+
+function movePlayer(dt){
+let forward=0;
+let sideways=0;
+
+if(keys.w||keys.arrowup)forward++;
+if(keys.s||keys.arrowdown)forward--;
+if(keys.a||keys.arrowleft)sideways--;
+if(keys.d||keys.arrowright)sideways++;
+
+if(!forward&&!sideways)return;
+
+const length=Math.hypot(forward,sideways);
+
+forward/=length;
+sideways/=length;
+
+const fx=Math.sin(yaw);
+const fz=Math.cos(yaw);
+const rx=Math.cos(yaw);
+const rz=-Math.sin(yaw);
+
+const speed=playerSpeed()*dt;
+
+const x=player.x+
+(fx*forward+rx*sideways)*speed;
+
+const z=player.z+
+(fz*forward+rz*sideways)*speed;
+
+if(moveAllowed(x,player.z)){
+player.x=x;
+}
+
+if(moveAllowed(player.x,z)){
+player.z=z;
+}
+}
+
+function dash(){
+const now=performance.now();
+
+if(now-lastDash<DASH_COOLDOWN){
+toast("Dash cooling down!");
+return;
+}
+
+if(player.energy<DASH_COST){
+toast("Not enough energy!");
+return;
+}
+
+const x=player.x+Math.sin(yaw)*DASH_DISTANCE;
+const z=player.z+Math.cos(yaw)*DASH_DISTANCE;
+
+if(!moveAllowed(x,z)){
+toast("Cannot dash outside the island!");
+return;
+}
+
+lastDash=now;
+player.energy-=DASH_COST;
+
+const particles=[];
+
+for(let i=0;i<14;i++){
+particles.push(ball(
+scene,
+.4+Math.random()*.4,
+0x6ce8ff,
+player.x+Math.sin(yaw)*i*1.1,
+1.5+Math.random()*2,
+player.z+Math.cos(yaw)*i*1.1
+));
+}
+
+setTimeout(()=>{
+for(const particle of particles){
+scene.remove(particle);
+particle.geometry.dispose();
+particle.material.dispose();
+}
+},350);
+
+player.x=x;
+player.z=z;
+
+toast("💨 DASH!");
+}
+
+function updateCamera(dt){
+const behind=player.car?24:18;
+
+const horizontal=Math.cos(pitch)*behind;
+const vertical=Math.sin(pitch)*behind;
+
+const x=player.x-Math.sin(yaw)*horizontal;
+const z=player.z-Math.cos(yaw)*horizontal;
+const y=7+vertical;
+
+const smoothing=1-Math.exp(-dt*9);
+
+camera.position.lerp(
+new THREE.Vector3(x,y,z),
+smoothing
+);
+
+camera.lookAt(player.x,5,player.z);
+}
+
+/* =====================================================
+   SHOP PURCHASE CHECKS
+   ===================================================== */
+
+function itemRequirement(item){
+if(player.level<item.level){
+return "🔒 Requires Level "+item.level;
+}
+
+if(player.money<item.price){
+return "💰 Need $"+item.price.toLocaleString();
+}
+
+return "✅ Available";
+}
+
+function buyWeapon(id){
+const item=WEAPONS.find(w=>w.id===id);
+if(!item)return;
+
+if(player.ownedWeapons.includes(id)){
+equipWeapon(id);
+return;
+}
+
+if(player.level<item.level){
+toast("🔒 "+item.name+" requires Level "+item.level+"!");
+return;
+}
+
+if(player.money<item.price){
+toast("💰 You need $"+item.price.toLocaleString()+"!");
+return;
+}
+
+player.money-=item.price;
+player.ownedWeapons.push(id);
+
+saveGame();
+equipWeapon(id);
+
+toast("Purchased "+item.name+"!");
+}
+
+function buyCar(id){
+const item=CARS.find(c=>c.id===id);
+if(!item)return;
+
+if(player.ownedCars.includes(id)){
+equipCar(id);
+return;
+}
+
+if(player.level<item.level){
+toast("🔒 "+item.name+" requires Level "+item.level+"!");
+return;
+}
+
+if(player.money<item.price){
+toast("💰 You need $"+item.price.toLocaleString()+"!");
+return;
+}
+
+player.money-=item.price;
+player.ownedCars.push(id);
+
+saveGame();
+equipCar(id);
+
+toast("Purchased "+item.name+"!");
+}
+
+/* =====================================================
+   ALL MENUS
+   ===================================================== */
+
+function closeMenu(){
+$("modal").classList.add("hidden");
+}
+
+function openMenu(type){
+if(!player)return;
+
+const titles={
+shop:"🛒 Shop",
+stats:"📊 Stats",
+items:"🎒 Inventory",
+quests:"📜 Quests",
+rebirth:"🔄 Rebirth"
+};
+
+let html=`
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2 style="margin:0">${titles[type]}</h2>
+<button onclick="closeMenu()">✕</button>
+</div>
+`;
+
+if(type==="shop"){
+html+="<p class='small'>Karate is free. Other items have different prices and level requirements.</p>";
+html+="<h3>🥊 Fighting Styles, Swords and Guns</h3>";
+
+for(const item of WEAPONS){
+const owned=player.ownedWeapons.includes(item.id);
+const locked=player.level<item.level;
+const canBuy=owned||(
+!locked&&player.money>=item.price
+);
+
+html+=`
+<div class="item">
+<div>
+<b>${escapeHTML(item.name)}</b><br>
+<small>⭐ Level ${item.level} required</small><br>
+<small>💰 ${item.price===0?"FREE":"$"+item.price.toLocaleString()}</small><br>
+<small>⚔ Damage: ${item.damage}</small><br>
+<small class="${locked?"locked":""}">
+${owned?"✅ Owned":itemRequirement(item)}
+</small>
+</div>
+<button
+${canBuy?"":"disabled"}
+onclick="${owned?
+`equipWeapon('${item.id}')`:
+`buyWeapon('${item.id}')`}">
+${owned?"Equip":locked?"🔒 Locked":"Buy"}
+</button>
+</div>
+`;
+}
+
+html+="<h3>🚗 Vehicles — Become the Car</h3>";
+
+for(const item of CARS){
+const owned=player.ownedCars.includes(item.id);
+const locked=player.level<item.level;
+const canBuy=owned||(
+!locked&&player.money>=item.price
+);
+
+html+=`
+<div class="item">
+<div>
+<b>${escapeHTML(item.name)}</b><br>
+<small>⭐ Level ${item.level} required</small><br>
+<small>💰 $${item.price.toLocaleString()}</small><br>
+<small>💨 Speed: ${item.speed}</small><br>
+<small class="${locked?"locked":""}">
+${owned?"✅ Owned":itemRequirement(item)}
+</small>
+</div>
+<button
+${canBuy?"":"disabled"}
+onclick="${owned?
+`equipCar('${item.id}')`:
+`buyCar('${item.id}')`}">
+${owned?"Transform":locked?"🔒 Locked":"Buy"}
+</button>
+</div>
+`;
+}
+
+if(player.car){
+html+=`
+<p><button onclick="equipCar('${player.car}')">
+Return to Normal Avatar
+</button></p>
+`;
+}
+
+html+="<h3>❄️ Winter Snowflake Roll</h3>";
+html+="<p>Roll for 200 snowflakes to win XP, money, or boosts.</p>";
+html+=`<button onclick="rollWinter()">🎁 Roll — 200 Snowflakes</button>`;
+}
+
+if(type==="stats"){
+html+=`<p>Available Points: <b>${player.statPoints}</b></p>`;
+
+for(const key of ["melee","defense","sword","gun"]){
+const names={
+melee:"🥊 Melee",
+defense:"❤️ Defense",
+sword:"⚔️ Sword",
+gun:"🔫 Gun"
+};
+
+html+=`
+<div class="item">
+<span>${names[key]}: ${player.stats[key]}</span>
+<button onclick="addStat('${key}')"
+${player.statPoints<=0?"disabled":""}>+1</button>
+</div>
+`;
+}
+
+html+="<p class='small'>Every level gives 3 stat points.</p>";
+}
+
+if(type==="items"){
+const entries=Object.entries(player.items);
+
+if(!entries.length){
+html+="<p>No items yet. Defeat NPCs to collect drops.</p>";
+}
+
+for(const [name,count] of entries){
+html+=`
+<div class="item">
+<span>${escapeHTML(name)}</span>
+<b>x${count}</b>
+</div>
+`;
+}
+}
+
+if(type==="quests"){
+const island=currentIsland();
+
+html+=`<p>Island: <b>${escapeHTML(island.name)}</b></p>`;
+
+for(const mob of MOBS.filter(m=>m.island===island.id)){
+html+=`
+<div class="item">
+<div>
+<b>${escapeHTML(mob.name)}</b><br>
+<small>Requires Level ${mob.level}</small><br>
+<small>Defeat 3</small><br>
+<small>${(mob.xp*4*QUEST_XP_MULTIPLIER).toLocaleString()} XP</small><br>
+<small>$${(mob.money*4).toLocaleString()}</small>
+</div>
+<button onclick="startQuest('${mob.id}')"
+${player.level<mob.level?"disabled":""}>
+${player.level<mob.level?"Locked":"Accept"}
+</button>
+</div>
+`;
+}
+
+if(player.quest){
+html+=`
+<p>Active: ${escapeHTML(player.quest.name)}
+(${player.quest.progress}/${player.quest.kills})</p>
+`;
+}
+}
+
+if(type==="rebirth"){
+if(player.rebirths>=MAX_REBIRTHS){
+html+="<p>🏆 Maximum rebirth reached!</p>";
 }else{
-showAuth("signin");
+const req=REBIRTH_REQUIREMENTS[player.rebirths];
+
+html+=`
+<p>Next Rebirth: ${player.rebirths+1} / 5</p>
+<p>Required Level: ${req.level}</p>
+<p>Required Money: $${req.money.toLocaleString()}</p>
+<p>Each rebirth gives +20% health and damage.</p>
+<p style="color:#ffb5b5">
+Rebirth resets your level, money, stats, weapons,
+vehicles, items, snowflakes, and quests.
+</p>
+<button onclick="doRebirth()">🔄 Rebirth Now</button>
+`;
 }
-}catch(error){
-showAuth("signin");
 }
+
+$("modalContent").innerHTML=html;
+$("modal").classList.remove("hidden");
+}
+
+function addStat(type){
+if(player.statPoints<=0)return;
+if(!(type in player.stats))return;
+
+const before=maxHealth();
+
+player.stats[type]++;
+player.statPoints--;
+
+if(type==="defense"){
+player.health+=maxHealth()-before;
+}
+
+saveGame();
+openMenu("stats");
+}
+
+function doRebirth(){
+if(player.rebirths>=MAX_REBIRTHS)return;
+
+const req=REBIRTH_REQUIREMENTS[player.rebirths];
+
+if(player.level<req.level||player.money<req.money){
+toast("You need more levels or money!");
+return;
+}
+
+if(!confirm("Rebirth will reset your game progress. Continue?")){
+return;
+}
+
+const rebirths=player.rebirths+1;
+
+player=newPlayer(
+player.username,
+player.country,
+player.religion
+);
+
+player.rebirths=rebirths;
+player.health=maxHealth();
+
+yaw=0;
+pitch=.15;
+
+rebuildPlayerModel();
+updateHotbar();
+closeMenu();
+updateHUD();
+saveGame();
+
+toast("🌟 Rebirth "+rebirths+" complete!");
+}
+
+/* =====================================================
+   MAIN GAME LOOP
+   ===================================================== */
+
+function frame(time){
+requestAnimationFrame(frame);
+
+const dt=Math.min(clock.getDelta(),.05);
+
+if(!playing||!player){
+renderer.render(scene,camera);
+return;
+}
+
+movePlayer(dt);
+
+player.energy=Math.min(
+maxEnergy(),
+player.energy+dt*9
+);
+
+updateMobs(dt,time);
+updateBosses(dt,time);
+updateWinter();
+
+if(playerModel){
+playerModel.position.set(player.x,0,player.z);
+playerModel.rotation.y=yaw;
+}
+
+updateCamera(dt);
+updateHUD();
+
+if(time-lastSave>5000){
+lastSave=time;
+saveGame();
+}
+
+renderer.render(scene,camera);
+}
+
+/* =====================================================
+   STARTUP
+   ===================================================== */
+
+loadAccounts();
+
+const savedSession=sessionStorage.getItem(SESSION_KEY);
+
+if(savedSession&&accounts[savedSession]){
+startSession(savedSession);
+}else{
+setAuthMode(false);
+}
+
+window.addEventListener("beforeunload",saveGame);
 
 </script>
 </body>
