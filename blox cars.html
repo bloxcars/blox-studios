@@ -6,92 +6,55 @@
 <title>Blox Cars v1.9 | Blox Studios</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071322;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
-button,input{font:inherit}
+body{margin:0;background:#071322;color:white;font-family:Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit}
 button{border:0;border-radius:10px;background:#2387ef;color:white;padding:10px 13px;font-weight:bold;cursor:pointer}
 button:hover{filter:brightness(1.15)}
 button:disabled{opacity:.45;cursor:not-allowed}
-input{width:100%;padding:12px;border-radius:9px;border:1px solid #54769c;background:#101f35;color:white;margin:6px 0 14px;outline:none}
-input:focus{border-color:#52b9ff}
-label{display:block;font-size:13px;text-align:left;color:#c9daf1}
+input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #54769c;background:#101f35;color:white;margin:6px 0 13px}
+label{display:block;text-align:left;font-size:13px;color:#d4e3f6}
 .hidden{display:none!important}
 #game{position:fixed;inset:0}
-#hud{position:fixed;left:12px;top:12px;background:#08172de9;padding:14px;border:1px solid #41658e;border-radius:13px;line-height:1.65;font-size:13px;min-width:220px}
-.bar{height:10px;background:#263348;border-radius:10px;overflow:hidden;margin:4px 0 10px}
+#hud{position:fixed;left:12px;top:12px;background:#08172de9;padding:13px;border:1px solid #41658e;border-radius:13px;line-height:1.65;font-size:13px;min-width:205px}
+.bar{height:9px;background:#263348;border-radius:9px;overflow:hidden;margin:3px 0 8px}
 .fill{height:100%;width:100%}
 #health{background:#33d86f}
 #energy{background:#329afa}
 #experience{background:#ffd04a}
-#toolbar{position:fixed;right:12px;top:12px;display:grid;gap:7px}
+#toolbar{position:fixed;right:12px;top:12px;display:grid;gap:6px;max-height:95vh;overflow:auto}
 #toolbar button{background:#162b48;border:1px solid #49678e}
-#abilities{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:9px;background:#08172de9;border-radius:13px}
-#abilities button{min-width:50px;background:#355783}
-#quest{position:fixed;bottom:90px;left:12px;max-width:290px;background:#08172de9;padding:13px;border-radius:12px;font-size:13px}
-#toast{position:fixed;top:110px;left:50%;transform:translateX(-50%);background:#123455;border:1px solid #6bb8ff;padding:12px 20px;border-radius:12px;z-index:12}
+#abilities{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:8px;background:#08172de9;border-radius:12px}
+#abilities button{min-width:49px;background:#355783}
+#quest{position:fixed;bottom:82px;left:12px;max-width:300px;background:#08172de9;padding:12px;border-radius:12px;font-size:13px}
+#toast{position:fixed;top:105px;left:50%;transform:translateX(-50%);background:#123455;border:1px solid #6bb8ff;padding:12px 20px;border-radius:12px;z-index:12;text-align:center;max-width:90vw}
 #modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:20;padding:15px}
 #modal.open{display:grid}
-#window{width:min(730px,100%);max-height:88vh;overflow:auto;background:#12223b;border:1px solid #58739b;border-radius:19px;padding:22px}
+#window{width:min(750px,100%);max-height:88vh;overflow:auto;background:#12223b;border:1px solid #58739b;border-radius:19px;padding:22px}
 .card{padding:14px;border-radius:12px;border:1px solid #415d83;background:#1b3151;margin:10px 0}
-.card p{color:#c4d1e3}
+.card p{color:#c4d1e3;line-height:1.5}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-
-#auth{
-position:fixed;
-inset:0;
-z-index:100;
-display:grid;
-place-items:center;
-background:radial-gradient(circle at top,#21518c,#071322 70%);
-padding:20px;
-overflow:auto;
-}
-
-.auth-card{
-width:min(440px,100%);
-background:#11233deF;
-border:1px solid #537db1;
-padding:28px;
-border-radius:22px;
-box-shadow:0 20px 80px #0009;
-text-align:center;
-}
-
-.auth-card h1{
-color:#80c5ff;
-font-size:34px;
-margin:0 0 5px;
-}
-
-.auth-tabs{display:flex;gap:8px;margin:20px 0}
+#auth{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at top,#21518c,#071322 70%);padding:18px;overflow:auto}
+.auth-card{width:min(455px,100%);background:#11233df2;border:1px solid #537db1;padding:25px;border-radius:20px;box-shadow:0 20px 80px #0009}
+.auth-card h1{text-align:center;color:#80c5ff;margin:0}
+.auth-card h3{text-align:center}
+.auth-tabs{display:flex;gap:8px;margin:18px 0}
 .auth-tabs button{flex:1;background:#283d5e}
 .auth-tabs button.active{background:#2387ef}
-.auth-submit{width:100%;padding:14px;background:#ffd04d;color:#15283d}
-.auth-note{font-size:12px;color:#9fb6d5;line-height:1.5}
-.auth-error{min-height:20px;color:#ff9393;font-size:13px;margin:9px 0}
-
-#start{
-position:fixed;
-inset:0;
-display:grid;
-place-items:center;
-text-align:center;
-background:radial-gradient(circle at top,#21518c,#071322 70%);
-z-index:30;
-padding:20px;
-}
-
-#start h1{font-size:clamp(42px,9vw,90px);color:#80c5ff;margin:0}
-#start p{line-height:1.9}
+.auth-submit{width:100%;background:#ffd04d;color:#15283d;padding:14px}
+.note{font-size:12px;color:#a9bdd8;line-height:1.6}
+.error{color:#ff9c9c;min-height:20px;font-size:13px}
+#start{position:fixed;inset:0;z-index:30;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at top,#21518c,#071322 70%);padding:20px}
+#start h1{font-size:clamp(42px,9vw,85px);color:#80c5ff;margin:0}
 #start button{font-size:23px;background:#ffd04d;color:#15283d;padding:17px 30px}
-#mobile{display:none;position:fixed;right:8px;bottom:95px;grid-template-columns:repeat(3,45px);gap:5px}
-#mobile button{height:45px;background:#174477cf}
-
+#start p{line-height:1.8}
+#mobile{display:none;position:fixed;right:7px;bottom:90px;grid-template-columns:repeat(3,44px);gap:5px}
+#mobile button{height:44px;background:#174477cf}
 @media(max-width:700px){
-#hud{font-size:10px;min-width:150px;padding:8px}
-#toolbar{top:170px;right:6px;gap:4px}
-#toolbar button{font-size:10px;padding:7px}
-#abilities{bottom:5px;padding:5px;gap:3px}
-#abilities button{min-width:40px;font-size:10px;padding:8px}
+#hud{font-size:10px;min-width:140px;padding:8px}
+#toolbar{top:165px;right:6px;gap:4px}
+#toolbar button{font-size:10px;padding:6px}
+#abilities{bottom:4px;padding:5px;gap:3px}
+#abilities button{min-width:39px;font-size:10px;padding:8px}
 #mobile{display:grid}
 #quest{bottom:145px;font-size:10px}
 }
@@ -99,45 +62,83 @@ padding:20px;
 </head>
 <body>
 
-<!-- SIGN IN / SIGN UP -->
+<!-- ACCOUNT SCREEN -->
 
 <section id="auth">
 <div class="auth-card">
 <h1>🚗 BLOX CARS</h1>
 <h3>Blox Studios Account</h3>
-<p>Welcome to Version 1.9!</p>
 
 <div class="auth-tabs">
-<button id="signinTab" class="active" type="button">Sign In</button>
-<button id="signupTab" type="button">Sign Up</button>
+<button type="button" id="signInTab" class="active">Sign In</button>
+<button type="button" id="signUpTab">Sign Up</button>
 </div>
 
 <form id="authForm">
+
 <label for="username">Username</label>
-<input id="username" maxlength="20" minlength="3" autocomplete="username" placeholder="Your Blox Cars username" required>
+<input id="username" required minlength="3" maxlength="20" autocomplete="username" placeholder="Your Blox Cars username">
 
 <label for="password">Password</label>
-<input id="password" type="password" minlength="6" maxlength="100" autocomplete="current-password" placeholder="Your password" required>
+<input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Your password">
 
-<div id="confirmWrap" class="hidden">
+<div id="signupFields" class="hidden">
+
 <label for="confirmPassword">Confirm Password</label>
-<input id="confirmPassword" type="password" maxlength="100" autocomplete="new-password" placeholder="Repeat your password">
+<input id="confirmPassword" type="password" placeholder="Repeat your password">
+
+<label for="country">Country</label>
+<select id="country">
+<option value="SA">🇸🇦 Saudi Arabia</option>
+<option value="AE">🇦🇪 United Arab Emirates</option>
+<option value="EG">🇪🇬 Egypt</option>
+<option value="KW">🇰🇼 Kuwait</option>
+<option value="QA">🇶🇦 Qatar</option>
+<option value="BH">🇧🇭 Bahrain</option>
+<option value="OM">🇴🇲 Oman</option>
+<option value="JO">🇯🇴 Jordan</option>
+<option value="IQ">🇮🇶 Iraq</option>
+<option value="US">🇺🇸 United States</option>
+<option value="GB">🇬🇧 United Kingdom</option>
+<option value="IN">🇮🇳 India</option>
+<option value="PK">🇵🇰 Pakistan</option>
+<option value="OTHER">🌍 Other Country</option>
+</select>
+
+<label for="religion">Religion (optional)</label>
+<select id="religion">
+<option value="">Prefer not to say</option>
+<option value="Islam">☪️ Islam</option>
+<option value="Christianity">✝️ Christianity</option>
+<option value="Hinduism">🕉️ Hinduism</option>
+<option value="Buddhism">☸️ Buddhism</option>
+<option value="Judaism">✡️ Judaism</option>
+<option value="Other">Other</option>
+<option value="None">No religion</option>
+</select>
+
+<p class="note">
+If Islam is selected, the Events menu shows Eid al-Fitr, Eid al-Adha, and national days only. You can change your preferences later.
+</p>
+
 </div>
 
-<div id="authError" class="auth-error" role="alert"></div>
+<p id="authError" class="error"></p>
 
 <button id="authSubmit" class="auth-submit" type="submit">SIGN IN</button>
+
 </form>
 
-<p class="auth-note">
-This demo saves separate accounts in this browser only.
-It does not connect to online accounts or other devices.
-Don't use a password you use on another website.
+<p class="note">
+This is a local browser demo. Accounts do not transfer between devices.
+Religion is optional and stored only in this browser.
+Do not use a password from another website.
 </p>
+
 </div>
 </section>
 
-<!-- 3D GAME -->
+<!-- GAME -->
 
 <div id="game"></div>
 
@@ -155,6 +156,8 @@ Don't use a password you use on another website.
 <button onclick="openMenu('items')">🎒 Items</button>
 <button onclick="openMenu('rebirth')">🔄 Rebirth</button>
 <button onclick="openMenu('travel')">🏝 Islands</button>
+<button onclick="openMenu('events')">🎉 Events</button>
+<button onclick="openMenu('settings')">⚙️ Settings</button>
 <button onclick="save(true)">💾 Save</button>
 <button onclick="signOut()">🚪 Sign Out</button>
 </div>
@@ -196,30 +199,242 @@ Don't use a password you use on another website.
 🌴 Jungle • 🏜️ Benge • ❄️ Ice<br>
 ✈️ Flyer • 🚌 Rus • 🛻 Slap<br>
 ⚔️ Swords • 🔫 Guns • 👑 Bosses<br>
-📊 Stats • 🎒 Items • 🔄 Rebirths • ⭐ Max Level 150
+🎉 Events • 📊 Stats • 🎒 Items • 🔄 Rebirths
 </p>
 <button id="play">▶ PLAY BLOX CARS</button>
-<p>WASD Move · J Attack · E Quest Master · Z X C F V Abilities</p>
+<p>WASD Move · J Attack · E Quests · Z X C F V Abilities</p>
 </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-
 <script>
 "use strict";
+
+/* =====================================
+   BLOX CARS VERSION 1.9
+===================================== */
 
 const $=id=>document.getElementById(id);
 const random=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-const ACCOUNT_KEY="blox_cars_v19_accounts";
-const SESSION_KEY="blox_cars_v19_session";
+const ACCOUNT_KEY="blox_cars_v19_eid_accounts";
+const SESSION_KEY="blox_cars_v19_eid_session";
+
 const MAX_LEVEL=150;
 const QUEST_XP_MULTIPLIER=3;
+
 const NPC_DISTANCE=22;
 const NPC_DETECTION=9;
 const NPC_ATTACK=3.3;
 const SAFE_RADIUS=36;
+
+/* =====================================
+   COUNTRY DATA
+===================================== */
+
+const COUNTRY_NAMES={
+SA:"Saudi Arabia",
+AE:"United Arab Emirates",
+EG:"Egypt",
+KW:"Kuwait",
+QA:"Qatar",
+BH:"Bahrain",
+OM:"Oman",
+JO:"Jordan",
+IQ:"Iraq",
+US:"United States",
+GB:"United Kingdom",
+IN:"India",
+PK:"Pakistan",
+OTHER:"Other Country"
+};
+
+/* =====================================
+   REAL-WORLD EVENTS
+===================================== */
+
+const EVENTS=[
+
+{
+id:"eid_fitr",
+type:"eid_fitr",
+name:"🌙 Eid al-Fitr",
+country:null,
+calendar:"islamic",
+month:10,
+startDay:1,
+endDay:3,
+description:"Celebrate Eid al-Fitr with a special quest.",
+target:"Monkey",
+count:5,
+cash:1500,
+xp:3000
+},
+
+{
+id:"eid_adha",
+type:"eid_adha",
+name:"🐑 Eid al-Adha",
+country:null,
+calendar:"islamic",
+month:12,
+startDay:10,
+endDay:13,
+description:"Complete a special Eid al-Adha challenge.",
+target:"Gorilla",
+count:5,
+cash:2500,
+xp:4500
+},
+
+{
+id:"sa_national",
+type:"national_day",
+name:"🇸🇦 Saudi National Day",
+country:"SA",
+calendar:"gregorian",
+month:9,
+startDay:23,
+endDay:23,
+description:"Celebrate Saudi National Day with a regional challenge.",
+target:"Monkey",
+count:5,
+cash:2000,
+xp:2500
+},
+
+{
+id:"uae_national",
+type:"national_day",
+name:"🇦🇪 UAE National Day",
+country:"AE",
+calendar:"gregorian",
+month:12,
+startDay:2,
+endDay:3,
+description:"Celebrate UAE National Day with a regional challenge.",
+target:"Noob",
+count:3,
+cash:2500,
+xp:3000
+},
+
+{
+id:"egypt_national",
+type:"national_day",
+name:"🇪🇬 Egypt National Day",
+country:"EG",
+calendar:"gregorian",
+month:7,
+startDay:23,
+endDay:23,
+description:"Celebrate Egypt's national day.",
+target:"Monkey",
+count:5,
+cash:2000,
+xp:2500
+},
+
+{
+id:"winter",
+type:"seasonal",
+name:"❄️ Winter Festival",
+country:null,
+calendar:"gregorian",
+month:12,
+startDay:1,
+endDay:31,
+description:"Complete winter challenges on Ice Island.",
+target:"Snow Man",
+count:3,
+cash:4000,
+xp:4500
+}
+
+];
+
+/* =====================================
+   EVENT CALENDAR
+===================================== */
+
+function islamicDate(){
+try{
+const parts=new Intl.DateTimeFormat(
+"en-u-ca-islamic-umalqura",
+{
+month:"numeric",
+day:"numeric",
+timeZone:"Asia/Riyadh"
+}
+).formatToParts(new Date());
+
+const month=Number(parts.find(p=>p.type==="month")?.value);
+const day=Number(parts.find(p=>p.type==="day")?.value);
+
+if(!Number.isFinite(month)||!Number.isFinite(day)){
+return null;
+}
+
+return {month,day};
+}catch(error){
+return null;
+}
+}
+
+function eventActive(event){
+const now=new Date();
+
+let month;
+let day;
+
+if(event.calendar==="islamic"){
+const hijri=islamicDate();
+if(!hijri)return false;
+
+month=hijri.month;
+day=hijri.day;
+}else{
+month=now.getMonth()+1;
+day=now.getDate();
+}
+
+return month===event.month&&
+day>=event.startDay&&
+day<=event.endDay;
+}
+
+function eventAllowed(event){
+if(!player)return false;
+
+if(!eventActive(event))return false;
+
+if(event.country&&event.country!==player.country){
+return false;
+}
+
+/* ISLAM EVENT FILTER */
+
+if(player.religion==="Islam"){
+const allowedTypes=[
+"eid_fitr",
+"eid_adha",
+"national_day"
+];
+
+if(!allowedTypes.includes(event.type)){
+return false;
+}
+}
+
+/* PLAYER EVENT SETTINGS */
+
+if(player.disabledEvents.includes(event.id)){
+return false;
+}
+
+return true;
+}
 
 /* =====================================
    ACCOUNT SYSTEM
@@ -241,12 +456,23 @@ hp:120,
 energy:100,
 equipped:"Karate",
 owned:["Karate"],
-stats:{melee:0,defense:0,sword:0,gun:0,car:0},
+stats:{
+melee:0,
+defense:0,
+sword:0,
+gun:0,
+car:0
+},
 statPoints:0,
 items:{},
 kills:0,
 questsDone:0,
-quest:null
+quest:null,
+country:"SA",
+religion:"",
+disabledEvents:[],
+eventQuest:null,
+completedEvents:{}
 };
 }
 
@@ -263,59 +489,24 @@ function storeAccounts(data){
 localStorage.setItem(ACCOUNT_KEY,JSON.stringify(data));
 }
 
-function normalizeUser(value){
-return value.trim().toLowerCase();
-}
-
-function showAuth(mode="signin"){
-authMode=mode;
-$("auth").classList.remove("hidden");
-$("authError").textContent="";
-$("password").value="";
-$("confirmPassword").value="";
-
-$("confirmWrap").classList.toggle("hidden",mode!=="signup");
-
-$("authSubmit").textContent=
-mode==="signup"?"CREATE ACCOUNT":"SIGN IN";
-
-$("signinTab").classList.toggle("active",mode==="signin");
-$("signupTab").classList.toggle("active",mode==="signup");
-
-$("password").autocomplete=
-mode==="signup"?"new-password":"current-password";
-}
-
-$("signinTab").onclick=()=>showAuth("signin");
-$("signupTab").onclick=()=>showAuth("signup");
-
-/*
-  Local demo password verification.
-
-  PBKDF2 and a random salt prevent storing passwords
-  in plain text.
-
-  This is not server authentication. Users with access
-  to this browser's storage can alter local game data.
-*/
-
-function bytesToBase64(bytes){
+function encode64(bytes){
 let text="";
-for(const byte of bytes)text+=String.fromCharCode(byte);
+for(const n of bytes)text+=String.fromCharCode(n);
 return btoa(text);
 }
 
 async function hashPassword(password,salt){
-const encoded=new TextEncoder();
+const encoder=new TextEncoder();
+
 const key=await crypto.subtle.importKey(
 "raw",
-encoded.encode(password),
+encoder.encode(password),
 "PBKDF2",
 false,
 ["deriveBits"]
 );
 
-const hash=await crypto.subtle.deriveBits(
+const bits=await crypto.subtle.deriveBits(
 {
 name:"PBKDF2",
 salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),
@@ -326,81 +517,100 @@ key,
 256
 );
 
-return bytesToBase64(new Uint8Array(hash));
+return encode64(new Uint8Array(bits));
 }
 
-$("authForm").addEventListener("submit",async event=>{
+function showAuth(mode="signin"){
+authMode=mode;
+
+$("auth").classList.remove("hidden");
+$("signupFields").classList.toggle("hidden",mode!=="signup");
+
+$("signInTab").classList.toggle("active",mode==="signin");
+$("signUpTab").classList.toggle("active",mode==="signup");
+
+$("authSubmit").textContent=
+mode==="signup"?"CREATE ACCOUNT":"SIGN IN";
+
+$("password").autocomplete=
+mode==="signup"?"new-password":"current-password";
+
+$("authError").textContent="";
+$("password").value="";
+$("confirmPassword").value="";
+}
+
+$("signInTab").onclick=()=>showAuth("signin");
+$("signUpTab").onclick=()=>showAuth("signup");
+
+$("authForm").onsubmit=async event=>{
 event.preventDefault();
 
 const username=$("username").value.trim();
+const id=username.toLowerCase();
 const password=$("password").value;
-const id=normalizeUser(username);
-const button=$("authSubmit");
 
 $("authError").textContent="";
+$("authSubmit").disabled=true;
 
+try{
 if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){
-$("authError").textContent=
-"Username must be 3–20 letters, numbers, or underscores.";
-return;
+throw new Error("Use 3–20 letters, numbers or underscores.");
 }
 
 if(password.length<6){
-$("authError").textContent="Password must have at least 6 characters.";
-return;
+throw new Error("Password must have at least 6 characters.");
 }
 
-button.disabled=true;
-
-try{
 const data=accounts();
 
 if(authMode==="signup"){
 if(data[id]){
-$("authError").textContent="That username already exists.";
-return;
+throw new Error("That username already exists.");
 }
 
 if(password!==$("confirmPassword").value){
-$("authError").textContent="Passwords do not match.";
-return;
+throw new Error("Passwords do not match.");
 }
 
-const salt=bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
+const salt=encode64(
+crypto.getRandomValues(new Uint8Array(16))
+);
+
+const progress=fresh();
+
+progress.country=$("country").value;
+progress.religion=$("religion").value;
 
 data[id]={
 username,
 salt,
 passwordHash:await hashPassword(password,salt),
-progress:fresh()
+progress
 };
 
 storeAccounts(data);
 }else{
-const account=data[id];
-
-if(!account){
-$("authError").textContent="Account not found. Try signing up.";
-return;
+if(!data[id]){
+throw new Error("Account not found. Sign up first.");
 }
 
-const hash=await hashPassword(password,account.salt);
+const hash=await hashPassword(password,data[id].salt);
 
-if(hash!==account.passwordHash){
-$("authError").textContent="Incorrect password.";
-return;
+if(hash!==data[id].passwordHash){
+throw new Error("Incorrect password.");
 }
 }
 
 login(id);
+
 }catch(error){
-console.error(error);
 $("authError").textContent=
-"Could not access secure browser storage. Open the game over HTTPS.";
+error.message||"Authentication failed.";
 }finally{
-button.disabled=false;
+$("authSubmit").disabled=false;
 }
-});
+};
 
 function login(id){
 const account=accounts()[id];
@@ -419,13 +629,26 @@ player.stats={
 ...(account.progress?.stats||{})
 };
 
+if(!Array.isArray(player.owned)){
+player.owned=["Karate"];
+}
+
+if(!Array.isArray(player.disabledEvents)){
+player.disabledEvents=[];
+}
+
+if(!player.items||typeof player.items!=="object"){
+player.items={};
+}
+
+if(!player.completedEvents||typeof player.completedEvents!=="object"){
+player.completedEvents={};
+}
+
 player.level=clamp(Number(player.level)||1,1,MAX_LEVEL);
 player.rebirth=clamp(Number(player.rebirth)||0,0,5);
 player.x=clamp(Number(player.x)||-390,-530,530);
 player.z=clamp(Number(player.z)||0,-145,145);
-
-if(!Array.isArray(player.owned))player.owned=["Karate"];
-if(!player.items||typeof player.items!=="object")player.items={};
 
 player.hp=clamp(Number(player.hp)||maxHP(),1,maxHP());
 player.energy=clamp(Number(player.energy)||maxEnergy(),0,maxEnergy());
@@ -450,34 +673,37 @@ if(!currentUser||!player)return;
 
 try{
 const data=accounts();
+
 if(!data[currentUser])return;
 
-data[currentUser].progress=JSON.parse(JSON.stringify(player));
+data[currentUser].progress=
+JSON.parse(JSON.stringify(player));
+
 storeAccounts(data);
 
 if(show)notify("💾 Saved!");
 }catch(error){
-console.error(error);
 if(show)notify("Could not save.");
 }
 }
 
 function signOut(){
 if(!currentUser)return;
-
-if(!confirm("Save your game and sign out?"))return;
+if(!confirm("Save and sign out?"))return;
 
 save();
+
 playing=false;
 currentUser=null;
 player=null;
-
-sessionStorage.removeItem(SESSION_KEY);
-closeMenu();
 keys.clear();
 
-$("start").style.display="grid";
+sessionStorage.removeItem(SESSION_KEY);
+
+closeMenu();
 $("username").value="";
+$("start").style.display="grid";
+
 showAuth("signin");
 }
 
@@ -487,7 +713,10 @@ showAuth("signin");
 
 const islands=[
 {
-name:"Jungle",x:-390,level:1,color:0x45945b,
+name:"Jungle",
+x:-390,
+level:1,
+color:0x45945b,
 mobs:[
 {name:"Monkey",level:1,hp:65,damage:6,xp:25,cash:45,color:0x99633e},
 {name:"Gorilla",level:15,hp:135,damage:11,xp:60,cash:95,color:0x5b5064}
@@ -500,7 +729,10 @@ quests:[
 ]
 },
 {
-name:"Benge",x:0,level:50,color:0xc3a45d,
+name:"Benge",
+x:0,
+level:50,
+color:0xc3a45d,
 mobs:[
 {name:"Noob",level:50,hp:450,damage:30,xp:350,cash:500,color:0xe7d344},
 {name:"Bacon",level:65,hp:700,damage:45,xp:550,cash:750,color:0xa26043}
@@ -513,7 +745,10 @@ quests:[
 ]
 },
 {
-name:"Ice",x:390,level:100,color:0xd3eefa,
+name:"Ice",
+x:390,
+level:100,
+color:0xd3eefa,
 mobs:[
 {name:"Snow Man",level:100,hp:1150,damage:65,xp:1000,cash:1350,color:0xffffff}
 ],
@@ -527,14 +762,14 @@ quests:[
 
 const gears=[
 {name:"Karate",type:"melee",price:0,damage:16,range:7,color:0xffe4a2,moves:["Punch","Kick","Combo","Dash","Flurry","Ultimate"]},
-{name:"Flyer",type:"car",price:1500,damage:30,range:12,speed:45,color:0x279bff,moves:["Wing Ram","Sky Boost","Air Spin","Cloud Rush","Skyfall","Flying Fury"]},
-{name:"Rus",type:"car",price:5000,damage:48,range:14,speed:21,color:0xffcf37,moves:["Iron Ram","Turbo Burst","Road Crusher","Heavy Charge","Engine Storm","Rus Rampage"]},
-{name:"Slap",type:"car",price:12500,damage:75,range:16,speed:35,color:0xe0d3b4,moves:["Slap Hit","Slap Dash","Mega Spin","Ground Slap","Slap Cyclone","Ultimate Slap"]},
-{name:"Knife",type:"sword",price:2500,damage:18,range:8,color:0xdce9ff,moves:["Quick Cut","Double Slice","Knife Throw","Shadow Step","Blade Dance","Final Cut"]},
-{name:"Katana",type:"sword",price:7500,damage:35,range:12,color:0x75d5ff,moves:["Katana Slash","Wind Slash","Dragon Dash","Cross Cut","Sword Storm","Dragon Blade"]},
-{name:"Scythe",type:"sword",price:20000,damage:60,range:14,color:0xc98bff,moves:["Reaper Cut","Dark Wave","Shadow Spin","Phantom Dash","Reaper Storm","Final Reaper"]},
-{name:"Revolver",type:"gun",price:10000,damage:32,range:45,color:0xffd171,moves:["Revolver Shot","Quick Draw","Double Shot","Dodge Shot","Rapid Revolver","Golden Bullet"]},
-{name:"Sniper",type:"gun",price:50000,damage:80,range:90,color:0x69d8ff,moves:["Sniper Shot","Burst Fire","Precision Shot","Combat Roll","Bullet Barrage","Sniper Fury"]}
+{name:"Flyer",type:"car",price:450,damage:30,range:12,speed:13,color:0x279bff,moves:["Wing Ram","Sky Boost","Air Spin","Cloud Rush","Skyfall","Flying Fury"]},
+{name:"Rus",type:"car",price:1600,damage:48,range:14,speed:15,color:0xffcf37,moves:["Iron Ram","Turbo Burst","Road Crusher","Heavy Charge","Engine Storm","Rus Rampage"]},
+{name:"Slap",type:"car",price:4200,damage:75,range:16,speed:18,color:0xe0d3b4,moves:["Slap Hit","Slap Dash","Mega Spin","Ground Slap","Slap Cyclone","Ultimate Slap"]},
+{name:"Knife",type:"sword",price:200,damage:18,range:8,color:0xdce9ff,moves:["Quick Cut","Double Slice","Knife Throw","Shadow Step","Blade Dance","Final Cut"]},
+{name:"Katana",type:"sword",price:950,damage:35,range:12,color:0x75d5ff,moves:["Katana Slash","Wind Slash","Dragon Dash","Cross Cut","Sword Storm","Dragon Blade"]},
+{name:"Scythe",type:"sword",price:2900,damage:60,range:14,color:0xc98bff,moves:["Reaper Cut","Dark Wave","Shadow Spin","Phantom Dash","Reaper Storm","Final Reaper"]},
+{name:"Revolver",type:"gun",price:1050,damage:32,range:45,color:0xffd171,moves:["Revolver Shot","Quick Draw","Double Shot","Dodge Shot","Rapid Revolver","Golden Bullet"]},
+{name:"Sniper",type:"gun",price:3800,damage:80,range:90,color:0x69d8ff,moves:["Sniper Shot","Burst Fire","Precision Shot","Combat Roll","Bullet Barrage","Sniper Fury"]}
 ];
 
 const drops={
@@ -557,7 +792,7 @@ const rebirths=[
 ];
 
 /* =====================================
-   PLAYER FUNCTIONS
+   PLAYER HELPERS
 ===================================== */
 
 function item(){return gears.find(g=>g.name===player?.equipped)||gears[0]}
@@ -570,15 +805,16 @@ function nearest(){return islands.reduce((a,b)=>Math.abs(player.x-a.x)<Math.abs(
 function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
 
 let toast;
-function notify(text){
-$("toast").textContent=text;
+
+function notify(s){
+$("toast").textContent=s;
 $("toast").hidden=false;
 clearTimeout(toast);
 toast=setTimeout(()=>$("toast").hidden=true,2800);
 }
 
 /* =====================================
-   3D WORLD
+   THREE.JS WORLD
 ===================================== */
 
 const scene=new THREE.Scene();
@@ -590,6 +826,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
+
 $("game").append(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xe3f6ff,0x465c5a,2));
@@ -631,6 +868,7 @@ function nameTag(text,color="#ffffff"){
 const canvas=document.createElement("canvas");
 canvas.width=512;
 canvas.height=128;
+
 const ctx=canvas.getContext("2d");
 ctx.fillStyle="#0b1c2caa";
 ctx.fillRect(0,0,512,128);
@@ -638,14 +876,16 @@ ctx.font="bold 35px Arial";
 ctx.textAlign="center";
 ctx.fillStyle=color;
 ctx.fillText(text.slice(0,26),256,78);
+
 const texture=new THREE.CanvasTexture(canvas);
 const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true}));
 s.scale.set(13,3.3,1);
+
 return s;
 }
 
 /* =====================================
-   AVATAR
+   AVATARS
 ===================================== */
 
 function avatar(color=0x328aff,kind="human"){
@@ -658,7 +898,6 @@ const shirt=kind==="snow"?0xffffff:color;
 
 box(human,1.55,2.1,1,shirt,0,2.65,0);
 box(human,1.6,.15,1.05,0xe8eaff,0,3.58,0);
-box(human,.12,1.2,.06,0xe6f3ff,0,2.6,-.54);
 
 for(const side of [-1,1]){
 box(human,.55,1.4,.65,0x283449,side*.42,.85,0);
@@ -672,7 +911,6 @@ box(human,1.43,.24,1.2,0x2d222a,0,5.22,0);
 box(human,1.4,.2,.43,0x2d222a,0,5.1,-.44);
 box(human,.21,.19,.1,0x182433,-.33,4.65,-.56);
 box(human,.21,.19,.1,0x182433,.33,4.65,-.56);
-box(human,.37,.05,.1,0x935a55,0,4.21,-.56);
 
 if(kind==="king")cylinder(human,1,.5,0xffd753,0,5.7,0);
 if(kind==="snow")cylinder(human,.8,.28,0x303944,0,5.6,0);
@@ -681,7 +919,7 @@ return root;
 }
 
 /* =====================================
-   WEAPON MODELS
+   WEAPONS
 ===================================== */
 
 function createWeapon(name){
@@ -714,6 +952,7 @@ shape.quadraticCurveTo(4.2,1,4.5,2.3);
 shape.quadraticCurveTo(3.1,1.3,1.4,.9);
 shape.lineTo(0,.5);
 shape.closePath();
+
 const blade=new THREE.Mesh(
 new THREE.ExtrudeGeometry(shape,{depth:.15,bevelEnabled:false}),
 material(0xcbd8e8)
@@ -738,9 +977,6 @@ box(g,.3,1,.55,0x252d3a,0,-.8,-.2);
 cylinder(g,.14,3.5,0xa6b6c8,0,.3,-4.7).rotation.x=Math.PI/2;
 cylinder(g,.31,2,0x172432,0,1.1,-1.3).rotation.x=Math.PI/2;
 cylinder(g,.22,.08,0x83dfff,0,1.1,-2.35).rotation.x=Math.PI/2;
-for(const side of [-1,1]){
-box(g,.12,1.4,.12,0xaab2c0,side*.2,-.7,-3.6).rotation.z=side*.25;
-}
 }
 
 return g;
@@ -781,7 +1017,6 @@ for(let z=-3.5;z<=3.5;z+=1.25){
 for(const x of [-1.83,1.83])box(g,.08,1,1,0x90d7ee,x,2.9,z);
 }
 box(g,3.24,1.1,.08,0x90d7ee,0,2.95,-4.54);
-box(g,.1,2.2,1.35,0x6d95ac,1.85,1.95,-2.5);
 for(const x of [-1.2,1.2])box(g,.5,.34,.13,0xfff6dc,x,1.7,-4.6);
 wheels(1.93,-3.2,3.2);
 }
@@ -817,16 +1052,8 @@ playerModel.userData.human.visible=g.type!=="car";
 
 if(g.name==="Karate")return;
 
-equippedModel=g.type==="car"
-?createVehicle(g.name)
-:createWeapon(g.name);
-
-equippedModel.position.set(
-g.type==="car"?0:1.05,
-g.type==="car"?0:2.5,
-g.type==="car"?0:-.6
-);
-
+equippedModel=g.type==="car"?createVehicle(g.name):createWeapon(g.name);
+equippedModel.position.set(g.type==="car"?0:1.05,g.type==="car"?0:2.5,g.type==="car"?0:-.6);
 playerModel.add(equippedModel);
 }
 
@@ -866,13 +1093,13 @@ for(let z=-108;z<110;z+=14)box(root,.3,.04,6,0xffe7a1,0,.2,z);
 box(root,13,7,11,0x526c8b,-25,3.5,-25);
 box(root,14,.6,12,0xc7d8e9,-25,7.3,-25);
 
-const questMaster=avatar(0x3795f4);
-questMaster.position.set(0,.1,-10);
-root.add(questMaster);
-
-const qm=nameTag("QUEST MASTER","#ffe37e");
-qm.position.set(0,8,-10);
+const qm=avatar(0x3795f4);
+qm.position.set(0,.1,-10);
 root.add(qm);
+
+const tag=nameTag("QUEST MASTER","#ffe37e");
+tag.position.set(0,8,-10);
+root.add(tag);
 
 const sign=nameTag(place.name.toUpperCase()+" ISLAND");
 sign.position.set(0,12,-106);
@@ -900,12 +1127,13 @@ roughness:.2,
 side:THREE.DoubleSide
 })
 );
+
 ocean.rotation.x=-Math.PI/2;
 ocean.position.y=-2;
 world.add(ocean);
 
 /* =====================================
-   NPC SPAWNING
+   NPC SYSTEM
 ===================================== */
 
 const enemies=[];
@@ -938,17 +1166,11 @@ break;
 
 if(!found)return;
 
-const model=avatar(
-template.color,
-boss?"king":template.name==="Snow Man"?"snow":"human"
-);
+const model=avatar(template.color,boss?"king":template.name==="Snow Man"?"snow":"human");
 model.position.set(x,0,z);
 if(boss)model.scale.setScalar(1.3);
 
-const title=nameTag(
-template.name+" LV "+template.level,
-boss?"#ffe67a":"#ffffff"
-);
+const title=nameTag(template.name+" LV "+template.level,boss?"#ffe67a":"#ffffff");
 title.position.set(0,boss?8:6,0);
 model.add(title);
 world.add(model);
@@ -980,21 +1202,19 @@ if(!local.some(e=>e.boss))spawnEnemy(place.boss,place,true);
 
 if(local.filter(e=>!e.boss).length<12){
 for(let i=0;i<2;i++){
-spawnEnemy(
-place.mobs[Math.floor(random(0,place.mobs.length))],
-place
-);
+spawnEnemy(place.mobs[Math.floor(random(0,place.mobs.length))],place);
 }
 }
 }
 }
 
 /* =====================================
-   XP, KILLS, ITEMS
+   XP, QUESTS AND EVENTS
 ===================================== */
 
 function gainXP(value){
 if(player.level>=MAX_LEVEL)return;
+
 player.xp+=value;
 
 while(player.level<MAX_LEVEL&&player.xp>=xpNeed()){
@@ -1009,6 +1229,29 @@ if(player.level>=MAX_LEVEL){
 player.level=MAX_LEVEL;
 player.xp=0;
 notify("🏆 MAX LEVEL 150!");
+}
+}
+
+function eventKill(enemy){
+if(!player.eventQuest)return;
+
+const quest=player.eventQuest;
+const event=EVENTS.find(e=>e.id===quest.id);
+
+if(!event||!eventAllowed(event))return;
+if(enemy.name!==event.target)return;
+
+quest.progress++;
+
+if(quest.progress>=event.count){
+player.cash+=event.cash;
+gainXP(event.xp);
+
+const year=new Date().getFullYear();
+player.completedEvents[event.id]=year;
+player.eventQuest=null;
+
+notify("🎉 EVENT QUEST COMPLETE! +"+event.xp+" XP!");
 }
 }
 
@@ -1027,11 +1270,12 @@ player.items[drop]=(player.items[drop]||0)+1;
 notify("🎒 FOUND "+drop+"!");
 }
 
-if(
-player.quest&&
+eventKill(enemy);
+
+if(player.quest&&
 player.quest.island===enemy.island&&
-player.quest.name===enemy.name
-){
+player.quest.name===enemy.name){
+
 player.quest.progress++;
 
 if(player.quest.progress>=player.quest.count){
@@ -1039,7 +1283,6 @@ const place=islands.find(i=>i.name===player.quest.island);
 const q=place.quests.find(q=>q.name===player.quest.name);
 
 player.cash+=q.cash;
-
 const reward=q.xp*QUEST_XP_MULTIPLIER;
 gainXP(reward);
 
@@ -1149,7 +1392,7 @@ save();
 }
 
 /* =====================================
-   QUESTS
+   QUEST MASTER
 ===================================== */
 
 function acceptQuest(placeName,name){
@@ -1225,10 +1468,14 @@ shop:"🛒 Equipment Shop",
 stats:"📊 Stats",
 items:"🎒 Inventory",
 rebirth:"🔄 Rebirths",
-travel:"🏝 Islands"
+travel:"🏝 Islands",
+events:"🎉 Events",
+settings:"⚙️ Settings"
 };
 
 $("menuTitle").textContent=names[type]||"Menu";
+
+/* QUESTS */
 
 if(type==="quests"){
 const p=island();
@@ -1237,19 +1484,15 @@ if(!p){
 root.textContent="Travel to an island first.";
 }else{
 for(const q of p.quests){
-const active=
-player.quest?.island===p.name&&
-player.quest?.name===q.name;
-
-const reward=q.xp*QUEST_XP_MULTIPLIER;
+const active=player.quest?.island===p.name&&player.quest?.name===q.name;
 
 addCard(
 root,
 q.name+" Quest",
 "Level "+q.level+
 " | Defeat "+q.count+
-" | $"+q.cash.toLocaleString()+
-" | "+reward.toLocaleString()+" XP",
+" | $"+q.cash+
+" | "+q.xp*QUEST_XP_MULTIPLIER+" XP",
 active?"✓ Active":"Accept Quest",
 ()=>acceptQuest(p.name,q.name),
 player.level<q.level||active
@@ -1257,6 +1500,8 @@ player.level<q.level||active
 }
 }
 }
+
+/* SHOP */
 
 if(type==="shop"){
 for(const g of gears){
@@ -1274,7 +1519,6 @@ if(player.cash<g.price){
 notify("Not enough cash!");
 return;
 }
-
 player.cash-=g.price;
 player.owned.push(g.name);
 }
@@ -1288,6 +1532,8 @@ equipped
 );
 }
 }
+
+/* STATS */
 
 if(type==="stats"){
 const info=document.createElement("h3");
@@ -1314,6 +1560,8 @@ player.statPoints<1
 }
 }
 
+/* ITEMS */
+
 if(type==="items"){
 for(const name of Object.values(drops)){
 addCard(
@@ -1327,6 +1575,8 @@ true
 }
 }
 
+/* REBIRTHS */
+
 if(type==="rebirth"){
 rebirths.forEach((r,i)=>{
 const number=i+1;
@@ -1336,7 +1586,7 @@ addCard(
 root,
 "🔄 Rebirth "+number,
 "Requires Level "+r.level+
-" and $"+r.cash.toLocaleString()+
+" and $"+r.cash+
 " | Permanent HP and Damage Bonus: +"+number*20+"%",
 done?"✓ Completed":"Rebirth",
 ()=>{
@@ -1349,7 +1599,14 @@ return;
 
 if(!confirm("Reset progress for Rebirth "+number+"?"))return;
 
+const country=player.country;
+const religion=player.religion;
+const disabledEvents=[...player.disabledEvents];
+
 player=fresh(number);
+player.country=country;
+player.religion=religion;
+player.disabledEvents=disabledEvents;
 player.hp=maxHP();
 player.energy=maxEnergy();
 
@@ -1365,6 +1622,8 @@ done||player.rebirth!==i
 });
 }
 
+/* TRAVEL */
+
 if(type==="travel"){
 for(const p of islands){
 addCard(
@@ -1379,12 +1638,155 @@ player.x=p.x;
 player.z=0;
 player.hp=maxHP();
 player.energy=maxEnergy();
-
 save();
 closeMenu();
+
 notify("WELCOME TO "+p.name.toUpperCase()+"!");
 },
 player.level<p.level
+);
+}
+}
+
+/* EVENTS */
+
+if(type==="events"){
+const available=EVENTS.filter(eventAllowed);
+
+const intro=document.createElement("p");
+intro.textContent=
+"Country: "+(COUNTRY_NAMES[player.country]||"Other")+
+". Event availability depends on date and your settings.";
+root.append(intro);
+
+if(!available.length){
+const message=document.createElement("p");
+message.textContent="No active events are available right now.";
+root.append(message);
+}
+
+for(const event of available){
+const completed=
+player.completedEvents[event.id]===new Date().getFullYear();
+
+const active=player.eventQuest?.id===event.id;
+
+addCard(
+root,
+event.name,
+event.description+
+" Defeat "+event.count+" "+event.target+
+" | $"+event.cash+
+" | "+event.xp+" XP",
+completed?"✓ Completed":active?"✓ Active":"Join Event",
+()=>{
+if(completed)return;
+
+player.eventQuest={
+id:event.id,
+progress:0
+};
+
+save();
+openMenu("events");
+notify("🎉 EVENT STARTED!");
+},
+completed||active
+);
+}
+}
+
+/* SETTINGS */
+
+if(type==="settings"){
+const message=document.createElement("p");
+message.textContent=
+"Change your country, optional religion, and event preferences.";
+root.append(message);
+
+const countryLabel=document.createElement("label");
+countryLabel.textContent="Country";
+root.append(countryLabel);
+
+const countrySelect=document.createElement("select");
+
+for(const [code,name] of Object.entries(COUNTRY_NAMES)){
+const option=document.createElement("option");
+option.value=code;
+option.textContent=name;
+countrySelect.append(option);
+}
+
+countrySelect.value=player.country;
+
+countrySelect.onchange=()=>{
+player.country=countrySelect.value;
+player.eventQuest=null;
+save();
+notify("🌍 Country updated!");
+};
+
+root.append(countrySelect);
+
+const religionLabel=document.createElement("label");
+religionLabel.textContent="Religion (optional)";
+root.append(religionLabel);
+
+const religionSelect=document.createElement("select");
+
+for(const name of [
+"Prefer not to say",
+"Islam",
+"Christianity",
+"Hinduism",
+"Buddhism",
+"Judaism",
+"Other",
+"No religion"
+]){
+const option=document.createElement("option");
+option.value=name==="Prefer not to say"?"":name;
+option.textContent=name;
+religionSelect.append(option);
+}
+
+religionSelect.value=player.religion;
+
+religionSelect.onchange=()=>{
+player.religion=religionSelect.value;
+player.eventQuest=null;
+save();
+notify("Preferences saved.");
+};
+
+root.append(religionSelect);
+
+const heading=document.createElement("h3");
+heading.textContent="Hide Individual Events";
+root.append(heading);
+
+for(const event of EVENTS){
+const disabled=player.disabledEvents.includes(event.id);
+
+addCard(
+root,
+event.name,
+disabled?"This event is hidden.":"This event is allowed by your preferences.",
+disabled?"Show Event":"Hide Event",
+()=>{
+if(disabled){
+player.disabledEvents=
+player.disabledEvents.filter(id=>id!==event.id);
+}else{
+player.disabledEvents.push(event.id);
+if(player.eventQuest?.id===event.id){
+player.eventQuest=null;
+}
+}
+
+save();
+openMenu("settings");
+}
 );
 }
 }
@@ -1393,7 +1795,7 @@ $("modal").classList.add("open");
 }
 
 /* =====================================
-   MOVEMENT
+   PLAYER MOVEMENT
 ===================================== */
 
 const keys=new Set();
@@ -1423,7 +1825,7 @@ const s=Math.sin(angle);
 const vx=x*c+z*s;
 const vz=-x*s+z*c;
 
-const speed=item().speed||25;
+const speed=item().speed||8;
 
 const nx=clamp(player.x+vx*speed*dt,-530,530);
 const nz=clamp(player.z+vz*speed*dt,-145,145);
@@ -1442,11 +1844,7 @@ playerModel.rotation.y=Math.atan2(-vx,-vz);
 
 player.energy=Math.min(maxEnergy(),player.energy+12*dt);
 
-playerModel.position.set(
-player.x,
-island()?0:-1.2,
-player.z
-);
+playerModel.position.set(player.x,island()?0:-1.2,player.z);
 
 const desired=new THREE.Vector3(
 player.x+Math.sin(angle)*18,
@@ -1458,11 +1856,16 @@ camera.position.lerp(desired,Math.min(1,dt*5));
 camera.lookAt(player.x,2.5,player.z);
 }
 
+/* =====================================
+   HUD
+===================================== */
+
 function updateHUD(){
 if(!player)return;
 
 $("information").innerHTML=
 "👤 "+(accounts()[currentUser]?.username||"Player")+"<br>"+
+"🌍 "+(COUNTRY_NAMES[player.country]||"Other")+"<br>"+
 "⭐ Level "+player.level+"/150<br>"+
 "💰 $"+player.cash.toLocaleString()+"<br>"+
 "🔄 Rebirth "+player.rebirth+"/5<br>"+
@@ -1481,20 +1884,26 @@ $("experience").style.width=
 ?100
 :clamp(player.xp/xpNeed()*100,0,100))+"%";
 
-$("quest").textContent=player.quest
+let questText=player.quest
 ?"📜 "+player.quest.name+" "+player.quest.progress+"/"+player.quest.count
 :"📜 No active quest. Visit the Quest Master.";
 
+if(player.eventQuest){
+const event=EVENTS.find(e=>e.id===player.eventQuest.id);
+
+if(event){
+questText+=" | 🎉 "+event.name+" "+
+player.eventQuest.progress+"/"+event.count;
+}
+}
+
+$("quest").textContent=questText;
+
 for(let i=0;i<6;i++){
-const remaining=Math.max(
-0,
-cooldown[i]-performance.now()/1000
-);
+const remaining=Math.max(0,cooldown[i]-performance.now()/1000);
 
 $("abilities").children[i].textContent=
-remaining>0
-?remaining.toFixed(1)+"s"
-:["M1","Z","X","C","F","V"][i];
+remaining>0?remaining.toFixed(1)+"s":["M1","Z","X","C","F","V"][i];
 }
 }
 
@@ -1545,7 +1954,7 @@ window.addEventListener("keydown",e=>{
 if(!playing||!player)return;
 
 const tag=document.activeElement?.tagName;
-if(tag==="INPUT"||tag==="TEXTAREA")return;
+if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
 
 const k=e.key.toLowerCase();
 
@@ -1606,32 +2015,27 @@ renderer.setSize(innerWidth,innerHeight);
 });
 
 /* =====================================
-   START AND SESSION
+   START GAME
 ===================================== */
 
 $("play").onclick=()=>{
-if(!currentUser||!player)return;
+if(!player||!currentUser)return;
 
 $("start").style.display="none";
 playing=true;
 updateHUD();
-
 notify("🚗 Welcome to Blox Cars v1.9!");
 };
 
-updateHUD();
-
-window.addEventListener("beforeunload",()=>{
-if(currentUser)save();
-});
+window.addEventListener("beforeunload",()=>save());
 
 requestAnimationFrame(frame);
 
-/* Restore the signed-in browser session. */
 try{
-const remembered=sessionStorage.getItem(SESSION_KEY);
-if(remembered&&accounts()[remembered]){
-login(remembered);
+const session=sessionStorage.getItem(SESSION_KEY);
+
+if(session&&accounts()[session]){
+login(session);
 }else{
 showAuth("signin");
 }
