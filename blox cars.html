@@ -198,6 +198,14 @@ const MOBS=[
 {id:"yeti",name:"Yeti",island:"ice",level:125,hp:2300,damage:52,money:6000,xp:5300,item:"Yeti Fur",color:0xbce4f0}
 ];
 
+function questKillsFor(id){
+return ["gorillaKing","baconKing","yeti"].includes(id)?1:5;
+}
+
+function questBaseXPFor(mob){
+return mob.xp*2;
+}
+
 const WEAPONS=[
 {id:"karate",name:"Karate",level:1,price:0,damage:22,range:5,type:"melee"},
 {id:"knife",name:"Knife",level:10,price:1000,damage:32,range:5,type:"melee"},
@@ -453,6 +461,16 @@ player.boosts||={damage:0,speed:0,health:0};
 player.bossKills||={};
 player.ownedWeapons||=[];
 player.ownedCars||=[];
+
+// Update active quests carried over from an older saved game.
+if(player.quest){
+const mob=MOBS.find(m=>m.id===player.quest.id);
+if(mob){
+player.quest.kills=questKillsFor(mob.id);
+player.quest.xp=questBaseXPFor(mob);
+player.quest.money=mob.money*4;
+}
+}
 
 if(!player.ownedWeapons.includes("karate")){
 player.ownedWeapons.push("karate");
@@ -974,10 +992,22 @@ for(const def of MOBS){
 const island=ISLANDS.find(i=>i.id===def.island);
 const index=MOBS.filter(m=>m.island===def.island).indexOf(def);
 
-// Mobs have distinct areas across each island.
-for(let n=0;n<3;n++){
-const x=island.x-230+index*230;
-const z=-220+n*220;
+// Regular NPCs occupy separate, roomy areas. Each island boss is unique.
+const isIslandBoss=["gorillaKing","baconKing","yeti"].includes(def.id);
+const count=isIslandBoss?1:9;
+
+for(let n=0;n<count;n++){
+let x,z;
+if(isIslandBoss){
+x=island.x+285;
+z=245;
+}else{
+const zoneCenter=index===0?-175:125;
+const column=n%3;
+const row=Math.floor(n/3);
+x=island.x+zoneCenter+(column-1)*80;
+z=(row-1)*220;
+}
 
 const kind=def.id.toLowerCase().includes("king")?"king":
 def.id==="snowman"?"snow":"human";
@@ -1420,8 +1450,8 @@ return;
 
 player.quest={
 id,name:def.name,
-kills:5,progress:0,
-xp:def.xp*2,money:def.money*2
+kills:questKillsFor(id),progress:0,
+xp:questBaseXPFor(def),money:def.money*4
 };
 
 closeMenu();
@@ -1897,8 +1927,8 @@ html+=`
 <div>
 <b>${escapeHTML(mob.name)}</b>
 <small>Requires Level ${mob.level}</small>
-<small>Defeat ${["gorillaKing","baconKing","yeti"].includes(mob.id)?1:5}</small>
-<small>${(mob.xp*2*QUEST_XP_MULTIPLIER).toLocaleString()} XP</small>
+<small>Defeat ${questKillsFor(mob.id)}</small>
+<small>${(questBaseXPFor(mob)*QUEST_XP_MULTIPLIER).toLocaleString()} XP</small>
 <small>$${(mob.money*4).toLocaleString()}</small>
 </div>
 <button onclick="startQuest('${mob.id}')"
