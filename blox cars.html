@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blox Cars v2.3 — Bloodrot Mutation</title>
+<title>Blox Cars v2.4 — Titles & Leaderboards</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071727;color:white;font-family:Arial,sans-serif}
@@ -69,7 +69,7 @@ h2{margin:10px 0}
 <section id="auth">
 <div class="panel authcard">
 <h1>🚗 BLOX CARS</h1>
-<h2>Version 2.3 — Bloodrot Mutation 🩸</h2>
+<h2>Version 2.4 — Titles & Leaderboards 🏆</h2>
 <p class="small">Sign in to continue your adventure.</p>
 <input id="username" placeholder="Username" maxlength="24">
 <input id="password" placeholder="Password" type="password" maxlength="100">
@@ -117,7 +117,8 @@ h2{margin:10px 0}
 <div>💰 $<span id="money">0</span></div>
 <div>❄️ Snowflakes: <span id="flakes">0</span></div>
 <div>🩸 Bloodrot Coins: <span id="bloodrotCoins">0</span></div>
-<div>🔄 Rebirth: <span id="rebirth">0</span> / 5</div>
+<div>🔄 Rebirth: <span id="rebirth">0</span> / 10</div>
+<div>🏅 <span id="equippedTitle">No Title</span></div>
 <div>❤️ <span id="hpText"></span></div>
 <div class="bar"><div class="fill" id="hpFill"></div></div>
 <div>⚡ <span id="energyText"></span></div>
@@ -138,6 +139,8 @@ h2{margin:10px 0}
 <button onclick="openMenu('items')">🎒 Items</button>
 <button onclick="openMenu('quests')">📜 Quests</button>
 <button onclick="openMenu('rebirth')">🔄 Rebirth</button>
+<button onclick="openMenu('titles')">🏅 Titles</button>
+<button onclick="openMenu('leaderboards')">🏆 Leaderboards</button>
 <button onclick="logout()">🚪 Exit</button>
 </div>
 
@@ -169,15 +172,12 @@ E — Quest Master<br>
 <script>
 "use strict";
 
-/* ==========================================================
-   BLOX CARS VERSION 2.3
-   BLOODROT MUTATION + WINTER COLLECTION
-   ========================================================== */
+/* BLOX CARS VERSION 2.4 */
 
 const $=id=>document.getElementById(id);
 
 const MAX_LEVEL=300;
-const MAX_REBIRTHS=5;
+const MAX_REBIRTHS=10;
 const QUEST_XP_MULTIPLIER=3;
 const FUSION_DURATION_MS=10*60*1000;
 
@@ -290,7 +290,20 @@ const REBIRTHS=[
 {level:75,money:30000},
 {level:100,money:70000},
 {level:125,money:130000},
-{level:150,money:250000}
+{level:150,money:250000},
+{level:175,money:400000},
+{level:200,money:600000},
+{level:225,money:850000},
+{level:250,money:1200000},
+{level:300,money:1600000}
+];
+
+const TITLES=[
+{id:"monster",name:"Monster Hunter",description:"Defeat 100 NPCs",goal:100,stat:"npcKills"},
+{id:"bloodrot",name:"Bloodrot Master",description:"Collect 1,000 Bloodrot Coins",goal:1000,stat:"totalBloodrot"},
+{id:"fusion",name:"Fuse Master",description:"Unlock every Fusion Machine creation"},
+{id:"snow",name:"Snowflake Master",description:"Collect 1,000 Snowflakes",goal:1000,stat:"totalSnowflakes"},
+{id:"rebirth",name:"Rebirth Completer",description:"Complete all 10 rebirths",goal:10,stat:"rebirths"}
 ];
 
 let accounts={};
@@ -350,13 +363,68 @@ ownedWeapons:["karate"],ownedCars:[],
 pendingFusions:{},
 items:{},quest:null,
 boosts:{damage:0,speed:0,health:0,xp:0,money:0,luck:0},
-bossKills:{}
+bossKills:{},
+achievements:{
+npcKills:0,
+totalBloodrot:0,
+totalSnowflakes:0,
+fusionsEver:[],
+unlockedTitles:[],
+equippedTitle:null
+}
 };
 }
 
+function ensureAchievements(p){
+const a=p.achievements||{};
+
+p.achievements={
+npcKills:Number(a.npcKills)||0,
+totalBloodrot:Number(a.totalBloodrot)||0,
+totalSnowflakes:Number(a.totalSnowflakes)||0,
+fusionsEver:Array.isArray(a.fusionsEver)?a.fusionsEver:[],
+unlockedTitles:Array.isArray(a.unlockedTitles)?a.unlockedTitles:[],
+equippedTitle:a.equippedTitle||null
+};
+
+return p.achievements;
+}
+   function checkTitles(){
+if(!player)return;
+
+const a=ensureAchievements(player);
+
+for(const t of TITLES){
+const earned=t.id==="fusion"?
+FUSIONS.every(f=>a.fusionsEver.includes(f.id)):
+(t.stat==="rebirths"?player.rebirths:a[t.stat])>=t.goal;
+
+if(earned&&!a.unlockedTitles.includes(t.id)){
+a.unlockedTitles.push(t.id);
+toast("🏅 Title unlocked: "+t.name+"!");
+}
+}
+}
+
+function equipTitle(id){
+const a=ensureAchievements(player);
+
+if(id!==null&&!a.unlockedTitles.includes(id)){
+return;
+}
+
+a.equippedTitle=id;
+saveGame();
+updateHUD();
+openMenu("titles");
+}
+
 function safeParse(text,fallback){
-try{return JSON.parse(text)||fallback}
-catch{return fallback}
+try{
+return JSON.parse(text)||fallback;
+}catch{
+return fallback;
+}
 }
 
 function loadAccounts(){
@@ -366,12 +434,15 @@ accounts=safeParse(localStorage.getItem(ACCOUNT_KEY),{});
 function saveAccounts(){
 try{
 localStorage.setItem(ACCOUNT_KEY,JSON.stringify(accounts));
-}catch(e){console.warn(e)}
+}catch(e){
+console.warn(e);
+}
 }
 
 function saveGame(){
 if(!player||!currentUsername)return;
 if(!accounts[currentUsername])return;
+
 accounts[currentUsername].save=JSON.parse(JSON.stringify(player));
 saveAccounts();
 }
@@ -379,14 +450,22 @@ saveAccounts();
 function randomHex(){
 const bytes=new Uint8Array(16);
 crypto.getRandomValues(bytes);
-return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+
+return Array.from(
+bytes,
+b=>b.toString(16).padStart(2,"0")
+).join("");
 }
 
 async function hashPassword(password,salt){
 const encoder=new TextEncoder();
 
 const key=await crypto.subtle.importKey(
-"raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]
+"raw",
+encoder.encode(password),
+"PBKDF2",
+false,
+["deriveBits"]
 );
 
 const bits=await crypto.subtle.deriveBits({
@@ -396,18 +475,26 @@ iterations:120000,
 hash:"SHA-256"
 },key,256);
 
-return Array.from(new Uint8Array(bits),
-b=>b.toString(16).padStart(2,"0")).join("");
+return Array.from(
+new Uint8Array(bits),
+b=>b.toString(16).padStart(2,"0")
+).join("");
 }
 
-/* ACCOUNTS */
+/* ==========================================================
+   SIGN UP AND SIGN IN
+   ========================================================== */
 
 function setAuthMode(value){
 signInMode=value;
+
 $("signupFields").classList.toggle("hidden",value);
 $("authSubmit").textContent=value?"Sign In":"Create Account";
+
 $("authToggle").textContent=value?
-"Create Account":"Already have an account? Sign In";
+"Create Account":
+"Already have an account? Sign In";
+
 $("authError").textContent="";
 }
 
@@ -422,10 +509,12 @@ if(name.length<3){
 error.textContent="Username must have 3 characters.";
 return;
 }
-   if(password.length<6){
+
+if(password.length<6){
 error.textContent="Password must have 6 characters.";
 return;
 }
+
 if(!crypto.subtle){
 error.textContent="Use HTTPS or localhost for account login.";
 return;
@@ -436,13 +525,19 @@ $("authSubmit").disabled=true;
 try{
 if(signInMode){
 const account=accounts[name];
-if(!account){error.textContent="Account not found.";return}
+
+if(!account){
+error.textContent="Account not found.";
+return;
+}
 
 const hash=await hashPassword(password,account.salt);
+
 if(hash!==account.hash){
 error.textContent="Incorrect password.";
 return;
 }
+
 enterGame(name);
 }else{
 if(accounts[name]){
@@ -454,8 +549,13 @@ const salt=randomHex();
 const hash=await hashPassword(password,salt);
 
 accounts[name]={
-salt,hash,
-save:newPlayer(name,$("country").value,$("religion").value)
+salt,
+hash,
+save:newPlayer(
+name,
+$("country").value,
+$("religion").value
+)
 };
 
 saveAccounts();
@@ -475,6 +575,10 @@ $("error").classList.remove("hidden");
 $("auth").classList.add("hidden");
 }
 
+/* ==========================================================
+   PLAYER POSITION MIGRATION
+   ========================================================== */
+
 function migratePlayerPosition(){
 if(player.mapVersion===2)return;
 
@@ -489,13 +593,17 @@ let closest=Infinity;
 
 for(const island of previous){
 const d=Math.abs(player.x-island.x);
+
 if(d<closest){
 closest=d;
 oldIsland=island;
 }
 }
 
-const newIsland=ISLANDS.find(i=>i.id===oldIsland.id);
+const newIsland=ISLANDS.find(
+i=>i.id===oldIsland.id
+);
+
 player.x=newIsland.x+(player.x-oldIsland.x)*3;
 player.z=(player.z||0)*3;
 
@@ -503,31 +611,63 @@ player.x=Math.max(
 newIsland.x-ISLAND_EDGE,
 Math.min(newIsland.x+ISLAND_EDGE,player.x)
 );
-player.z=Math.max(-ISLAND_EDGE,Math.min(ISLAND_EDGE,player.z));
+
+player.z=Math.max(
+-ISLAND_EDGE,
+Math.min(ISLAND_EDGE,player.z)
+);
+
 player.mapVersion=2;
 }
 
+/* ==========================================================
+   ENTER GAME
+   ========================================================== */
+
 function enterGame(name){
 if(typeof THREE==="undefined"){
-errorScreen("The Three.js 3D library could not load. Check your connection and reload.");
+errorScreen(
+"The Three.js 3D library could not load. Check your connection and reload."
+);
 return;
 }
 
 try{
 currentUsername=name;
-player=JSON.parse(JSON.stringify(accounts[name].save));
 
-player.stats||={melee:0,defense:0,sword:0,gun:0};
+player=JSON.parse(
+JSON.stringify(accounts[name].save)
+);
+
+player.stats||={
+melee:0,
+defense:0,
+sword:0,
+gun:0
+};
+
 player.items||={};
-player.boosts||={damage:0,speed:0,health:0};
+
+player.boosts||={
+damage:0,
+speed:0,
+health:0
+};
+
 player.bossKills||={};
 player.ownedWeapons||=[];
 player.ownedCars||=[];
 player.pendingFusions||={};
-player.bloodrotCoins=Number.isFinite(player.bloodrotCoins)?player.bloodrotCoins:0;
+
+player.bloodrotCoins=Number.isFinite(player.bloodrotCoins)?
+player.bloodrotCoins:0;
+
+ensureAchievements(player);
+checkTitles();
 
 if(player.quest){
 const mob=MOBS.find(m=>m.id===player.quest.id);
+
 if(mob){
 player.quest.kills=questKillsFor(mob.id);
 player.quest.xp=questBaseXPFor(mob);
@@ -544,38 +684,59 @@ if(!Number.isFinite(player.z))player.z=0;
 
 migratePlayerPosition();
 
-player.health=Math.min(maxHealth(),player.health||maxHealth());
-player.energy=Math.min(100,player.energy??100);
+player.health=Math.min(
+maxHealth(),
+player.health||maxHealth()
+);
+
+player.energy=Math.min(
+100,
+player.energy??100
+);
 
 if(!worldReady)createWorld();
 
 finishReadyFusions();
+
 rebuildPlayerModel();
 updateHotbar();
 
 $("auth").classList.add("hidden");
 
 for(const id of [
-"hud","menu","questBox","controls",
-"hotbar","attackButton","miniMap","crosshair"
+"hud",
+"menu",
+"questBox",
+"controls",
+"hotbar",
+"attackButton",
+"miniMap",
+"crosshair"
 ]){
 $(id).classList.remove("hidden");
 }
 
 sessionStorage.setItem(SESSION_KEY,name);
+
 playing=true;
 
 updateHUD();
 saveGame();
-toast("Welcome to Blox Cars v2.3!");
+
+toast("Welcome to Blox Cars v2.4!");
 }catch(e){
 console.error(e);
 errorScreen(e.message);
 }
 }
 
+/* ==========================================================
+   LOG OUT
+   ========================================================== */
+
 function logout(){
 saveGame();
+
 playing=false;
 player=null;
 currentUsername=null;
@@ -584,8 +745,14 @@ sessionStorage.removeItem(SESSION_KEY);
 $("auth").classList.remove("hidden");
 
 for(const id of [
-"hud","menu","questBox","controls",
-"hotbar","attackButton","miniMap","crosshair"
+"hud",
+"menu",
+"questBox",
+"controls",
+"hotbar",
+"attackButton",
+"miniMap",
+"crosshair"
 ]){
 $(id).classList.add("hidden");
 }
@@ -593,7 +760,9 @@ $(id).classList.add("hidden");
 closeMenu();
 }
 
-/* XP AND STATS */
+/* ==========================================================
+   XP AND STATS
+   ========================================================== */
 
 function xpNeeded(level){
 return Math.floor(220+level*level*16);
@@ -605,6 +774,7 @@ return !!player&&Date.now()<(player.boosts[type]||0);
 
 function maxHealth(){
 if(!player)return 100;
+
 return Math.floor(
 (100+player.stats.defense*12)*
 (1+player.rebirths*.2)*
@@ -613,8 +783,9 @@ return Math.floor(
 }
 
 function damageMultiplier(){
-return (1+player.rebirths*.2)*
-(boosted("damage")?1.5:1);
+return (
+1+player.rebirths*.2
+)*(boosted("damage")?1.5:1);
 }
 
 function playerSpeed(){
@@ -622,94 +793,156 @@ let speed=20;
 
 if(player.car){
 const car=CARS.find(c=>c.id===player.car);
-if(car)speed=car.speed;
+
+if(car){
+speed=car.speed;
+}
 }
 
-if(boosted("speed"))speed*=1.5;
+if(boosted("speed")){
+speed*=1.5;
+}
+
 return speed;
 }
 
 function gainXP(amount){
 if(player.level>=MAX_LEVEL)return;
 
-player.xp+=Math.floor(amount*(boosted("xp")?2:1));
+player.xp+=Math.floor(
+amount*(boosted("xp")?2:1)
+);
 
-while(player.level<MAX_LEVEL&&player.xp>=xpNeeded(player.level)){
+while(
+player.level<MAX_LEVEL&&
+player.xp>=xpNeeded(player.level)
+){
 player.xp-=xpNeeded(player.level);
 player.level++;
 player.statPoints+=3;
 player.health=maxHealth();
 player.energy=100;
+
 toast("⭐ LEVEL UP! Level "+player.level+"!");
 }
 
-if(player.level>=MAX_LEVEL)player.xp=0;
+if(player.level>=MAX_LEVEL){
+player.xp=0;
+}
 }
 
 function escapeHTML(s){
-return String(s).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",
-'"':"&quot;","'":"&#39;"
-})[c]);
+return String(s).replace(
+/[&<>"']/g,
+c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+})[c]
+);
 }
 
 function toast(message){
 $("notice").textContent=message;
+
 clearTimeout(toastTimer);
-toastTimer=setTimeout(()=>$("notice").textContent="",3000);
+
+toastTimer=setTimeout(()=>{
+$("notice").textContent="";
+},3000);
 }
+
+/* ==========================================================
+   HUD
+   ========================================================== */
 
 function updateHUD(){
 if(!player)return;
 
 $("playerName").textContent=player.username;
 $("level").textContent=player.level;
-$("money").textContent=Math.floor(player.money).toLocaleString();
+
+$("money").textContent=
+Math.floor(player.money).toLocaleString();
+
 $("flakes").textContent=player.snowflakes;
 $("bloodrotCoins").textContent=player.bloodrotCoins;
 $("rebirth").textContent=player.rebirths;
 
-$("hpText").textContent=Math.ceil(player.health)+" / "+maxHealth();
-$("energyText").textContent=Math.ceil(player.energy)+" / 100";
+$("equippedTitle").textContent=
+TITLES.find(
+t=>t.id===player.achievements?.equippedTitle
+)?.name||"No Title";
+
+$("hpText").textContent=
+Math.ceil(player.health)+" / "+maxHealth();
+
+$("energyText").textContent=
+Math.ceil(player.energy)+" / 100";
 
 const needed=xpNeeded(player.level);
 
-$("xpText").textContent=player.level===MAX_LEVEL?
-"MAX LEVEL":Math.floor(player.xp)+" / "+needed;
+$("xpText").textContent=
+player.level===MAX_LEVEL?
+"MAX LEVEL":
+Math.floor(player.xp)+" / "+needed;
 
-$("hpFill").style.width=Math.max(0,player.health/maxHealth()*100)+"%";
-$("energyFill").style.width=Math.max(0,player.energy)+"%";
-$("xpFill").style.width=(player.level===MAX_LEVEL?100:player.xp/needed*100)+"%";
+$("hpFill").style.width=
+Math.max(0,player.health/maxHealth()*100)+"%";
+
+$("energyFill").style.width=
+Math.max(0,player.energy)+"%";
+
+$("xpFill").style.width=
+(player.level===MAX_LEVEL?
+100:
+player.xp/needed*100)+"%";
 
 if(player.quest){
 const q=player.quest;
+
 $("questBox").innerHTML=
 "<b>📜 "+escapeHTML(q.name)+" Quest</b><br>"+
 "Progress: "+q.progress+"/"+q.kills+"<br>"+
-"Reward: "+(q.xp*QUEST_XP_MULTIPLIER).toLocaleString()+" XP";
+"Reward: "+
+(q.xp*QUEST_XP_MULTIPLIER).toLocaleString()+
+" XP";
 }else{
 $("questBox").innerHTML=
-"<b>📜 No Active Quest</b><br>Find a Quest Master and press E.";
+"<b>📜 No Active Quest</b><br>"+
+"Find a Quest Master and press E.";
 }
 }
 
-/* THREE.JS HELPERS */
+/* ==========================================================
+   THREE.JS HELPERS
+   ========================================================== */
 
 function mat(color,metal=0){
 return new THREE.MeshStandardMaterial({
-color,roughness:.68,metalness:metal
+color,
+roughness:.68,
+metalness:metal
 });
 }
 
-function box(parent,w,h,d,color,x=0,y=0,z=0,metal=0){
+function box(
+parent,w,h,d,color,
+x=0,y=0,z=0,metal=0
+){
 const mesh=new THREE.Mesh(
 new THREE.BoxGeometry(w,h,d),
 mat(color,metal)
 );
+
 mesh.position.set(x,y,z);
 mesh.castShadow=true;
 mesh.receiveShadow=true;
+
 parent.add(mesh);
+
 return mesh;
 }
 
@@ -718,42 +951,60 @@ const mesh=new THREE.Mesh(
 new THREE.SphereGeometry(r,14,11),
 mat(color)
 );
+
 mesh.position.set(x,y,z);
 mesh.castShadow=true;
+
 parent.add(mesh);
+
 return mesh;
 }
 
-function cylinder(parent,r1,r2,h,color,x=0,y=0,z=0){
+function cylinder(
+parent,r1,r2,h,color,
+x=0,y=0,z=0
+){
 const mesh=new THREE.Mesh(
 new THREE.CylinderGeometry(r1,r2,h,12),
 mat(color)
 );
+
 mesh.position.set(x,y,z);
 mesh.castShadow=true;
+
 parent.add(mesh);
+
 return mesh;
 }
 
-function cone(parent,r,h,color,x=0,y=0,z=0){
+function cone(
+parent,r,h,color,
+x=0,y=0,z=0
+){
 const mesh=new THREE.Mesh(
 new THREE.ConeGeometry(r,h,9),
 mat(color)
 );
+
 mesh.position.set(x,y,z);
 mesh.castShadow=true;
+
 parent.add(mesh);
+
 return mesh;
 }
 
 function label(parent,text,y=13){
 const canvas=document.createElement("canvas");
+
 canvas.width=512;
 canvas.height=100;
 
 const c=canvas.getContext("2d");
+
 c.fillStyle="#10253bdc";
 c.fillRect(0,0,512,100);
+
 c.fillStyle="#fff";
 c.font="bold 34px Arial";
 c.textAlign="center";
@@ -769,168 +1020,334 @@ depthTest:false
 
 sprite.position.y=y;
 sprite.scale.set(17,3.2,1);
+
 parent.add(sprite);
 }
 
-/* ANIMATED AVATAR */
+/* ==========================================================
+   ANIMATED PLAYER AVATAR
+   ========================================================== */
 
-function createAvatar(color=0x338ce9,kind="player"){
+function createAvatar(
+color=0x338ce9,
+kind="player"
+){
 const root=new THREE.Group();
 const body=new THREE.Group();
+
 root.add(body);
 
-const skin=kind==="snow"?0xffffff:0xf2c38b;
+const skin=kind==="snow"?
+0xffffff:
+0xf2c38b;
 
 box(body,3.8,4.3,2.4,color,0,5,0);
+
 box(body,2.8,2.7,2.7,skin,0,8.6,0);
+
 box(body,3,.7,2.9,0x1b293d,0,10.5,0);
 
 box(body,.35,.35,.2,0x151515,-.65,9.1,1.38);
 box(body,.35,.35,.2,0x151515,.65,9.1,1.38);
 
+/* LEFT ARM */
+
 const leftArm=new THREE.Group();
 leftArm.position.set(-2.7,7,0);
+
 box(leftArm,1.3,4,1.5,skin,0,-2,0);
+
 body.add(leftArm);
+
+/* RIGHT ARM */
 
 const rightArm=new THREE.Group();
 rightArm.position.set(2.7,7,0);
+
 box(rightArm,1.3,4,1.5,skin,0,-2,0);
+
 body.add(rightArm);
+
+/* LEFT LEG */
 
 const leftLeg=new THREE.Group();
 leftLeg.position.set(-1,3.3,0);
-box(leftLeg,1.4,3.3,1.6,0x1a355c,0,-1.65,0);
+
+box(
+leftLeg,
+1.4,3.3,1.6,
+0x1a355c,
+0,-1.65,0
+);
+
 body.add(leftLeg);
+
+/* RIGHT LEG */
 
 const rightLeg=new THREE.Group();
 rightLeg.position.set(1,3.3,0);
-box(rightLeg,1.4,3.3,1.6,0x1a355c,0,-1.65,0);
+
+box(
+rightLeg,
+1.4,3.3,1.6,
+0x1a355c,
+0,-1.65,0
+);
+
 body.add(rightLeg);
+
+/* KING CROWN */
 
 if(kind==="king"){
 box(body,3.2,.8,3.2,0xffd436,0,10.9,0);
+
 for(let i=-1;i<=1;i++){
 cone(body,.65,2,0xffd436,i,12,0);
 }
 }
+
+/* SNOWMAN */
 
 if(kind==="snow"){
 sphere(body,2.7,0xffffff,0,5,0);
 sphere(body,2,0xffffff,0,8.6,0);
 }
 
-return{root,body,leftArm,rightArm,leftLeg,rightLeg};
+return{
+root,
+body,
+leftArm,
+rightArm,
+leftLeg,
+rightLeg
+};
 }
 
-/* WEAPONS */
+/* ==========================================================
+   WEAPON MODELS
+   ========================================================== */
 
 function createWeapon(id){
 const g=new THREE.Group();
+
+/* KARATE */
 
 if(id==="karate"){
 sphere(g,1.2,0xffa52b,0,1,0);
 sphere(g,.7,0xffe966,0,1.2,0);
 }
 
+/* KNIFE */
+
 if(id==="knife"){
 cylinder(g,.2,.2,2,0x292525,0,-1,0);
-box(g,.3,3.2,.15,0xdbe8f0,0,1.6,0,.6);
+
+box(
+g,.3,3.2,.15,
+0xdbe8f0,
+0,1.6,0,.6
+);
 }
 
+/* KATANA */
+
 if(id==="katana"){
-cylinder(g,.3,.3,3.4,0x262626,0,-1,0);
+cylinder(
+g,.3,.3,3.4,
+0x262626,
+0,-1,0
+);
+
 box(g,2,.3,.5,0xc5a75f,0,.8,0);
-const blade=box(g,.3,8,.17,0xe4f3fa,0,5,0,.7);
+
+const blade=box(
+g,.3,8,.17,
+0xe4f3fa,
+0,5,0,.7
+);
+
 blade.rotation.z=-.05;
 }
 
+/* SCYTHE */
+
 if(id==="scythe"){
-cylinder(g,.24,.24,11,0x513522,0,3,0);
-const blade=box(g,6,.4,.45,0xd3e4eb,-2.4,8.5,0,.6);
+cylinder(
+g,.24,.24,11,
+0x513522,
+0,3,0
+);
+
+const blade=box(
+g,6,.4,.45,
+0xd3e4eb,
+-2.4,8.5,0,.6
+);
+
 blade.rotation.z=.5;
 }
 
+/* REVOLVER */
+
 if(id==="revolver"){
-box(g,1.5,1.3,4,0x4a515c,0,2,1,.5);
-cylinder(g,.8,.8,1.4,0x87929b,0,2.2,0);
-const barrel=cylinder(g,.35,.35,4,0x293038,0,2.2,3);
+box(
+g,1.5,1.3,4,
+0x4a515c,
+0,2,1,.5
+);
+
+cylinder(
+g,.8,.8,1.4,
+0x87929b,
+0,2.2,0
+);
+
+const barrel=cylinder(
+g,.35,.35,4,
+0x293038,
+0,2.2,3
+);
+
 barrel.rotation.x=Math.PI/2;
+
 box(g,.8,2,1,0x63412e,0,.7,-1);
 }
 
+/* SNIPER */
+
 if(id==="sniper"){
-box(g,1.4,1.5,9,0x272e34,0,2,1,.5);
-const barrel=cylinder(g,.3,.3,10,0x65747e,0,2.3,8);
+box(
+g,1.4,1.5,9,
+0x272e34,
+0,2,1,.5
+);
+
+const barrel=cylinder(
+g,.3,.3,10,
+0x65747e,
+0,2.3,8
+);
+
 barrel.rotation.x=Math.PI/2;
-const scope=cylinder(g,.6,.6,3.5,0x111a22,0,3.6,0);
+
+const scope=cylinder(
+g,.6,.6,3.5,
+0x111a22,
+0,3.6,0
+);
+
 scope.rotation.x=Math.PI/2;
+
 box(g,.6,2.2,3,0x775c3f,0,.7,-2);
 }
-
-if(["thunderBlade","infernoBlade","frozenKatana","shadowScythe"].includes(id)){
-const colors={thunderBlade:0x17d9ff,infernoBlade:0xff6220,frozenKatana:0x9cf8ff,shadowScythe:0x9a3bff};
+   if(["thunderBlade","infernoBlade","frozenKatana","shadowScythe"].includes(id)){
+const colors={
+thunderBlade:0x17d9ff,
+infernoBlade:0xff6220,
+frozenKatana:0x9cf8ff,
+shadowScythe:0x9a3bff
+};
 const color=colors[id];
 cylinder(g,.28,.28,3,0x242a3c,0,-.8,0);
 box(g,2.5,.35,.7,0xf7d77f,0,.65,0);
-const blade=box(g,id==="shadowScythe"?5:.65,id==="shadowScythe"?1:9,.4,color,id==="shadowScythe"?-2:0,id==="shadowScythe"?9:5,0,.6);
+const blade=box(
+g,
+id==="shadowScythe"?5:.65,
+id==="shadowScythe"?1:9,
+.4,color,
+id==="shadowScythe"?-2:0,
+id==="shadowScythe"?9:5,0,.6
+);
 if(id==="shadowScythe"){
 cylinder(g,.23,.23,11,0x251b36,0,3,0);
 blade.rotation.z=.5;
 }
 const shine=new THREE.PointLight(color,2.2,20);
-shine.position.y=5;g.add(shine);
-for(let i=0;i<4;i++)sphere(g,.27,color,Math.sin(i*1.57)*1.2,3+i*1.4,0);
+shine.position.y=5;
+g.add(shine);
+for(let i=0;i<4;i++){
+sphere(g,.27,color,Math.sin(i*1.57)*1.2,3+i*1.4,0);
+}
 }
 
 if(["plasmaBlaster","cosmicRifle","goldenRevolver"].includes(id)){
-const color=id==="goldenRevolver"?0xffd133:id==="cosmicRifle"?0x9848ff:0x25ddff;
+const color=id==="goldenRevolver"?0xffd133:
+id==="cosmicRifle"?0x9848ff:0x25ddff;
 const length=id==="cosmicRifle"?11:5;
 box(g,1.7,1.5,length,0x1a2338,0,2,1,.6);
 box(g,1.15,.65,length*.75,color,0,2.5,1,.7);
 const barrel=cylinder(g,.5,.5,length*.8,color,0,2.1,length*.6);
 barrel.rotation.x=Math.PI/2;
 box(g,.8,2.2,1,0x323849,0,.5,-1);
-const light=new THREE.PointLight(color,2,22);light.position.set(0,3,3);g.add(light);
+const light=new THREE.PointLight(color,2,22);
+light.position.set(0,3,3);
+g.add(light);
 }
 
 if(["electricCombat","thunderDragon"].includes(id)){
 const color=id==="thunderDragon"?0xffb300:0x10d9ff;
 sphere(g,1.5,color,0,1.3,0);
 for(let a=0;a<6;a++){
-const o=sphere(g,.33,id==="thunderDragon"?0xffeaa7:0xffffff,Math.cos(a)*1.4,1.2+Math.sin(a)*1.4,.3);
+const o=sphere(
+g,.33,
+id==="thunderDragon"?0xffeaa7:0xffffff,
+Math.cos(a)*1.4,
+1.2+Math.sin(a)*1.4,.3
+);
 o.scale.y=2;
 }
-const light=new THREE.PointLight(color,2,18);light.position.y=1;g.add(light);
+const light=new THREE.PointLight(color,2,18);
+light.position.y=1;
+g.add(light);
 }
 
 if(["snowSaber","crystalBlade","blizzardScythe","frostEmperor"].includes(id)){
-const color=id==="frostEmperor"?0xc9f8ff:id==="crystalBlade"?0x50baff:0x9ceaff;
+const color=id==="frostEmperor"?0xc9f8ff:
+id==="crystalBlade"?0x50baff:0x9ceaff;
 cylinder(g,.29,.29,3,0x18344e,0,-.8,0);
 box(g,2.6,.35,.7,0xe8faff,0,.65,0);
 const scythe=id==="blizzardScythe";
-const blade=box(g,scythe?6:.7,scythe?.8:10,.55,color,scythe?-2.4:0,scythe?9:5.5,0,.6);
-if(scythe){cylinder(g,.24,.24,11,0x1a3d58,0,3,0);blade.rotation.z=.45;}
-for(let i=0;i<6;i++)sphere(g,.27,0xffffff,Math.sin(i*1.4),2+i*1.1,.6);
-const light=new THREE.PointLight(color,2.4,24);light.position.y=6;g.add(light);
+const blade=box(
+g,scythe?6:.7,scythe?.8:10,.55,color,
+scythe?-2.4:0,scythe?9:5.5,0,.6
+);
+if(scythe){
+cylinder(g,.24,.24,11,0x1a3d58,0,3,0);
+blade.rotation.z=.45;
+}
+for(let i=0;i<6;i++){
+sphere(g,.27,0xffffff,Math.sin(i*1.4),2+i*1.1,.6);
+}
+const light=new THREE.PointLight(color,2.4,24);
+light.position.y=6;
+g.add(light);
 }
 
 if(["iceRevolver","snowstormRifle","crystalSniper"].includes(id)){
-const long=id!=="iceRevolver", length=long?12:5;
+const long=id!=="iceRevolver";
+const length=long?12:5;
 box(g,1.5,1.6,length,0x16425e,0,2,1,.55);
 box(g,1.6,.7,length*.8,0x9cfcff,0,2.7,1,.45);
 const barrel=cylinder(g,.38,.38,length,0xc0f6ff,0,2.2,length*.6);
 barrel.rotation.x=Math.PI/2;
 box(g,.8,2.2,1,0x2a5168,0,.5,-1);
-if(id==="crystalSniper")box(g,1.5,.7,3,0x3eaeff,0,3.8,0);
-const light=new THREE.PointLight(0x5ee4ff,2.2,20);light.position.set(0,3,4);g.add(light);
+if(id==="crystalSniper"){
+box(g,1.5,.7,3,0x3eaeff,0,3.8,0);
+}
+const light=new THREE.PointLight(0x5ee4ff,2.2,20);
+light.position.set(0,3,4);
+g.add(light);
 }
 
 if(["frostCombat","blizzardDragon"].includes(id)){
 const color=id==="blizzardDragon"?0x3dc7ff:0xb9faff;
 sphere(g,1.6,color,0,1.2,0);
-for(let a=0;a<8;a++)sphere(g,.33,0xffffff,Math.cos(a)*1.7,1.2+Math.sin(a)*1.7,.3);
-const light=new THREE.PointLight(color,3,23);light.position.y=1;g.add(light);
+for(let a=0;a<8;a++){
+sphere(g,.33,0xffffff,Math.cos(a)*1.7,1.2+Math.sin(a)*1.7,.3);
+}
+const light=new THREE.PointLight(color,3,23);
+light.position.y=1;
+g.add(light);
 }
 
 return g;
@@ -965,12 +1382,14 @@ box(g,6,3.3,.5,0x747b73,0,5,-6);
 }
 
 if(["lamborghini","ruserginhi","slaperginhi"].includes(id)){
-const color=id==="lamborghini"?0xff3030:id==="ruserginhi"?0xe4b12d:0x9941ec;
+const color=id==="lamborghini"?0xff3030:
+id==="ruserginhi"?0xe4b12d:0x9941ec;
 box(g,7,1.8,14,color,0,2,0,.65);
 box(g,6,1.6,6,0x1e3147,0,3.5,1);
 box(g,7.8,.3,3,0x1b1d24,0,2,-6);
 box(g,1,.5,2,0xeaf8ff,-2.4,2.6,6.6);
 box(g,1,.5,2,0xeaf8ff,2.4,2.6,6.6);
+
 if(id==="ruserginhi"){
 box(g,6,3,5,0xffd45d,0,5,-1);
 box(g,5.6,1,4,0x74c9ff,0,5,1.5);
@@ -987,7 +1406,9 @@ box(g,7,3,15,flyingCar?0x00a9da:0xd72828,0,3,0,.4);
 box(g,7,4,6,flyingCar?0x28c5f4:0xf44949,0,5,3);
 box(g,6.7,1.8,.2,0x7ee0ff,0,5.8,6.1);
 box(g,6,1,5,0xb8b8ba,0,6,-3);
-for(let i=0;i<4;i++)box(g,.42,.42,8,0xdce6ee,-2.2+i*1.45,6.8,-3);
+for(let i=0;i<4;i++){
+box(g,.42,.42,8,0xdce6ee,-2.2+i*1.45,6.8,-3);
+}
 box(g,2,1,2,0x1778f9,-2,7,3);
 box(g,2,1,2,0xffc22e,2,7,3);
 if(flyingCar){
@@ -1002,13 +1423,17 @@ const color=id==="iceTitan"?0x3163a9:0x88dfff;
 box(g,truck?9:7,truck?4:2.2,truck?17:15,color,0,truck?4:2.6,0,.5);
 box(g,truck?8:6,truck?3:2,truck?7:6,0x1c516f,0,truck?6.5:4,2);
 box(g,truck?9:8,.5,3,0xcafaff,0,truck?7:3.5,-6);
-for(let i=-2;i<=2;i++)sphere(g,.48,0xfaffff,i*1.4,truck?7.3:3.8,0);
+for(let i=-2;i<=2;i++){
+sphere(g,.48,0xfaffff,i*1.4,truck?7.3:3.8,0);
+}
 if(id==="frostFlyer"){
 box(g,25,.5,4,0xb8f4ff,0,3.7,-1);
 box(g,9,.5,3,0x2dafff,0,5,-6);
 }
 if(truck)box(g,8,1,3,0xeafaff,0,8,-5);
-const light=new THREE.PointLight(0x9befff,2,30);light.position.y=6;g.add(light);
+const light=new THREE.PointLight(0x9befff,2,30);
+light.position.y=6;
+g.add(light);
 }
 
 if(!["flyer","frostFlyer"].includes(id)){
@@ -1059,7 +1484,6 @@ Math.abs(Math.sin(walkTime))*.15:0;
 
 if(attackTime>0){
 attackTime=Math.max(0,attackTime-dt*4.5);
-
 const progress=1-attackTime;
 const strike=Math.sin(progress*Math.PI);
 
@@ -1077,12 +1501,11 @@ playerRig.rightArm.rotation.z=0;
 }
 }
 
-/* WORLD GEOMETRY */
+/* WORLD */
 
 function createTree(parent,x,z,color){
 const g=new THREE.Group();
 g.position.set(x,0,z);
-
 cylinder(g,.9,1.2,7,0x6e4a2c,0,3.5,0);
 cone(g,7,11,color,0,10,0);
 cone(g,5.8,10,color,0,15,0);
@@ -1100,20 +1523,19 @@ box(group,ISLAND_SIZE,4,ISLAND_SIZE,island.color,0,-2,0);
 for(let i=0;i<45;i++){
 const x=(Math.random()-.5)*(ISLAND_SIZE-50);
 const z=(Math.random()-.5)*(ISLAND_SIZE-50);
-
 if(Math.abs(x)<60&&Math.abs(z)<60)continue;
 
 const color=island.id==="jungle"?0x1e8545:
 island.id==="benge"?0x858c3b:
 island.id==="volcano"?0xd15822:
 island.id==="galaxy"?0x8e67db:0xe7f9ff;
-
 createTree(group,x,z,color);
 }
 
 if(island.id==="volcano"){
 for(let i=0;i<25;i++){
-const x=(Math.random()-.5)*620,z=(Math.random()-.5)*620;
+const x=(Math.random()-.5)*620;
+const z=(Math.random()-.5)*620;
 cone(group,6+Math.random()*10,18+Math.random()*30,0x312b2b,x,11,z);
 sphere(group,3,0xff521f,x,5,z);
 }
@@ -1121,16 +1543,23 @@ sphere(group,3,0xff521f,x,5,z);
 
 if(island.id==="sky"){
 for(let i=0;i<35;i++){
-const x=(Math.random()-.5)*600,z=(Math.random()-.5)*600;
+const x=(Math.random()-.5)*600;
+const z=(Math.random()-.5)*600;
 sphere(group,8,0xffffff,x,9+Math.random()*16,z);
 }
 }
 
 if(island.id==="galaxy"){
 for(let i=0;i<38;i++){
-const x=(Math.random()-.5)*620,z=(Math.random()-.5)*620;
-const crystal=cone(group,4+Math.random()*5,12+Math.random()*19,
-i%2?0xb77dff:0x66f4ff,x,9,z);
+const x=(Math.random()-.5)*620;
+const z=(Math.random()-.5)*620;
+const crystal=cone(
+group,
+4+Math.random()*5,
+12+Math.random()*19,
+i%2?0xb77dff:0x66f4ff,
+x,9,z
+);
 crystal.rotation.z=(Math.random()-.5)*.25;
 }
 }
@@ -1163,7 +1592,11 @@ model:npc.root
 for(const def of MOBS){
 const island=ISLANDS.find(i=>i.id===def.island);
 const index=MOBS.filter(m=>m.island===def.island).indexOf(def);
-const isIslandBoss=["gorillaKing","baconKing","yeti","volcanoKing","stormKing","galaxyEmperor"].includes(def.id);
+const isIslandBoss=[
+"gorillaKing","baconKing","yeti",
+"volcanoKing","stormKing","galaxyEmperor"
+].includes(def.id);
+
 const count=isIslandBoss?1:9;
 
 for(let n=0;n<count;n++){
@@ -1190,8 +1623,10 @@ scene.add(rig.root);
 
 mobs.push({
 def,x,z,homeX:x,homeZ:z,
-hp:def.hp,alive:true,
-model:rig.root,rig,
+hp:def.hp,
+alive:true,
+model:rig.root,
+rig,
 nextAttack:0,
 respawnAt:0
 });
@@ -1199,13 +1634,17 @@ respawnAt:0
 }
 }
 
-/* WINTER EVENT */
+/* WINTER DATES */
 
 function riyadhParts(){
 const parts=new Intl.DateTimeFormat("en-US",{
 timeZone:"Asia/Riyadh",
-year:"numeric",month:"2-digit",day:"2-digit",
-hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+year:"numeric",
+month:"2-digit",
+day:"2-digit",
+hour:"2-digit",
+minute:"2-digit",
+hourCycle:"h23"
 }).formatToParts(new Date());
 
 return Object.fromEntries(parts.map(p=>[p.type,p.value]));
@@ -1230,12 +1669,30 @@ return Number(riyadhParts().minute)<5;
 
 function resetBloodrotDrop(drop){
 const island=ISLANDS.find(i=>i.id===drop.island);
-const playerHere=player&&Math.abs(player.x-island.x)<ISLAND_EDGE&&Math.abs(player.z-island.z)<ISLAND_EDGE;
+
+const playerHere=player&&
+Math.abs(player.x-island.x)<ISLAND_EDGE&&
+Math.abs(player.z-island.z)<ISLAND_EDGE;
+
 const centerX=playerHere?player.x:island.x;
 const centerZ=playerHere?player.z:island.z;
 
-drop.x=Math.max(island.x-ISLAND_EDGE+12,Math.min(island.x+ISLAND_EDGE-12,centerX+(Math.random()-.5)*140));
-drop.z=Math.max(-ISLAND_EDGE+12,Math.min(ISLAND_EDGE-12,centerZ+(Math.random()-.5)*140));
+drop.x=Math.max(
+island.x-ISLAND_EDGE+12,
+Math.min(
+island.x+ISLAND_EDGE-12,
+centerX+(Math.random()-.5)*140
+)
+);
+
+drop.z=Math.max(
+-ISLAND_EDGE+12,
+Math.min(
+ISLAND_EDGE-12,
+centerZ+(Math.random()-.5)*140
+)
+);
+
 drop.y=24+Math.random()*28;
 drop.model.position.set(drop.x,drop.y,drop.z);
 drop.collected=false;
@@ -1282,7 +1739,8 @@ bloodrotDrops.push(drop);
 }
 }
 }
-   function updateBloodrot(dt,time){
+
+function updateBloodrot(dt,time){
 const active=bloodrotActive();
 const hour=bossHour();
 
@@ -1298,7 +1756,9 @@ scene.fog.color.setHex(active?0x70263f:0x8bd5ff);
 
 if(active&&hour!==lastBloodrotHour){
 lastBloodrotHour=hour;
-for(const drop of bloodrotDrops)resetBloodrotDrop(drop);
+for(const drop of bloodrotDrops){
+resetBloodrotDrop(drop);
+}
 }
 
 for(const drop of bloodrotDrops){
@@ -1317,11 +1777,13 @@ resetBloodrotDrop(drop);
 
 drop.model.visible=true;
 drop.y=Math.max(1.8,drop.y-dt*18);
+
 drop.model.position.set(
 drop.x,
 drop.y+Math.sin(time*.003+drop.x)*.25,
 drop.z
 );
+
 drop.model.rotation.y+=dt*2.5;
 
 if(drop.y<=2&&distance(player,drop)<8){
@@ -1329,6 +1791,9 @@ drop.collected=true;
 drop.respawnAt=time+1000;
 drop.model.visible=false;
 player.bloodrotCoins++;
+
+ensureAchievements(player).totalBloodrot++;
+checkTitles();
 
 if(player.bloodrotCoins%10===0){
 toast("🩸 "+player.bloodrotCoins+" Bloodrot Coins! 100 for a spin!");
@@ -1351,7 +1816,9 @@ const chosen=types[Math.floor(Math.random()*types.length)];
 
 player.boosts[chosen]=Date.now()+10*60*1000;
 
-if(chosen==="health")player.health=maxHealth();
+if(chosen==="health"){
+player.health=maxHealth();
+}
 
 saveGame();
 openMenu("bloodrot");
@@ -1369,9 +1836,7 @@ group.position.set(island.x,0,0);
 for(let i=0;i<100;i++){
 const x=(Math.random()-.5)*(ISLAND_SIZE-40);
 const z=(Math.random()-.5)*(ISLAND_SIZE-40);
-
 if(Math.abs(x)<70&&Math.abs(z)<70)continue;
-
 createTree(group,x,z,0xf1fbff);
 }
 
@@ -1408,12 +1873,13 @@ updateWinterDecorations();
 
 function updateWinterDecorations(){
 const active=winterActive();
-
 if(winterState===active)return;
 
 winterState=active;
 
-for(const obj of winterObjects)obj.visible=active;
+for(const obj of winterObjects){
+obj.visible=active;
+}
 
 $("snow").classList.toggle("hidden",!active);
 $("eventBanner").classList.toggle("hidden",!active);
@@ -1427,10 +1893,7 @@ scene.background=new THREE.Color(0x8bd5ff);
 scene.fog=new THREE.Fog(0x8bd5ff,550,2500);
 
 camera=new THREE.PerspectiveCamera(
-70,
-innerWidth/innerHeight,
-.1,
-8500
+70,innerWidth/innerHeight,.1,8500
 );
 
 renderer=new THREE.WebGLRenderer({antialias:true});
@@ -1444,9 +1907,7 @@ $("game").appendChild(renderer.domElement);
 clock=new THREE.Clock();
 
 scene.add(new THREE.HemisphereLight(
-0xeaffff,
-0x47605b,
-2.1
+0xeaffff,0x47605b,2.1
 ));
 
 const sun=new THREE.DirectionalLight(0xffffff,2.2);
@@ -1495,7 +1956,6 @@ if(keys.a||keys.arrowleft)side--;
 if(keys.d||keys.arrowright)side++;
 
 walking=forward!==0||side!==0;
-
 if(!walking)return;
 
 const length=Math.hypot(forward,side);
@@ -1504,10 +1964,8 @@ side/=length;
 
 const fx=Math.sin(yaw);
 const fz=Math.cos(yaw);
-
 const rx=-Math.cos(yaw);
 const rz=Math.sin(yaw);
-
 const speed=playerSpeed()*dt;
 
 const x=player.x+(fx*forward+rx*side)*speed;
@@ -1526,7 +1984,9 @@ document.activeElement.tagName
 const key=e.key.toLowerCase();
 keys[key]=true;
 
-if(key.startsWith("arrow")||key===" ")e.preventDefault();
+if(key.startsWith("arrow")||key===" "){
+e.preventDefault();
+}
 
 if(!playing)return;
 
@@ -1537,8 +1997,12 @@ if(key==="f")attack();
 const number=Number(key);
 
 if(number>=1&&number<=9){
-const owned=WEAPONS.filter(w=>player.ownedWeapons.includes(w.id));
-if(owned[number-1])equipWeapon(owned[number-1].id);
+const owned=WEAPONS.filter(
+w=>player.ownedWeapons.includes(w.id)
+);
+if(owned[number-1]){
+equipWeapon(owned[number-1].id);
+}
 }
 
 if(key==="z")useSpecial();
@@ -1596,7 +2060,9 @@ if(playing&&!mouseDragged)attack();
 mouseDragged=false;
 });
 
-renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
+renderer.domElement.addEventListener("contextmenu",e=>{
+e.preventDefault();
+});
 }
 
 function updateCamera(dt){
@@ -1640,9 +2106,7 @@ player.energy-=15;
 
 for(let i=0;i<15;i++){
 const p=sphere(
-scene,
-.4,
-0x73eaff,
+scene,.4,0x73eaff,
 player.x+Math.sin(yaw)*i,
 1+Math.random()*3,
 player.z+Math.cos(yaw)*i
@@ -1667,7 +2131,10 @@ let closest=ISLANDS[0];
 let best=Infinity;
 
 for(const island of ISLANDS){
-const d=Math.hypot(player.x-island.x,player.z-island.z);
+const d=Math.hypot(
+player.x-island.x,
+player.z-island.z
+);
 
 if(d<best){
 best=d;
@@ -1712,12 +2179,10 @@ return false;
 
 function respawnPlayer(){
 const island=currentIsland();
-
 player.x=island.x;
 player.z=0;
 player.health=maxHealth();
 player.energy=100;
-
 toast("💀 You respawned!");
 }
 
@@ -1739,7 +2204,6 @@ const d=distance(player,mob);
 if(d<9&&d>3.3){
 mob.x+=(player.x-mob.x)/d*dt*4;
 mob.z+=(player.z-mob.z)/d*dt*4;
-
 mob.rig.leftLeg.rotation.x=Math.sin(now*.009)*.4;
 mob.rig.rightLeg.rotation.x=-Math.sin(now*.009)*.4;
 }else{
@@ -1749,14 +2213,15 @@ mob.rig.rightLeg.rotation.x=0;
 
 if(d<=3.3&&now>=mob.nextAttack){
 player.health-=Math.max(
-1,
-mob.def.damage-player.stats.defense*.4
+1,mob.def.damage-player.stats.defense*.4
 );
 
 mob.nextAttack=now+1500;
 mob.rig.rightArm.rotation.x=-1.4;
 
-if(player.health<=0)respawnPlayer();
+if(player.health<=0){
+respawnPlayer();
+}
 }else{
 mob.rig.rightArm.rotation.x*=.9;
 }
@@ -1810,7 +2275,6 @@ const reward=q.xp*QUEST_XP_MULTIPLIER;
 
 player.money+=q.money*(boosted("money")?2:1);
 gainXP(reward);
-
 player.quest=null;
 
 toast("✅ Quest complete! +"+reward+" XP!");
@@ -1818,10 +2282,15 @@ saveGame();
 }
 
 function interact(){
-const master=questMasters.find(m=>distance(player,m)<15);
+const master=questMasters.find(
+m=>distance(player,m)<15
+);
 
-if(master)openMenu("quests");
-else toast("Move closer to the Quest Master!");
+if(master){
+openMenu("quests");
+}else{
+toast("Move closer to the Quest Master!");
+}
 }
 
 /* SPECIAL ABILITIES */
@@ -1833,7 +2302,8 @@ const now=performance.now();
 const cooldown=player.car?12000:9000;
 
 if(now-lastSpecial<cooldown){
-toast("⚡ Ability ready in "+Math.ceil((cooldown-now+lastSpecial)/1000)+"s");
+toast("⚡ Ability ready in "+
+Math.ceil((cooldown-now+lastSpecial)/1000)+"s");
 return;
 }
 
@@ -1862,18 +2332,18 @@ thunderDragon:0xffd32c
 const color=colors[id]||0x48d6ff;
 
 const radius=car?30:
-(["cosmicRifle","plasmaBlaster","goldenRevolver","crystalSniper","snowstormRifle","iceRevolver"].includes(id)?75:24);
+(["cosmicRifle","plasmaBlaster","goldenRevolver",
+"crystalSniper","snowstormRifle","iceRevolver"].includes(id)?75:24);
 
 const effectDamage=Math.floor(
-(car?(id==="slaperginhi"?250:130):
+(car?
+(id==="slaperginhi"?250:130):
 (WEAPONS.find(w=>w.id===id)?.damage||22)*1.7)
 *damageMultiplier()
 );
 
 const forward=new THREE.Vector3(
-Math.sin(yaw),
-0,
-Math.cos(yaw)
+Math.sin(yaw),0,Math.cos(yaw)
 );
 
 let hits=0;
@@ -1885,9 +2355,7 @@ const d=distance(player,target);
 if(d>radius)continue;
 
 const diff=new THREE.Vector3(
-target.x-player.x,
-0,
-target.z-player.z
+target.x-player.x,0,target.z-player.z
 );
 
 if(!car&&radius>30&&d>6&&diff.normalize().dot(forward)<.35){
@@ -1898,8 +2366,11 @@ target.hp-=effectDamage;
 hits++;
 
 if(target.hp<=0){
-if(target.snowBoss)defeatBoss(target);
-else defeatMob(target);
+if(target.snowBoss){
+defeatBoss(target);
+}else{
+defeatMob(target);
+}
 }
 }
 
@@ -1908,9 +2379,7 @@ const a=i/42*Math.PI*2;
 const rad=car?6+Math.random()*14:4+Math.random()*9;
 
 const p=sphere(
-scene,
-.35+Math.random()*.4,
-color,
+scene,.35+Math.random()*.4,color,
 player.x+Math.cos(a)*rad,
 2+Math.random()*6,
 player.z+Math.sin(a)*rad
@@ -1974,7 +2443,9 @@ frostCombat:"Frozen Punch",
 blizzardDragon:"Blizzard Dragon Rampage"
 };
 
-toast("✨ "+(labels[id]||"Special Ability")+"! "+hits+" enemies hit!");
+toast("✨ "+(labels[id]||"Special Ability")+"! "+
+hits+" enemies hit!");
+
 saveGame();
 }
 
@@ -1986,14 +2457,15 @@ if(!playing||!player)return;
 const weapon=WEAPONS.find(w=>w.id===player.weapon);
 const now=performance.now();
 
-if(now-lastAttack<(weapon.type==="gun"?600:380))return;
+if(now-lastAttack<(weapon.type==="gun"?600:380)){
+return;
+}
 
 lastAttack=now;
 attackTime=1;
 
 const stat=weapon.type==="gun"?
-player.stats.gun:
-player.stats.sword;
+player.stats.gun:player.stats.sword;
 
 const damage=Math.floor(
 (weapon.damage+stat*2+player.stats.melee)*
@@ -2001,9 +2473,7 @@ damageMultiplier()
 );
 
 const forward=new THREE.Vector3(
-Math.sin(yaw),
-0,
-Math.cos(yaw)
+Math.sin(yaw),0,Math.cos(yaw)
 );
 
 let target=null;
@@ -2020,7 +2490,6 @@ mob.z-player.z
 );
 
 const d=delta.length();
-
 if(d>weapon.range)continue;
 
 if(d>3){
@@ -2043,20 +2512,20 @@ target.hp-=damage;
 
 for(let i=0;i<10;i++){
 const p=sphere(
-scene,
-.3,
-0xffda56,
+scene,.3,0xffda56,
 target.x+(Math.random()-.5)*4,
 3+Math.random()*5,
 target.z+(Math.random()-.5)*4
 );
-
 effects.push({mesh:p,life:.35});
 }
 
 if(target.hp<=0){
-if(target.snowBoss)defeatBoss(target);
-else defeatMob(target);
+if(target.snowBoss){
+defeatBoss(target);
+}else{
+defeatMob(target);
+}
 }else{
 toast("💥 "+damage+" DAMAGE!");
 }
@@ -2067,11 +2536,13 @@ mob.alive=false;
 mob.model.visible=false;
 mob.respawnAt=performance.now()+14000;
 
+ensureAchievements(player).npcKills++;
+checkTitles();
+
 player.money+=mob.def.money*(boosted("money")?2:1);
 gainXP(mob.def.xp);
 
 const item=mob.def.item;
-
 player.items[item]=(player.items[item]||0)+(boosted("luck")?2:1);
 
 if(player.quest&&player.quest.id===mob.def.id){
@@ -2093,7 +2564,6 @@ const rig=createAvatar(0xeaffff,"snow");
 
 rig.root.scale.set(2.5,2.5,2.5);
 rig.root.position.set(island.x+260,0,210);
-
 label(rig.root,"❄ SNOW BOSS ❄",13);
 
 scene.add(rig.root);
@@ -2114,7 +2584,9 @@ nextAttack:0
 
 function updateBosses(dt,now){
 if(!winterActive()){
-for(const boss of bosses)scene.remove(boss.model);
+for(const boss of bosses){
+scene.remove(boss.model);
+}
 
 bosses=[];
 lastBossHour="";
@@ -2126,7 +2598,10 @@ const hour=bossHour();
 if(hour!==lastBossHour){
 lastBossHour=hour;
 
-for(const boss of bosses)scene.remove(boss.model);
+for(const boss of bosses){
+scene.remove(boss.model);
+}
+
 bosses=[];
 
 for(const island of ISLANDS){
@@ -2154,7 +2629,9 @@ player.health-=Math.max(
 
 boss.nextAttack=now+1700;
 
-if(player.health<=0)respawnPlayer();
+if(player.health<=0){
+respawnPlayer();
+}
 }
 
 boss.model.position.set(boss.x,0,boss.z);
@@ -2177,6 +2654,10 @@ player.bossKills[key]=true;
 const flakes=25+Math.floor(Math.random()*51);
 
 player.snowflakes+=flakes;
+
+ensureAchievements(player).totalSnowflakes+=flakes;
+checkTitles();
+
 player.money+=3000;
 gainXP(2500);
 
@@ -2216,8 +2697,7 @@ toast("🎁 +50% Health!");
 saveGame();
 openMenu("shop");
 }
-
-/* SHOP */
+   /* SHOP */
 
 function equipWeapon(id){
 if(!player.ownedWeapons.includes(id)){
@@ -2385,7 +2865,9 @@ player.ownedWeapons;
 
 const index=collection.indexOf(part);
 
-if(index!==-1)collection.splice(index,1);
+if(index!==-1){
+collection.splice(index,1);
+}
 }
 
 if(player.car&&!player.ownedCars.includes(player.car)){
@@ -2429,10 +2911,19 @@ const owned=recipe.kind==="car"?
 player.ownedCars:
 player.ownedWeapons;
 
-if(!owned.includes(id))owned.push(id);
+if(!owned.includes(id)){
+owned.push(id);
+}
+
+const achievements=ensureAchievements(player);
+
+if(!achievements.fusionsEver.includes(id)){
+achievements.fusionsEver.push(id);
+}
+
+checkTitles();
 
 delete player.pendingFusions[id];
-
 changed=true;
 
 toast("🎉 Fusion finished! "+itemName(id)+" unlocked!");
@@ -2467,13 +2958,16 @@ const id=element.getAttribute("data-fusion-timer");
 const readyAt=player?.pendingFusions?.[id];
 
 if(readyAt){
-element.textContent="⏳ Fusing: "+fusionTimeLeft(readyAt)+" remaining";
+element.textContent="⏳ Fusing: "+
+fusionTimeLeft(readyAt)+" remaining";
 }
 }
 }
 
 function itemName(id){
-return [...WEAPONS,...CARS].find(item=>item.id===id)?.name||id;
+return [...WEAPONS,...CARS].find(
+item=>item.id===id
+)?.name||id;
 }
 
 /* MENUS */
@@ -2493,7 +2987,9 @@ bloodrot:"🩸 Bloodrot Wheel",
 stats:"📊 Stats",
 items:"🎒 Inventory",
 quests:"📜 Quests",
-rebirth:"🔄 Rebirth"
+rebirth:"🔄 Rebirth",
+titles:"🏅 Titles",
+leaderboards:"🏆 Leaderboards"
 };
 
 let html=`
@@ -2502,6 +2998,8 @@ let html=`
 <button onclick="closeMenu()">✕</button>
 </div>
 `;
+
+/* SHOP MENU */
 
 if(type==="shop"){
 html+="<p class='small'>Items have different level requirements and prices.</p>";
@@ -2556,13 +3054,20 @@ ${owned?"Transform":locked?"Locked":"Buy"}
 }
 
 if(player.car){
-html+=`<p><button onclick="equipCar('${player.car}')">Return to Avatar</button></p>`;
+html+=`
+<p>
+<button onclick="equipCar('${player.car}')">
+Return to Avatar
+</button>
+</p>`;
 }
 
 html+="<h3>❄️ Winter Roll</h3>";
 html+="<p>200 Snowflakes per roll</p>";
 html+=`<button onclick="rollWinter()">🎁 Roll</button>`;
 }
+
+/* FUSION MENU */
 
 if(type==="fusion"){
 html+="<p class='small'>Each fusion takes 10 minutes. Both ingredients are consumed when you start. The timer continues while you're signed out; finished fusions are saved until rebirth.</p>";
@@ -2574,7 +3079,9 @@ for(const [category,kind] of [
 html+=`<h3>${category}</h3>`;
 
 for(const recipe of FUSIONS.filter(r=>r.kind===kind)){
-const owned=kind==="car"?player.ownedCars:player.ownedWeapons;
+const owned=kind==="car"?
+player.ownedCars:
+player.ownedWeapons;
 
 const item=(kind==="car"?CARS:WEAPONS).find(
 w=>w.id===recipe.id
@@ -2598,7 +3105,6 @@ html+=`
 <small>${unlocked?"✅ Unlocked":readyAt?"⏳ Fusing":hasParts?"✅ Ingredients owned":"🔒 Collect both ingredients"}</small>
 ${readyAt?`<small data-fusion-timer="${recipe.id}">⏳ Fusing: ${fusionTimeLeft(readyAt)} remaining</small>`:""}
 </div>
-
 <button
 onclick="${unlocked?(kind==="car"?`equipCar('${item.id}')`:`equipWeapon('${item.id}')`):`fuseItem('${item.id}')`}"
 ${!unlocked&&(readyAt||!hasParts||!levelOK)?"disabled":""}>
@@ -2608,6 +3114,8 @@ ${unlocked?"Equip":readyAt?"Fusing...":levelOK?"Fuse":"Level "+item.level}
 }
 }
 }
+
+/* ISLAND TRAVEL */
 
 if(type==="travel"){
 html+="<p class='small'>Travel instantly between islands you have unlocked. Each island has its own quests and boss.</p>";
@@ -2628,6 +3136,8 @@ ${unlocked?"Travel":"Locked"}
 }
 }
 
+/* BLOODROT MENU */
+
 if(type==="bloodrot"){
 html+=`
 <p>🩸 Bloodrot Coins: <b>${player.bloodrotCoins}</b></p>
@@ -2635,12 +3145,13 @@ html+=`
 <p>${bloodrotActive()?"🩸 EVENT ACTIVE — collect the falling coins!":"The next coin rain begins at the start of the next hour."}</p>
 <p>🎰 A spin costs 100 coins and grants a random 10-minute boost.</p>
 <p class="small">Possible rewards: 2× XP, 2× money, +50% speed, +50% damage, +50% maximum health, or 2× item drops.</p>
-
 <button onclick="spinBloodrot()" ${player.bloodrotCoins<100?"disabled":""}>
 🎰 SPIN — 100 COINS
 </button>
 `;
 }
+
+/* STATS MENU */
 
 if(type==="stats"){
 html+=`<p>Available Points: ${player.statPoints}</p>`;
@@ -2656,10 +3167,14 @@ ${player.statPoints<=0?"disabled":""}>+1</button>
 }
 }
 
+/* INVENTORY */
+
 if(type==="items"){
 const items=Object.entries(player.items);
 
-if(!items.length)html+="<p>No items yet.</p>";
+if(!items.length){
+html+="<p>No items yet.</p>";
+}
 
 for(const [name,count] of items){
 html+=`
@@ -2670,6 +3185,8 @@ html+=`
 `;
 }
 }
+
+/* QUEST MENU */
 
 if(type==="quests"){
 const island=currentIsland();
@@ -2686,7 +3203,6 @@ html+=`
 <small>${(questBaseXPFor(mob)*QUEST_XP_MULTIPLIER).toLocaleString()} XP</small>
 <small>$${(mob.money*4).toLocaleString()}</small>
 </div>
-
 <button onclick="startQuest('${mob.id}')"
 ${player.level<mob.level?"disabled":""}>
 ${player.level<mob.level?"Locked":"Accept"}
@@ -2696,6 +3212,8 @@ ${player.level<mob.level?"Locked":"Accept"}
 }
 }
 
+/* TEN REBIRTHS */
+
 if(type==="rebirth"){
 if(player.rebirths>=MAX_REBIRTHS){
 html+="<p>🏆 Maximum rebirth reached!</p>";
@@ -2703,7 +3221,7 @@ html+="<p>🏆 Maximum rebirth reached!</p>";
 const req=REBIRTHS[player.rebirths];
 
 html+=`
-<p>Next Rebirth: ${player.rebirths+1}/5</p>
+<p>Next Rebirth: ${player.rebirths+1}/${MAX_REBIRTHS}</p>
 <p>Required Level: ${req.level}</p>
 <p>Required Money: $${req.money.toLocaleString()}</p>
 <p>Each rebirth gives +20% health and damage.</p>
@@ -2713,11 +3231,83 @@ html+=`
 }
 }
 
+/* TITLES MENU */
+
+if(type==="titles"){
+checkTitles();
+
+const a=ensureAchievements(player);
+
+html+="<p class='small'>Unlock permanent titles and choose one to display.</p>";
+
+for(const t of TITLES){
+const unlocked=a.unlockedTitles.includes(t.id);
+
+const progress=t.id==="fusion"?
+a.fusionsEver.filter(id=>FUSIONS.some(f=>f.id===id)).length:
+(t.stat==="rebirths"?player.rebirths:a[t.stat]);
+
+const goal=t.id==="fusion"?FUSIONS.length:t.goal;
+
+html+=`
+<div class="item">
+<div>
+<b>${escapeHTML(t.name)}</b>
+<small>${escapeHTML(t.description)}</small>
+<small>${Math.min(progress,goal)} / ${goal}</small>
+</div>
+<button ${unlocked?"":"disabled"} onclick="equipTitle('${t.id}')">
+${unlocked?(a.equippedTitle===t.id?"Equipped":"Equip"):"Locked"}
+</button>
+</div>`;
+}
+
+html+=`
+<button onclick="equipTitle(null)">
+Remove Title
+</button>`;
+}
+
+/* FOUR LEADERBOARDS */
+
+if(type==="leaderboards"){
+saveGame();
+
+html+="<p class='small'>Top 10 accounts saved on this browser. Global multiplayer rankings require a shared online server.</p>";
+
+const boards=[
+["🩸 Most Bloodrot Coins","bloodrotCoins"],
+["⭐ Highest Level","level"],
+["💰 Most Money","money"],
+["❄️ Most Snowflakes","snowflakes"]
+];
+
+for(const [heading,key] of boards){
+html+=`<h3>${heading}</h3>`;
+
+const ranked=Object.entries(accounts)
+.map(([name,account])=>({
+name,
+value:Math.max(0,Number(account.save?.[key])||0)
+}))
+.sort((a,b)=>b.value-a.value||a.name.localeCompare(b.name))
+.slice(0,10);
+
+ranked.forEach((entry,index)=>{
+html+=`
+<div class="item">
+<span>${index+1}. ${escapeHTML(entry.name)}</span>
+<b>${Math.floor(entry.value).toLocaleString()}</b>
+</div>`;
+});
+}
+}
+
 $("modalBody").innerHTML=html;
 $("modal").classList.remove("hidden");
 }
 
-/* STATS */
+/* STAT UPGRADES */
 
 function addStat(type){
 if(player.statPoints<=0)return;
@@ -2736,7 +3326,7 @@ saveGame();
 openMenu("stats");
 }
 
-/* REBIRTH */
+/* REBIRTH SYSTEM */
 
 function doRebirth(){
 if(player.rebirths>=MAX_REBIRTHS)return;
@@ -2753,6 +3343,7 @@ return;
 }
 
 const count=player.rebirths+1;
+const permanentAchievements=ensureAchievements(player);
 
 player=newPlayer(
 player.username,
@@ -2761,7 +3352,10 @@ player.religion
 );
 
 player.rebirths=count;
+player.achievements=permanentAchievements;
 player.health=maxHealth();
+
+checkTitles();
 
 yaw=0;
 pitch=.18;
@@ -2774,7 +3368,7 @@ saveGame();
 toast("🌟 Rebirth "+count+" complete!");
 }
 
-/* CORNER MINIMAP */
+/* MINIMAP */
 
 function drawMiniMap(){
 if(!player)return;
@@ -2956,7 +3550,7 @@ saveGame();
 renderer.render(scene,camera);
 }
 
-/* STARTUP */
+/* GAME STARTUP */
 
 loadAccounts();
 
