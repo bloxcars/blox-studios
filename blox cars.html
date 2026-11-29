@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blox Cars v1.9 | Winter Event</title>
+<title>Blox Cars v2.1 | Winter Day 1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#071322;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 button,input,select{font:inherit}
-button{border:0;border-radius:10px;background:#2387ef;color:white;padding:10px 13px;font-weight:bold;cursor:pointer}
+button{border:0;border-radius:10px;background:#2387ef;color:#fff;padding:10px 13px;font-weight:bold;cursor:pointer}
 button:hover{filter:brightness(1.15)}
 button:disabled{opacity:.45;cursor:not-allowed}
-input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #54769c;background:#101f35;color:white;margin:6px 0 13px}
+input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #54769c;background:#101f35;color:#fff;margin:6px 0 13px}
 label{display:block;text-align:left;font-size:13px;color:#d4e3f6}
 .hidden{display:none!important}
 #game{position:fixed;inset:0}
-#hud{position:fixed;left:12px;top:12px;background:#08172de9;padding:13px;border:1px solid #41658e;border-radius:13px;font-size:13px;line-height:1.55;min-width:205px}
+#hud{position:fixed;left:12px;top:12px;background:#08172de9;padding:13px;border:1px solid #41658e;border-radius:13px;font-size:13px;line-height:1.55;min-width:210px}
 .bar{height:9px;background:#263348;border-radius:9px;overflow:hidden;margin:3px 0 8px}
 .fill{height:100%;width:100%}
 #health{background:#33d86f}
@@ -25,7 +25,7 @@ label{display:block;text-align:left;font-size:13px;color:#d4e3f6}
 #toolbar button{background:#162b48;border:1px solid #49678e}
 #abilities{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:8px;background:#08172de9;border-radius:12px}
 #abilities button{min-width:49px;background:#355783}
-#quest{position:fixed;bottom:82px;left:12px;max-width:310px;background:#08172de9;padding:12px;border-radius:12px;font-size:13px}
+#quest{position:fixed;bottom:82px;left:12px;max-width:330px;background:#08172de9;padding:12px;border-radius:12px;font-size:13px}
 #toast{position:fixed;top:110px;left:50%;transform:translateX(-50%);background:#123455;border:1px solid #6bb8ff;padding:12px 20px;border-radius:12px;z-index:12;text-align:center;max-width:90vw}
 #modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:20;padding:15px}
 #modal.open{display:grid}
@@ -49,37 +49,13 @@ label{display:block;text-align:left;font-size:13px;color:#d4e3f6}
 #start p{line-height:1.8}
 #mobile{display:none;position:fixed;right:7px;bottom:90px;grid-template-columns:repeat(3,44px);gap:5px}
 #mobile button{height:44px;background:#174477cf}
-
-/* IMPROVED WINTER DECORATIONS */
-.snowflake{
-position:fixed;
-top:-30px;
-pointer-events:none;
-z-index:5;
-color:#fff;
-text-shadow:0 0 8px #a5eaff,0 0 16px #72cfff;
-animation:snowfall linear infinite;
-}
+.snowflake{position:fixed;top:-30px;pointer-events:none;z-index:5;color:white;text-shadow:0 0 8px #a5eaff;animation:snowfall linear infinite}
 @keyframes snowfall{
 from{transform:translateY(-10vh) rotate(0deg)}
 to{transform:translateY(115vh) rotate(360deg)}
 }
-#eventBanner{
-position:fixed;
-top:8px;
-left:50%;
-transform:translateX(-50%);
-z-index:8;
-background:linear-gradient(90deg,#164b83,#348ec7);
-border:1px solid #a3eeff;
-border-radius:12px;
-padding:8px 17px;
-font-size:12px;
-font-weight:bold;
-pointer-events:none;
-text-align:center;
-box-shadow:0 0 18px #56bdff44;
-}
+#eventBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:8;background:linear-gradient(90deg,#164b83,#348ec7);border:1px solid #a3eeff;border-radius:12px;padding:8px 17px;font-size:12px;font-weight:bold;pointer-events:none;text-align:center}
+#dashButton{background:#01a2dd!important}
 @media(max-width:700px){
 #hud{font-size:10px;min-width:140px;padding:8px}
 #toolbar{top:170px;right:6px;gap:4px}
@@ -97,7 +73,7 @@ box-shadow:0 0 18px #56bdff44;
 <section id="auth">
 <div class="auth-card">
 <h1>🚗 BLOX CARS</h1>
-<h3>Blox Studios Account</h3>
+<h3>Version 2.1 Account</h3>
 <div class="auth-tabs">
 <button id="signInTab" class="active" type="button">Sign In</button>
 <button id="signUpTab" type="button">Sign Up</button>
@@ -139,15 +115,12 @@ box-shadow:0 0 18px #56bdff44;
 <p id="authError" class="error"></p>
 <button id="authSubmit" class="auth-submit" type="submit">SIGN IN</button>
 </form>
-<p class="note">
-Local browser accounts only. Progress does not sync between devices.
-Religion is optional. Don't reuse an important password.
-</p>
+<p class="note">Accounts save locally in this browser, not across devices. Religion is optional. Don't reuse an important password.</p>
 </div>
 </section>
 
 <div id="game"></div>
-<div id="eventBanner" class="hidden">❄️ WINTER EVENT — SNOW BOSS INVASION ❄️</div>
+<div id="eventBanner" class="hidden">❄️ WINTER DAY 1 — SNOW BOSS INVASION ❄️</div>
 
 <div id="hud">
 <div id="information">Loading...</div>
@@ -163,7 +136,7 @@ Religion is optional. Don't reuse an important password.
 <button onclick="openMenu('items')">🎒 Items</button>
 <button onclick="openMenu('rebirth')">🔄 Rebirth</button>
 <button onclick="openMenu('travel')">🏝 Islands</button>
-<button onclick="openMenu('events')">❄️ Snow Event</button>
+<button onclick="openMenu('events')">❄️ Winter Event</button>
 <button onclick="openMenu('settings')">⚙️ Settings</button>
 <button onclick="save(true)">💾 Save</button>
 <button onclick="signOut()">🚪 Sign Out</button>
@@ -179,11 +152,12 @@ Religion is optional. Don't reuse an important password.
 <button onclick="attack(3)">C</button>
 <button onclick="attack(4)">F</button>
 <button onclick="attack(5)">V</button>
+<button id="dashButton" onclick="dash()">Q 💨</button>
 </div>
 
 <div id="mobile">
 <div></div><button data-key="w">▲</button><div></div>
-<button data-key="a">◀</button><button onclick="interact()">E</button><button data-key="d">▶</button>
+<button data-key="a">◀</button><button onclick="dash()">Q</button><button data-key="d">▶</button>
 <div></div><button data-key="s">▼</button><div></div>
 </div>
 
@@ -200,16 +174,17 @@ Religion is optional. Don't reuse an important password.
 <div id="start">
 <div>
 <h1>🚗 BLOX CARS</h1>
-<h2>VERSION 1.9</h2>
+<h2>VERSION 2.1</h2>
+<h3>❄️ WINTER DAY 1 ❄️</h3>
 <p id="welcomeName"></p>
 <p>
 🌴 Jungle • 🏜️ Benge • ❄️ Ice<br>
 ✈️ Flyer • 🚌 Rus • 🛻 Slap<br>
 ⚔️ Swords • 🔫 Guns • 👑 Bosses<br>
-❄️ Snow Boss Invasion • 💎 Snowflake Shop
+💨 Fast Movement • Q Dash • ❄️ Snow Bosses
 </p>
 <button id="play">▶ PLAY BLOX CARS</button>
-<p>WASD Move · J Attack · E Quests · Z X C F V Abilities</p>
+<p>WASD Move · Q Dash · J Attack · E Quests<br>Z X C F V Abilities · Drag to Rotate Camera</p>
 </div>
 </div>
 
@@ -218,8 +193,8 @@ Religion is optional. Don't reuse an important password.
 "use strict";
 
 /* ==========================================
-   BLOX CARS v1.9
-   WINTER EVENT DECORATION FIX
+   BLOX CARS VERSION 2.1
+   WINTER DAY 1
 ========================================== */
 
 const $=id=>document.getElementById(id);
@@ -228,24 +203,53 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 const ACCOUNT_KEY="blox_cars_v19_snow_accounts";
 const SESSION_KEY="blox_cars_v19_snow_session";
+
 const MAX_LEVEL=150;
 const QUEST_XP_MULTIPLIER=3;
+
 const NPC_DISTANCE=22;
 const NPC_DETECTION=9;
 const NPC_ATTACK=3.3;
 const SAFE_RADIUS=36;
 
-const SNOW_EVENT_START="2026-11-29";
-const SNOW_EVENT_END="2026-12-01";
+/* ==========================================
+   MOVEMENT SPEED SETTINGS
+========================================== */
+
+const PLAYER_SPEED=20;
+const FLYER_SPEED=30;
+const RUS_SPEED=35;
+const SLAP_SPEED=40;
+
+/* ==========================================
+   Q DASH SETTINGS
+========================================== */
+
+const DASH_DISTANCE=18;
+const DASH_COOLDOWN=2;
+const DASH_ENERGY_COST=15;
+
+let lastDashTime=-Infinity;
+let facingX=0;
+let facingZ=-1;
+
+/* ==========================================
+   WINTER DAY 1 SETTINGS
+========================================== */
+
+const WINTER_DAY_1="2026-11-29";
+const WINTER_DECORATIONS_END="2026-12-01";
 const SNOW_BOSS_LEVEL=60;
 const SNOW_BOSS_HP=1600;
 const SNOW_BOSS_DAMAGE=35;
 const SNOWFLAKE_ROLL_PRICE=200;
 
-/* EVENT CLOCK */
+/* ==========================================
+   SAUDI TIME
+========================================== */
 
 function saudiParts(){
-const p=new Intl.DateTimeFormat("en-US",{
+const parts=new Intl.DateTimeFormat("en-US",{
 timeZone:"Asia/Riyadh",
 year:"numeric",
 month:"2-digit",
@@ -254,34 +258,52 @@ hour:"2-digit",
 hourCycle:"h23"
 }).formatToParts(new Date());
 
-const value=t=>p.find(x=>x.type===t)?.value||"00";
+const get=t=>parts.find(p=>p.type===t)?.value||"00";
 
 return{
-date:value("year")+"-"+value("month")+"-"+value("day"),
-hour:value("hour")
+date:get("year")+"-"+get("month")+"-"+get("day"),
+hour:get("hour")
 };
 }
 
-function snowEventActive(){
+function winterDecorationsActive(){
 const date=saudiParts().date;
-return date>=SNOW_EVENT_START&&date<=SNOW_EVENT_END;
+return date>=WINTER_DAY_1&&date<=WINTER_DECORATIONS_END;
+}
+
+function snowBossEventActive(){
+return saudiParts().date===WINTER_DAY_1;
 }
 
 function hourlyEventId(){
-const p=saudiParts();
-return p.date+"-"+p.hour;
+const parts=saudiParts();
+return parts.date+"-"+parts.hour;
 }
 
-/* PLAYER */
+/* ==========================================
+   PLAYER DATA
+========================================== */
 
 function fresh(rebirth=0){
 return{
-level:1,xp:0,cash:0,rebirth,
-x:-390,z:0,hp:120,energy:100,
-equipped:"Karate",owned:["Karate"],
+level:1,
+xp:0,
+cash:0,
+rebirth,
+x:-390,
+z:0,
+hp:120,
+energy:100,
+equipped:"Karate",
+owned:["Karate"],
 stats:{melee:0,defense:0,sword:0,gun:0,car:0},
-statPoints:0,items:{},kills:0,questsDone:0,quest:null,
-country:"SA",religion:"",
+statPoints:0,
+items:{},
+kills:0,
+questsDone:0,
+quest:null,
+country:"SA",
+religion:"",
 snowflakes:0,
 snowEventEnabled:true,
 snowBossKills:{},
@@ -294,13 +316,17 @@ let player=null;
 let currentUser=null;
 let authMode="signin";
 
-/* ACCOUNT SYSTEM */
+/* ==========================================
+   ACCOUNT SYSTEM
+========================================== */
 
 function accounts(){
 try{
 const data=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||"{}");
 return data&&typeof data==="object"?data:{};
-}catch{return {}}
+}catch{
+return {};
+}
 }
 
 function storeAccounts(data){
@@ -308,16 +334,20 @@ localStorage.setItem(ACCOUNT_KEY,JSON.stringify(data));
 }
 
 function encode64(bytes){
-let s="";
-for(const byte of bytes)s+=String.fromCharCode(byte);
-return btoa(s);
+let result="";
+for(const byte of bytes)result+=String.fromCharCode(byte);
+return btoa(result);
 }
 
 async function passwordHash(password,salt){
 const encoder=new TextEncoder();
 
 const key=await crypto.subtle.importKey(
-"raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]
+"raw",
+encoder.encode(password),
+"PBKDF2",
+false,
+["deriveBits"]
 );
 
 const bits=await crypto.subtle.deriveBits({
@@ -358,11 +388,11 @@ $("authSubmit").disabled=true;
 
 try{
 if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){
-throw Error("Username must have 3–20 letters, numbers or underscores.");
+throw Error("Username must contain 3–20 letters, numbers or underscores.");
 }
 
 if(password.length<6){
-throw Error("Password must have at least 6 characters.");
+throw Error("Password must contain at least 6 characters.");
 }
 
 if(authMode==="signup"){
@@ -389,10 +419,14 @@ storeAccounts(data);
 if(!data[id])throw Error("Account not found.");
 
 const hash=await passwordHash(password,data[id].salt);
-if(hash!==data[id].hash)throw Error("Incorrect password.");
+
+if(hash!==data[id].hash){
+throw Error("Incorrect password.");
+}
 }
 
 login(id);
+
 }catch(error){
 $("authError").textContent=error.message||"Account error.";
 }finally{
@@ -441,11 +475,14 @@ camera.lookAt(player.x,2,player.z);
 
 function save(show=false){
 if(!currentUser||!player)return;
+
 try{
 const data=accounts();
 if(!data[currentUser])return;
+
 data[currentUser].progress=JSON.parse(JSON.stringify(player));
 storeAccounts(data);
+
 if(show)notify("💾 Saved!");
 }catch(error){
 if(show)notify("Unable to save.");
@@ -461,15 +498,18 @@ playing=false;
 currentUser=null;
 player=null;
 keys.clear();
+
 sessionStorage.removeItem(SESSION_KEY);
+
 closeMenu();
 $("username").value="";
 $("start").style.display="grid";
 showAuth("signin");
-updateSnowDecorations();
 }
 
-/* ISLAND DATA */
+/* ==========================================
+   ISLAND DATA
+========================================== */
 
 const islands=[
 {
@@ -511,11 +551,15 @@ quests:[
 }
 ];
 
+/* ==========================================
+   EQUIPMENT AND PRICES
+========================================== */
+
 const gears=[
 {name:"Karate",type:"melee",price:0,damage:16,range:7,color:0xffe4a2,moves:["Punch","Kick","Combo","Dash","Flurry","Ultimate"]},
-{name:"Flyer",type:"car",price:450,damage:30,range:12,speed:13,color:0x279bff,moves:["Wing Ram","Sky Boost","Air Spin","Cloud Rush","Skyfall","Flying Fury"]},
-{name:"Rus",type:"car",price:1600,damage:48,range:14,speed:15,color:0xffcf37,moves:["Iron Ram","Turbo Burst","Road Crusher","Heavy Charge","Engine Storm","Rus Rampage"]},
-{name:"Slap",type:"car",price:4200,damage:75,range:16,speed:18,color:0xe0d3b4,moves:["Slap Hit","Slap Dash","Mega Spin","Ground Slap","Slap Cyclone","Ultimate Slap"]},
+{name:"Flyer",type:"car",price:450,damage:30,range:12,speed:FLYER_SPEED,color:0x279bff,moves:["Wing Ram","Sky Boost","Air Spin","Cloud Rush","Skyfall","Flying Fury"]},
+{name:"Rus",type:"car",price:1600,damage:48,range:14,speed:RUS_SPEED,color:0xffcf37,moves:["Iron Ram","Turbo Burst","Road Crusher","Heavy Charge","Engine Storm","Rus Rampage"]},
+{name:"Slap",type:"car",price:4200,damage:75,range:16,speed:SLAP_SPEED,color:0xe0d3b4,moves:["Slap Hit","Slap Dash","Mega Spin","Ground Slap","Slap Cyclone","Ultimate Slap"]},
 {name:"Knife",type:"sword",price:200,damage:18,range:8,color:0xdce9ff,moves:["Quick Cut","Double Slice","Knife Throw","Shadow Step","Blade Dance","Final Cut"]},
 {name:"Katana",type:"sword",price:950,damage:35,range:12,color:0x75d5ff,moves:["Katana Slash","Wind Slash","Dragon Dash","Cross Cut","Sword Storm","Dragon Blade"]},
 {name:"Scythe",type:"sword",price:2900,damage:60,range:14,color:0xc98bff,moves:["Reaper Cut","Dark Wave","Shadow Spin","Phantom Dash","Reaper Storm","Final Reaper"]},
@@ -542,7 +586,9 @@ const rebirths=[
 {level:150,cash:150000}
 ];
 
-/* GAME HELPERS */
+/* ==========================================
+   PLAYER FUNCTIONS
+========================================== */
 
 function item(){return gears.find(g=>g.name===player?.equipped)||gears[0]}
 function bonus(){return 1+(player?.rebirth||0)*.2}
@@ -558,14 +604,17 @@ function nearest(){return islands.reduce((a,b)=>Math.abs(player.x-a.x)<Math.abs(
 function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
 
 let toast;
-function notify(s){
-$("toast").textContent=s;
+
+function notify(text){
+$("toast").textContent=text;
 $("toast").hidden=false;
 clearTimeout(toast);
 toast=setTimeout(()=>$("toast").hidden=true,2800);
 }
 
-/* THREE.JS */
+/* ==========================================
+   3D WORLD
+========================================== */
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x89caee);
@@ -620,19 +669,24 @@ const canvas=document.createElement("canvas");
 canvas.width=512;
 canvas.height=128;
 const ctx=canvas.getContext("2d");
+
 ctx.fillStyle="#0b1c2caa";
 ctx.fillRect(0,0,512,128);
 ctx.font="bold 35px Arial";
 ctx.textAlign="center";
 ctx.fillStyle=color;
 ctx.fillText(text.slice(0,26),256,78);
+
 const texture=new THREE.CanvasTexture(canvas);
 const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true}));
 s.scale.set(13,3.3,1);
+
 return s;
 }
 
-/* AVATAR */
+/* ==========================================
+   AVATARS
+========================================== */
 
 function avatar(color=0x328aff,kind="human"){
 const root=new THREE.Group();
@@ -665,7 +719,9 @@ if(kind==="snow")cylinder(human,.8,.28,0x303944,0,5.6,0);
 return root;
 }
 
-/* WEAPONS */
+/* ==========================================
+   WEAPON MODELS
+========================================== */
 
 function createWeapon(name){
 const g=new THREE.Group();
@@ -690,6 +746,7 @@ box(g,.04,3.5,.13,0xf6ffff,.08,2.5,0).rotation.z=-.08;
 
 if(name==="Scythe"){
 box(g,.25,5.5,.25,0x4b3025,0,2,0);
+
 const shape=new THREE.Shape();
 shape.moveTo(0,0);
 shape.lineTo(1.7,.2);
@@ -697,12 +754,15 @@ shape.quadraticCurveTo(4.2,1,4.5,2.3);
 shape.quadraticCurveTo(3.1,1.3,1.4,.9);
 shape.lineTo(0,.5);
 shape.closePath();
+
 const blade=new THREE.Mesh(
 new THREE.ExtrudeGeometry(shape,{depth:.15,bevelEnabled:false}),
 material(0xcbd8e8)
 );
+
 blade.position.y=4.8;
 g.add(blade);
+
 sphere(g,.28,0xbd80f5,0,5.1,0);
 }
 
@@ -726,7 +786,9 @@ cylinder(g,.22,.08,0x83dfff,0,1.1,-2.35).rotation.x=Math.PI/2;
 return g;
 }
 
-/* VEHICLES */
+/* ==========================================
+   VEHICLE MODELS
+========================================== */
 
 function createVehicle(name){
 const g=new THREE.Group();
@@ -756,7 +818,9 @@ if(name==="Rus"){
 box(g,3.6,3.25,9,0xffca31,0,2.25,0);
 box(g,3.65,.25,9,0x303b49,0,4,0);
 for(let z=-3.5;z<=3.5;z+=1.25){
-for(const x of [-1.83,1.83])box(g,.08,1,1,0x90d7ee,x,2.9,z);
+for(const x of [-1.83,1.83]){
+box(g,.08,1,1,0x90d7ee,x,2.9,z);
+}
 }
 box(g,3.24,1.1,.08,0x90d7ee,0,2.95,-4.54);
 for(const x of [-1.2,1.2])box(g,.5,.34,.13,0xfff6dc,x,1.7,-4.6);
@@ -796,6 +860,7 @@ playerModel.userData.human.visible=g.type!=="car";
 if(g.name==="Karate")return;
 
 equippedModel=g.type==="car"?createVehicle(g.name):createWeapon(g.name);
+
 equippedModel.position.set(
 g.type==="car"?0:1.05,
 g.type==="car"?0:2.5,
@@ -806,7 +871,7 @@ playerModel.add(equippedModel);
 }
 
 /* ==========================================
-   BIG ISLANDS
+   ISLANDS
 ========================================== */
 
 function tree(parent,x,z){
@@ -836,9 +901,7 @@ box(root,240,7,240,place.color,0,-3.5,0);
 box(root,248,2,248,0xdac997,0,-6,0);
 box(root,10,.1,225,0x80745b,0,.12,0);
 
-for(let z=-108;z<110;z+=14){
-box(root,.3,.04,6,0xffe7a1,0,.2,z);
-}
+for(let z=-108;z<110;z+=14)box(root,.3,.04,6,0xffe7a1,0,.2,z);
 
 box(root,13,7,11,0x526c8b,-25,3.5,-25);
 box(root,14,.6,12,0xc7d8e9,-25,7.3,-25);
@@ -847,9 +910,9 @@ const qm=avatar(0x3795f4);
 qm.position.set(0,.1,-10);
 root.add(qm);
 
-const label=nameTag("QUEST MASTER","#ffe37e");
-label.position.set(0,8,-10);
-root.add(label);
+const tag=nameTag("QUEST MASTER","#ffe37e");
+tag.position.set(0,8,-10);
+root.add(tag);
 
 const sign=nameTag(place.name.toUpperCase()+" ISLAND");
 sign.position.set(0,12,-106);
@@ -885,7 +948,7 @@ ocean.position.y=-2;
 world.add(ocean);
 
 /* ==========================================
-   WINTER DECORATIONS — FIXED
+   WINTER DECORATIONS
 ========================================== */
 
 const snowDecorations=new THREE.Group();
@@ -902,6 +965,7 @@ const branch=new THREE.Mesh(
 new THREE.ConeGeometry(3.7-i*.65,3.2,10),
 material(i%2?0xe7faff:0xffffff)
 );
+
 branch.position.y=3.2+i*1.4;
 branch.castShadow=true;
 group.add(branch);
@@ -922,26 +986,26 @@ if(Math.abs(x-place.x)<17)continue;
 snowTree(snowDecorations,x,z);
 }
 
-// Visible snow piles around each island.
 for(let i=0;i<45;i++){
 const x=place.x+random(-105,105);
 const z=random(-105,105);
 
-const pile=sphere(snowDecorations,random(1.5,4),0xffffff,x,.4,z);
+const pile=sphere(
+snowDecorations,
+random(1.5,4),
+0xffffff,
+x,.4,z
+);
+
 pile.scale.y=.3;
 }
 
-// Large snow decorations near the center.
 for(const side of [-1,1]){
 snowTree(snowDecorations,place.x+side*15,-18);
 snowTree(snowDecorations,place.x+side*22,18);
 }
 
-// Large white ice crystals.
 for(let i=0;i<8;i++){
-const x=place.x+random(-105,105);
-const z=random(-105,105);
-
 const crystal=new THREE.Mesh(
 new THREE.OctahedronGeometry(random(2,4)),
 new THREE.MeshStandardMaterial({
@@ -952,15 +1016,18 @@ roughness:.2
 })
 );
 
-crystal.position.set(x,2.5,z);
+crystal.position.set(
+place.x+random(-105,105),
+2.5,
+random(-105,105)
+);
+
 snowDecorations.add(crystal);
 }
 }
 }
 
 createWinterDecorations();
-
-/* Falling snow overlay */
 
 const snowParticles=[];
 
@@ -977,15 +1044,8 @@ document.body.append(particle);
 snowParticles.push(particle);
 }
 
-/*
-  Decorations are independent from the boss.
-
-  Even if all bosses die, decorations stay
-  until the event ends.
-*/
-
 function updateSnowDecorations(){
-const visible=snowEventActive();
+const visible=winterDecorationsActive();
 
 snowDecorations.visible=visible;
 
@@ -1090,7 +1150,7 @@ spawnEnemy(place.mobs[Math.floor(random(0,place.mobs.length))],place);
 }
 
 /* ==========================================
-   THREE HOURLY SNOW BOSSES
+   HOURLY SNOW BOSSES
 ========================================== */
 
 let currentSnowHour="";
@@ -1114,6 +1174,7 @@ const shard=new THREE.Mesh(
 new THREE.ConeGeometry(.28,1.4,5),
 material(0x69dcff)
 );
+
 shard.position.set(i*.37,6,0);
 model.add(shard);
 }
@@ -1144,7 +1205,7 @@ lastHit:0
 }
 
 function updateSnowBosses(){
-if(!player||!snowEventActive()||!player.snowEventEnabled){
+if(!player||!snowBossEventActive()||!player.snowEventEnabled){
 clearSnowBosses();
 currentSnowHour="";
 return;
@@ -1174,7 +1235,7 @@ createSnowBoss(place,hourId);
 }
 
 /* ==========================================
-   EXPERIENCE AND REWARDS
+   EXPERIENCE AND SNOWFLAKES
 ========================================== */
 
 function gainXP(value){
@@ -1260,7 +1321,7 @@ save();
 }
 
 /* ==========================================
-   SNOWFLAKE RANDOM BOOST ROLL
+   RANDOM BOOST ROLLS
 ========================================== */
 
 const ROLL_REWARDS=[
@@ -1431,6 +1492,88 @@ save();
 }
 
 /* ==========================================
+   VERSION 2.1 Q DASH
+========================================== */
+
+function dash(){
+if(!playing||!player)return;
+if($("modal").classList.contains("open"))return;
+
+const now=performance.now()/1000;
+
+if(now-lastDashTime<DASH_COOLDOWN){
+notify("💨 Dash cooling down!");
+return;
+}
+
+if(player.energy<DASH_ENERGY_COST){
+notify("⚡ Not enough energy!");
+return;
+}
+
+const nx=clamp(
+player.x+facingX*DASH_DISTANCE,
+-530,
+530
+);
+
+const nz=clamp(
+player.z+facingZ*DASH_DISTANCE,
+-145,
+145
+);
+
+const target=islands.find(place=>
+Math.abs(nx-place.x)<118&&
+Math.abs(nz)<118
+);
+
+if(target&&player.level<target.level){
+notify("🔒 Requires Level "+target.level+"!");
+return;
+}
+
+lastDashTime=now;
+player.energy-=DASH_ENERGY_COST;
+
+const oldX=player.x;
+const oldZ=player.z;
+
+player.x=nx;
+player.z=nz;
+
+playerModel.position.set(player.x,0,player.z);
+
+// Blue energy trail along the dash.
+for(let i=0;i<12;i++){
+const ratio=i/11;
+
+const px=oldX+(player.x-oldX)*ratio;
+const pz=oldZ+(player.z-oldZ)*ratio;
+
+const particle=sphere(
+scene,
+random(.35,.8),
+0x38cfff,
+px+random(-.8,.8),
+random(1,4),
+pz+random(-.8,.8)
+);
+
+particle.material.transparent=true;
+particle.material.opacity=.8;
+
+setTimeout(()=>{
+scene.remove(particle);
+particle.geometry.dispose();
+particle.material.dispose();
+},350);
+}
+
+notify("💨 DASH!");
+}
+
+/* ==========================================
    QUEST MASTER
 ========================================== */
 
@@ -1508,7 +1651,7 @@ stats:"📊 Stats",
 items:"🎒 Inventory",
 rebirth:"🔄 Rebirths",
 travel:"🏝 Islands",
-events:"❄️ Snow Boss Invasion",
+events:"❄️ Winter Day 1",
 settings:"⚙️ Settings"
 };
 
@@ -1552,7 +1695,7 @@ root.append(snowTitle);
 addCard(
 root,
 "🎰 SNOWFLAKE BOOST ROLL",
-"Costs 200 Snowflakes. Possible rewards: 5,000 XP, $10,000, Damage Boost, Speed Boost or Health Boost.",
+"Costs 200 Snowflakes. Win 5,000 XP, $10,000, Damage Boost, Speed Boost, or Health Boost.",
 "ROLL — 200 ❄️",
 rollSnowflakes,
 player.snowflakes<200
@@ -1607,9 +1750,11 @@ key.toUpperCase(),
 "+1 Stat",
 ()=>{
 if(player.statPoints<1)return;
+
 player.stats[key]++;
 player.statPoints--;
 player.hp=Math.min(maxHP(),player.hp);
+
 save();
 openMenu("stats");
 },
@@ -1674,6 +1819,7 @@ player=fresh(number);
 player.country=country;
 player.religion=religion;
 player.snowEventEnabled=snowEnabled;
+
 player.hp=maxHP();
 player.energy=maxEnergy();
 
@@ -1716,20 +1862,20 @@ player.level<place.level
 }
 }
 
-/* EVENT MENU */
+/* WINTER EVENT */
 
 if(type==="events"){
 const info=document.createElement("h3");
 info.textContent="❄️ Snowflakes: "+player.snowflakes;
 root.append(info);
 
-if(!snowEventActive()){
+if(!snowBossEventActive()){
 root.append(document.createTextNode(
-"The Snow Boss event is not active right now."
+"Winter Day 1 takes place on November 29, 2026."
 ));
 }else if(!player.snowEventEnabled){
 root.append(document.createTextNode(
-"You disabled Snow Bosses in Settings. Decorations are still visible."
+"Snow Boss spawning is disabled in Settings."
 ));
 }else{
 const hour=hourlyEventId();
@@ -1743,7 +1889,7 @@ root,
 "👑 Snow Boss — "+place.name,
 defeated
 ?"Defeated this hour. Returns next hour."
-:"Defeat this Snow Boss for 25–75 Snowflakes.",
+:"Defeat this boss for 25–75 Snowflakes.",
 defeated?"✓ Defeated":"Travel to Boss",
 ()=>{
 if(player.level<place.level){
@@ -1779,8 +1925,8 @@ addCard(
 root,
 "❄️ Snow Boss Event",
 player.snowEventEnabled
-?"Snow Boss spawning is enabled. Decorations stay visible throughout the event."
-:"Snow Boss spawning is disabled. Decorations stay visible throughout the event.",
+?"Snow Boss spawning is enabled."
+:"Snow Boss spawning is disabled. Winter decorations remain visible.",
 player.snowEventEnabled?"Disable Bosses":"Enable Bosses",
 ()=>{
 player.snowEventEnabled=!player.snowEventEnabled;
@@ -1795,7 +1941,7 @@ $("modal").classList.add("open");
 }
 
 /* ==========================================
-   MOVEMENT
+   MOVEMENT — VERSION 2.1 FAST SPEED
 ========================================== */
 
 const keys=new Set();
@@ -1826,7 +1972,10 @@ const s=Math.sin(angle);
 const vx=x*c+z*s;
 const vz=-x*s+z*c;
 
-const speed=(item().speed||8)*speedBonus();
+facingX=vx;
+facingZ=vz;
+
+const speed=(item().speed||PLAYER_SPEED)*speedBonus();
 
 const nx=clamp(player.x+vx*speed*dt,-530,530);
 const nz=clamp(player.z+vz*speed*dt,-145,145);
@@ -1844,6 +1993,7 @@ playerModel.rotation.y=Math.atan2(-vx,-vz);
 }
 
 player.energy=Math.min(maxEnergy(),player.energy+12*dt);
+
 playerModel.position.set(player.x,island()?0:-1.2,player.z);
 
 const desired=new THREE.Vector3(
@@ -1856,7 +2006,9 @@ camera.position.lerp(desired,Math.min(1,dt*5));
 camera.lookAt(player.x,2.5,player.z);
 }
 
-/* HUD */
+/* ==========================================
+   HUD
+========================================== */
 
 function updateHUD(){
 if(!player)return;
@@ -1882,12 +2034,23 @@ $("quest").textContent=player.quest
 
 for(let i=0;i<6;i++){
 const remaining=Math.max(0,cooldown[i]-performance.now()/1000);
+
 $("abilities").children[i].textContent=
 remaining>0?remaining.toFixed(1)+"s":["M1","Z","X","C","F","V"][i];
 }
+
+const dashRemaining=Math.max(
+0,
+DASH_COOLDOWN-(performance.now()/1000-lastDashTime)
+);
+
+$("dashButton").textContent=
+dashRemaining>0?dashRemaining.toFixed(1)+"s":"Q 💨";
 }
 
-/* GAME LOOP */
+/* ==========================================
+   GAME LOOP
+========================================== */
 
 function frame(t){
 requestAnimationFrame(frame);
@@ -1931,7 +2094,9 @@ updateSnowDecorations();
 renderer.render(scene,camera);
 }
 
-/* CONTROLS */
+/* ==========================================
+   CONTROLS
+========================================== */
 
 window.addEventListener("keydown",e=>{
 if(!playing||!player)return;
@@ -1950,6 +2115,7 @@ if(e.repeat)return;
 
 if(k==="escape")closeMenu();
 if(k==="e")interact();
+if(k==="q")dash();
 if(k==="j"||k===" ")attack(0);
 if(k==="z")attack(1);
 if(k==="x")attack(2);
@@ -1997,7 +2163,9 @@ camera.updateProjectionMatrix();
 renderer.setSize(innerWidth,innerHeight);
 });
 
-/* START */
+/* ==========================================
+   START
+========================================== */
 
 $("play").onclick=()=>{
 if(!player||!currentUser)return;
@@ -2009,7 +2177,7 @@ updateSnowBosses();
 updateSnowDecorations();
 updateHUD();
 
-notify("❄️ Welcome to Blox Cars Winter Event!");
+notify("❄️ Welcome to Blox Cars v2.1 — Winter Day 1!");
 };
 
 window.addEventListener("beforeunload",()=>save());
