@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blox Cars v2.1 — Winter Day 1</title>
+<title>Blox Cars v2.2 — Fusion Update</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071727;color:white;font-family:Arial,sans-serif}
@@ -69,7 +68,7 @@ h2{margin:10px 0}
 <section id="auth">
 <div class="panel authcard">
 <h1>🚗 BLOX CARS</h1>
-<h2>Version 2.1 — Winter Day 1 ❄️</h2>
+<h2>Version 2.2 — Fusion Update ⚗️</h2>
 <p class="small">Sign in to continue your adventure.</p>
 <input id="username" placeholder="Username" maxlength="24">
 <input id="password" placeholder="Password" type="password" maxlength="100">
@@ -129,6 +128,7 @@ h2{margin:10px 0}
 
 <div id="menu" class="hidden">
 <button onclick="openMenu('shop')">🛒 Shop</button>
+<button onclick="openMenu('fusion')">⚗️ Fuse</button>
 <button onclick="openMenu('stats')">📊 Stats</button>
 <button onclick="openMenu('items')">🎒 Items</button>
 <button onclick="openMenu('quests')">📜 Quests</button>
@@ -142,9 +142,11 @@ h2{margin:10px 0}
 WASD / Arrow Keys — Move<br>
 Hold mouse + drag — Look around<br>
 Q — Dash<br>
+Z — Special Ability<br>
+G — Fly / Land (Flytruck)<br>
 Click / F — Attack<br>
 E — Quest Master<br>
-1–6 — Weapons
+1–9 — Quick Equip<br>
 </div>
 
 <div id="hotbar" class="hidden"></div>
@@ -163,8 +165,8 @@ E — Quest Master<br>
 "use strict";
 
 /* ==========================================================
-   BLOX CARS VERSION 2.1
-   WINTER DAY 1
+   BLOX CARS VERSION 2.2
+   FUSION UPDATE + WINTER DAY 1
    ========================================================== */
 
 const $=id=>document.getElementById(id);
@@ -172,6 +174,7 @@ const $=id=>document.getElementById(id);
 const MAX_LEVEL=150;
 const MAX_REBIRTHS=5;
 const QUEST_XP_MULTIPLIER=3;
+const FUSION_DURATION_MS=10*60*1000;
 
 const ACCOUNT_KEY="blox_cars_v21_accounts";
 const SESSION_KEY="blox_cars_v21_session";
@@ -213,12 +216,39 @@ const WEAPONS=[
 {id:"revolver",name:"Revolver",level:50,price:7000,damage:85,range:65,type:"gun"},
 {id:"scythe",name:"Scythe",level:90,price:15000,damage:120,range:10,type:"melee"},
 {id:"sniper",name:"Sniper",level:125,price:100000,damage:190,range:130,type:"gun"}
+,{id:"thunderBlade",name:"Thunder Blade",level:100,price:25000,damage:145,range:11,type:"melee"}
+,{id:"plasmaBlaster",name:"Plasma Blaster",level:60,price:12000,damage:108,range:80,type:"gun"}
+,{id:"electricCombat",name:"Electric Combat",level:55,price:10000,damage:72,range:7,type:"melee"}
+,{id:"infernoBlade",name:"Inferno Blade",level:100,price:0,damage:220,range:13,type:"melee",fusion:true}
+,{id:"frozenKatana",name:"Frozen Katana",level:100,price:0,damage:205,range:12,type:"melee",fusion:true}
+,{id:"shadowScythe",name:"Shadow Scythe",level:90,price:0,damage:235,range:15,type:"melee",fusion:true}
+,{id:"cosmicRifle",name:"Cosmic Rifle",level:125,price:0,damage:295,range:145,type:"gun",fusion:true}
+,{id:"goldenRevolver",name:"Golden Revolver",level:60,price:0,damage:190,range:85,type:"gun",fusion:true}
+,{id:"thunderDragon",name:"Thunder Dragon Style",level:55,price:0,damage:165,range:12,type:"melee",fusion:true}
 ];
 
 const CARS=[
 {id:"flyer",name:"Flyer Airplane",level:25,price:3000,speed:30},
 {id:"rus",name:"Rus Bus",level:70,price:10000,speed:35},
 {id:"slap",name:"Slap Pickup Truck",level:110,price:20000,speed:40}
+,{id:"lamborghini",name:"Lamborghini",level:105,price:35000,speed:48}
+,{id:"firetruck",name:"Fire Truck",level:75,price:14000,speed:32}
+,{id:"ruserginhi",name:"Ruserginhi",level:105,price:0,speed:60,fusion:true}
+,{id:"flytruck",name:"Flytruck",level:75,price:0,speed:49,fusion:true}
+,{id:"slaperginhi",name:"Slaperginhi",level:110,price:0,speed:53,fusion:true}
+];
+
+// Fusing consumes both ingredients when the 10-minute crafting timer starts.
+const FUSIONS=[
+{id:"ruserginhi",parts:["rus","lamborghini"],kind:"car"},
+{id:"flytruck",parts:["flyer","firetruck"],kind:"car"},
+{id:"slaperginhi",parts:["slap","lamborghini"],kind:"car"},
+{id:"infernoBlade",parts:["thunderBlade","scythe"],kind:"weapon"},
+{id:"frozenKatana",parts:["katana","thunderBlade"],kind:"weapon"},
+{id:"shadowScythe",parts:["scythe","katana"],kind:"weapon"},
+{id:"cosmicRifle",parts:["sniper","plasmaBlaster"],kind:"weapon"},
+{id:"goldenRevolver",parts:["revolver","plasmaBlaster"],kind:"weapon"},
+{id:"thunderDragon",parts:["karate","electricCombat"],kind:"weapon"}
 ];
 
 const REBIRTHS=[
@@ -263,6 +293,9 @@ let lastSave=0;
 let lastBossHour="";
 let winterState=null;
 let toastTimer=null;
+let lastSpecial=0;
+let flying=false;
+let specialGlow=0;
 
 /* ==========================================================
    PLAYER DATA
@@ -279,6 +312,7 @@ x:-1100,z:0,
 mapVersion:2,
 weapon:"karate",car:null,
 ownedWeapons:["karate"],ownedCars:[],
+pendingFusions:{},
 items:{},quest:null,
 boosts:{damage:0,speed:0,health:0},
 bossKills:{}
@@ -461,6 +495,7 @@ player.boosts||={damage:0,speed:0,health:0};
 player.bossKills||={};
 player.ownedWeapons||=[];
 player.ownedCars||=[];
+player.pendingFusions||={};
 
 // Update active quests carried over from an older saved game.
 if(player.quest){
@@ -472,12 +507,8 @@ player.quest.money=mob.money*4;
 }
 }
 
-if(!player.ownedWeapons.includes("karate")){
-player.ownedWeapons.push("karate");
-}
-
 if(!player.ownedWeapons.includes(player.weapon)){
-player.weapon="karate";
+player.weapon=player.ownedWeapons[0]||"karate";
 }
 
 if(!Number.isFinite(player.x))player.x=-390;
@@ -489,6 +520,8 @@ player.health=Math.min(maxHealth(),player.health||maxHealth());
 player.energy=Math.min(100,player.energy??100);
 
 if(!worldReady)createWorld();
+
+finishReadyFusions();
 
 rebuildPlayerModel();
 updateHotbar();
@@ -508,7 +541,7 @@ playing=true;
 updateHUD();
 saveGame();
 
-toast("Welcome to Blox Cars v2.1!");
+toast("Welcome to Blox Cars v2.2!");
 }catch(e){
 console.error(e);
 errorScreen(e.message);
@@ -824,6 +857,42 @@ scope.rotation.x=Math.PI/2;
 box(g,.6,2.2,3,0x775c3f,0,.7,-2);
 }
 
+if(["thunderBlade","infernoBlade","frozenKatana","shadowScythe"].includes(id)){
+const colors={thunderBlade:0x17d9ff,infernoBlade:0xff6220,frozenKatana:0x9cf8ff,shadowScythe:0x9a3bff};
+const color=colors[id];
+cylinder(g,.28,.28,3,0x242a3c,0,-.8,0);
+box(g,2.5,.35,.7,0xf7d77f,0,.65,0);
+const blade=box(g,id==="shadowScythe"?5:.65,id==="shadowScythe"?1:9,.4,color,id==="shadowScythe"?-2:0,id==="shadowScythe"?9:5,0,.6);
+if(id==="shadowScythe"){
+cylinder(g,.23,.23,11,0x251b36,0,3,0);
+blade.rotation.z=.5;
+}
+const shine=new THREE.PointLight(color,2.2,20);
+shine.position.y=5;g.add(shine);
+for(let i=0;i<4;i++)sphere(g,.27,color,Math.sin(i*1.57)*1.2,3+i*1.4,0);
+}
+
+if(["plasmaBlaster","cosmicRifle","goldenRevolver"].includes(id)){
+const color=id==="goldenRevolver"?0xffd133:id==="cosmicRifle"?0x9848ff:0x25ddff;
+const length=id==="cosmicRifle"?11:5;
+box(g,1.7,1.5,length,0x1a2338,0,2,1,.6);
+box(g,1.15,.65,length*.75,color,0,2.5,1,.7);
+const barrel=cylinder(g,.5,.5,length*.8,color,0,2.1,length*.6);
+barrel.rotation.x=Math.PI/2;
+box(g,.8,2.2,1,0x323849,0,.5,-1);
+const light=new THREE.PointLight(color,2,22);light.position.set(0,3,3);g.add(light);
+}
+
+if(["electricCombat","thunderDragon"].includes(id)){
+const color=id==="thunderDragon"?0xffb300:0x10d9ff;
+sphere(g,1.5,color,0,1.3,0);
+for(let a=0;a<6;a++){
+const o=sphere(g,.33,id==="thunderDragon"?0xffeaa7:0xffffff,Math.cos(a)*1.4,1.2+Math.sin(a)*1.4,.3);
+o.scale.y=2;
+}
+const light=new THREE.PointLight(color,2,18);light.position.y=1;g.add(light);
+}
+
 return g;
 }
 
@@ -855,6 +924,38 @@ box(g,5.5,2,.2,0x87cae9,0,5.4,5.85);
 box(g,.5,3.3,6,0x747b73,-2.8,5,-3);
 box(g,.5,3.3,6,0x747b73,2.8,5,-3);
 box(g,6,3.3,.5,0x747b73,0,5,-6);
+}
+
+if(["lamborghini","ruserginhi","slaperginhi"].includes(id)){
+const color=id==="lamborghini"?0xff3030:id==="ruserginhi"?0xe4b12d:0x9941ec;
+box(g,7,1.8,14,color,0,2,0,.65);
+box(g,6,1.6,6,0x1e3147,0,3.5,1);
+box(g,7.8,.3,3,0x1b1d24,0,2,-6);
+box(g,1,.5,2,0xeaf8ff,-2.4,2.6,6.6);
+box(g,1,.5,2,0xeaf8ff,2.4,2.6,6.6);
+if(id==="ruserginhi"){
+box(g,6,3,5,0xffd45d,0,5,-1);
+box(g,5.6,1,4,0x74c9ff,0,5,1.5);
+}
+if(id==="slaperginhi"){
+box(g,7,2,6,0x583587,0,3.3,-3.5);
+box(g,6,.4,5,0x21132f,0,4.5,-3.5);
+}
+}
+
+if(["firetruck","flytruck"].includes(id)){
+const flyingCar=id==="flytruck";
+box(g,7,3,15,flyingCar?0x00a9da:0xd72828,0,3,0,.4);
+box(g,7,4,6,flyingCar?0x28c5f4:0xf44949,0,5,3);
+box(g,6.7,1.8,.2,0x7ee0ff,0,5.8,6.1);
+box(g,6,1,5,0xb8b8ba,0,6,-3);
+for(let i=0;i<4;i++)box(g,.42,.42,8,0xdce6ee,-2.2+i*1.45,6.8,-3);
+box(g,2,1,2,0x1778f9,-2,7,3);
+box(g,2,1,2,0xffc22e,2,7,3);
+if(flyingCar){
+box(g,22,.5,4,0x59daff,0,4,-1);
+box(g,8,.5,3,0xb1f4ff,0,5,-6);
+}
 }
 
 if(id!=="flyer"){
@@ -910,10 +1011,10 @@ attackTime=Math.max(0,attackTime-dt*4.5);
 const progress=1-attackTime;
 const strike=Math.sin(progress*Math.PI);
 
-if(player.weapon==="karate"){
+if(["karate","electricCombat","thunderDragon"].includes(player.weapon)){
 playerRig.rightArm.rotation.x=-strike*2;
 playerRig.rightArm.rotation.z=-strike*.25;
-}else if(["knife","katana","scythe"].includes(player.weapon)){
+}else if(WEAPONS.find(w=>w.id===player.weapon)?.type==="melee"){
 playerRig.rightArm.rotation.x=-strike*2.1;
 playerRig.rightArm.rotation.z=-strike*1.2;
 }else{
@@ -1120,7 +1221,7 @@ scene.background=new THREE.Color(0x8bd5ff);
 scene.fog=new THREE.Fog(0x8bd5ff,550,2500);
 
 camera=new THREE.PerspectiveCamera(
-70,innerWidth/innerHeight,.1,4500
+   70,innerWidth/innerHeight,.1,4500
 );
 
 renderer=new THREE.WebGLRenderer({antialias:true});
@@ -1223,8 +1324,14 @@ if(key==="e")interact();
 if(key==="f")attack();
 
 const number=Number(key);
-if(number>=1&&number<=6){
-equipWeapon(WEAPONS[number-1].id);
+if(number>=1&&number<=9){
+const owned=WEAPONS.filter(w=>player.ownedWeapons.includes(w.id));
+if(owned[number-1])equipWeapon(owned[number-1].id);
+}
+if(key==="z")useSpecial();
+if(key==="g"&&player.car==="flytruck"){
+flying=!flying;
+toast(flying?"✈️ Flytruck taking off!":"🛬 Flytruck landed!");
 }
 });
 
@@ -1484,6 +1591,77 @@ else toast("Move closer to the Quest Master!");
    COMBAT AND ATTACK ANIMATION
    ========================================================== */
 
+// Z abilities work with the currently transformed vehicle or equipped weapon.
+// They use a short cooldown and produce a visible ring of animated particles.
+function useSpecial(){
+if(!playing||!player)return;
+const now=performance.now();
+const cooldown=player.car?12000:9000;
+if(now-lastSpecial<cooldown){
+toast("⚡ Ability ready in "+Math.ceil((cooldown-now+lastSpecial)/1000)+"s");
+return;
+}
+lastSpecial=now;
+const id=player.car||player.weapon;
+const car=!!player.car;
+const colors={
+lamborghini:0xff3535,firetruck:0xff5e26,ruserginhi:0xffcb22,
+flytruck:0x62e9ff,slaperginhi:0xb243ff,
+thunderBlade:0x21dfff,infernoBlade:0xff5522,frozenKatana:0xa5f5ff,
+shadowScythe:0x9441ef,plasmaBlaster:0x38dbff,
+cosmicRifle:0xb457ff,goldenRevolver:0xffd933,
+electricCombat:0x22baff,thunderDragon:0xffd32c
+};
+const color=colors[id]||0x48d6ff;
+const radius=car?30:(["cosmicRifle","plasmaBlaster","goldenRevolver"].includes(id)?65:20);
+const effectDamage=Math.floor((car?(id==="slaperginhi"?250:130):
+(WEAPONS.find(w=>w.id===id)?.damage||22)*1.7)*damageMultiplier());
+const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+let hits=0;
+for(const target of [...mobs,...bosses]){
+if(!target.alive)continue;
+const d=distance(player,target);
+if(d>radius)continue;
+const diff=new THREE.Vector3(target.x-player.x,0,target.z-player.z);
+// Ranged abilities fire forward; close-range abilities radiate around the player.
+if(!car&&radius>30&&d>6&&diff.normalize().dot(forward)<.35)continue;
+target.hp-=effectDamage;
+hits++;
+if(target.hp<=0){
+if(target.snowBoss)defeatBoss(target);else defeatMob(target);
+}
+}
+for(let i=0;i<42;i++){
+const a=i/42*Math.PI*2;
+const rad=car?6+Math.random()*14:4+Math.random()*9;
+const p=sphere(scene,.35+Math.random()*.4,color,
+player.x+Math.cos(a)*rad,2+Math.random()*6,
+player.z+Math.sin(a)*rad);
+effects.push({mesh:p,life:.55+Math.random()*.5});
+}
+if(id==="flytruck")flying=true;
+if(id==="lamborghini"||id==="ruserginhi"){
+player.boosts.speed=Date.now()+8000;
+}
+if(id==="firetruck"||id==="frozenKatana"){
+player.health=Math.min(maxHealth(),player.health+maxHealth()*.25);
+}
+const labels={
+karate:"Power Punch",knife:"Quick Slash",katana:"Blade Wave",
+scythe:"Soul Spin",revolver:"Rapid Shots",sniper:"Precision Beam",
+flyer:"Sky Rush",rus:"Bus Shockwave",slap:"Truck Slam",
+lamborghini:"Turbo Burst",firetruck:"Fire Rescue Blast",
+ruserginhi:"Ultimate Turbo",flytruck:"Flying Firestorm",
+slaperginhi:"Titanic Slam",thunderBlade:"Lightning Storm",
+infernoBlade:"Inferno Cyclone",frozenKatana:"Frozen Wave",
+shadowScythe:"Shadow Tornado",plasmaBlaster:"Plasma Burst",
+cosmicRifle:"Cosmic Beam",goldenRevolver:"Golden Bullet Storm",
+electricCombat:"Thunder Punch",thunderDragon:"Dragon Rampage"
+};
+toast("✨ "+(labels[id]||"Special Ability")+"! "+hits+" enemies hit!");
+saveGame();
+}
+
 function attack(){
 if(!playing||!player)return;
 
@@ -1717,6 +1895,7 @@ return;
 
 player.weapon=id;
 player.car=null;
+flying=false;
 
 rebuildPlayerModel();
 updateHotbar();
@@ -1731,6 +1910,7 @@ return;
 }
 
 player.car=player.car===id?null:id;
+if(player.car!=="flytruck")flying=false;
 rebuildPlayerModel();
 closeMenu();
 saveGame();
@@ -1741,6 +1921,7 @@ toast(player.car?"You became the "+id+"!":"Returned to avatar!");
 function buyWeapon(id){
 const item=WEAPONS.find(w=>w.id===id);
 if(!item)return;
+if(item.fusion){toast("⚗️ Unlock this item at the Fusion Machine!");return}
 
 if(player.ownedWeapons.includes(id)){
 equipWeapon(id);
@@ -1768,6 +1949,7 @@ toast("Purchased "+item.name+"!");
 function buyCar(id){
 const item=CARS.find(c=>c.id===id);
 if(!item)return;
+if(item.fusion){toast("⚗️ Unlock this vehicle at the Fusion Machine!");return}
 
 if(player.ownedCars.includes(id)){
 equipCar(id);
@@ -1795,13 +1977,90 @@ toast("Purchased "+item.name+"!");
 function updateHotbar(){
 if(!player)return;
 
-$("hotbar").innerHTML=WEAPONS.map((w,i)=>`
+$("hotbar").innerHTML=WEAPONS.filter(w=>player.ownedWeapons.includes(w.id)).map((w,i)=>`
 <button class="${player.weapon===w.id&&!player.car?"selected":""}"
 onclick="equipWeapon('${w.id}')"
-${player.ownedWeapons.includes(w.id)?"":"disabled"}>
-${i+1}. ${escapeHTML(w.name)}
+>
+${i<9?i+1+". ":""}${escapeHTML(w.name)}
 </button>
 `).join("");
+}
+
+function fuseItem(id){
+const recipe=FUSIONS.find(f=>f.id===id);
+if(!recipe||!player)return;
+const owned=recipe.kind==="car"?player.ownedCars:player.ownedWeapons;
+if(owned.includes(id)){toast("Already fused!");return}
+player.pendingFusions||={};
+if(player.pendingFusions[id]){
+toast("⚗️ Fusion is already in progress!");return;
+}
+const missing=recipe.parts.filter(part=>
+!player.ownedCars.includes(part)&&!player.ownedWeapons.includes(part));
+if(missing.length){toast("Missing: "+missing.map(itemName).join(", "));return}
+const item=recipe.kind==="car"?CARS.find(c=>c.id===id):WEAPONS.find(w=>w.id===id);
+if(player.level<item.level){toast("🔒 Requires Level "+item.level);return}
+if(!confirm("Fuse "+item.name+"? Both ingredients will be removed immediately. Your fusion will be ready in 10 minutes."))return;
+for(const part of recipe.parts){
+const collection=player.ownedCars.includes(part)?player.ownedCars:player.ownedWeapons;
+const index=collection.indexOf(part);
+if(index!==-1)collection.splice(index,1);
+}
+// Transform back if the vehicle or weapon being used was consumed.
+if(player.car&&!player.ownedCars.includes(player.car)){
+player.car=null;
+flying=false;
+}
+if(!player.ownedWeapons.includes(player.weapon)){
+player.weapon=player.ownedWeapons[0]||"karate";
+}
+player.pendingFusions[id]=Date.now()+FUSION_DURATION_MS;
+rebuildPlayerModel();
+updateHotbar();
+saveGame();
+openMenu("fusion");
+toast("⚗️ Ingredients consumed! "+item.name+" ready in 10 minutes.");
+}
+
+function finishReadyFusions(){
+if(!player)return;
+player.pendingFusions||={};
+let changed=false;
+for(const [id,readyAt] of Object.entries(player.pendingFusions)){
+const recipe=FUSIONS.find(f=>f.id===id);
+if(!recipe||!Number.isFinite(readyAt)){
+delete player.pendingFusions[id];changed=true;continue;
+}
+if(Date.now()<readyAt)continue;
+const owned=recipe.kind==="car"?player.ownedCars:player.ownedWeapons;
+if(!owned.includes(id))owned.push(id);
+delete player.pendingFusions[id];
+changed=true;
+toast("🎉 Fusion finished! "+itemName(id)+" unlocked!");
+}
+if(changed){
+updateHotbar();
+saveGame();
+if(!$('modal').classList.contains('hidden')&&
+ $('modalBody').querySelector('[data-fusion-timer]'))openMenu('fusion');
+}
+}
+
+function fusionTimeLeft(readyAt){
+const seconds=Math.max(0,Math.ceil((readyAt-Date.now())/1000));
+return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+}
+
+function updateFusionCountdowns(){
+for(const element of document.querySelectorAll('[data-fusion-timer]')){
+const id=element.getAttribute('data-fusion-timer');
+const readyAt=player?.pendingFusions?.[id];
+if(readyAt)element.textContent="⏳ Fusing: "+fusionTimeLeft(readyAt)+" remaining";
+}
+}
+
+function itemName(id){
+return [...WEAPONS,...CARS].find(item=>item.id===id)?.name||id;
 }
 
 /* ==========================================================
@@ -1817,6 +2076,7 @@ if(!player)return;
 
 const names={
 shop:"🛒 Shop",
+fusion:"⚗️ Fusion Machine",
 stats:"📊 Stats",
 items:"🎒 Inventory",
 quests:"📜 Quests",
@@ -1835,6 +2095,7 @@ html+="<p class='small'>Items have different level requirements and prices.</p>"
 html+="<h3>⚔️ Weapons and Fighting Styles</h3>";
 
 for(const item of WEAPONS){
+if(item.fusion)continue;
 const owned=player.ownedWeapons.includes(item.id);
 const locked=player.level<item.level;
 const expensive=player.money<item.price;
@@ -1858,6 +2119,7 @@ ${owned?"Equip":locked?"Locked":"Buy"}
 html+="<h3>🚗 Vehicles</h3>";
 
 for(const car of CARS){
+if(car.fusion)continue;
 const owned=player.ownedCars.includes(car.id);
 const locked=player.level<car.level;
 const expensive=player.money<car.price;
@@ -1885,6 +2147,28 @@ html+=`<p><button onclick="equipCar('${player.car}')">Return to Avatar</button><
 html+="<h3>❄️ Winter Roll</h3>";
 html+="<p>200 Snowflakes per roll</p>";
 html+=`<button onclick="rollWinter()">🎁 Roll</button>`;
+}
+
+if(type==="fusion"){
+html+="<p class='small'>Each fusion takes 10 minutes. Both ingredients are consumed when you start. The timer continues while you're signed out; finished fusions are saved until rebirth.</p>";
+for(const [category,kind] of [["🚗 Vehicle Fusions","car"],["⚔️ Sword, Gun & Style Fusions","weapon"]]){
+html+=`<h3>${category}</h3>`;
+for(const recipe of FUSIONS.filter(r=>r.kind===kind)){
+const owned=kind==="car"?player.ownedCars:player.ownedWeapons;
+const item=(kind==="car"?CARS:WEAPONS).find(w=>w.id===recipe.id);
+const hasParts=recipe.parts.every(p=>player.ownedCars.includes(p)||player.ownedWeapons.includes(p));
+const levelOK=player.level>=item.level;
+const unlocked=owned.includes(recipe.id);
+const readyAt=player.pendingFusions?.[recipe.id];
+html+=`<div class="item"><div><b>${escapeHTML(item.name)}</b>
+<small>${recipe.parts.map(p=>escapeHTML(itemName(p))).join(" + ")}</small>
+<small>Level ${item.level} · ${kind==="car"?"Speed "+item.speed:"Damage "+item.damage}</small>
+<small>${unlocked?"✅ Unlocked":readyAt?"⏳ Fusing":hasParts?"✅ Ingredients owned":"🔒 Collect both ingredients"}</small>
+${readyAt?`<small data-fusion-timer="${recipe.id}">⏳ Fusing: ${fusionTimeLeft(readyAt)} remaining</small>`:""}</div>
+<button onclick="${unlocked?(kind==="car"?`equipCar('${item.id}')`:`equipWeapon('${item.id}')`):`fuseItem('${item.id}')`}" ${!unlocked&&(readyAt||!hasParts||!levelOK)?"disabled":""}>
+${unlocked?"Equip":readyAt?"Fusing...":levelOK?"Fuse":"Level "+item.level}</button></div>`;
+}
+}
 }
 
 if(type==="stats"){
@@ -1988,7 +2272,7 @@ toast("You need more levels or money!");
 return;
 }
 
-if(!confirm("Rebirth resets your game progress. Continue?")){
+if(!confirm("Rebirth resets your game progress. Continue!")){
 return;
 }
 
@@ -2096,6 +2380,9 @@ renderer.render(scene,camera);
 return;
 }
 
+finishReadyFusions();
+updateFusionCountdowns();
+
 movePlayer(dt);
 player.energy=Math.min(100,player.energy+dt*9);
 
@@ -2104,7 +2391,8 @@ updateBosses(dt,time);
 updateWinterDecorations();
 
 if(playerModel){
-playerModel.position.set(player.x,0,player.z);
+const flyingHeight=player.car==="flytruck"&&flying?12+Math.sin(time*.002)*1.5:0;
+playerModel.position.set(player.x,flyingHeight,player.z);
 playerModel.rotation.y=yaw;
 }
 
@@ -2156,3 +2444,4 @@ window.addEventListener("beforeunload",saveGame);
 
 </body>
 </html>
+   '
