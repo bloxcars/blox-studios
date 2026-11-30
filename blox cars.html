@@ -1738,7 +1738,29 @@ async function submitAuth() {
             username
         );
 
-        startGame();
+       // Start Blox Cars after successful sign-in or account creation.
+
+$("auth").classList.add("hidden");
+
+playing = true;
+
+for (const id of [
+    "hud",
+    "menu",
+    "questBox",
+    "controls",
+    "hotbar",
+    "attackButton",
+    "miniMap"
+]) {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.classList.remove("hidden");
+    }
+}
+
+launchVersion26Game();
 
     } catch (error) {
         $("authError").textContent =
