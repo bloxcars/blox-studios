@@ -4159,11 +4159,11 @@ function movementDirection() {
     // D / RIGHT = right
 
     if (pressed("w", "arrowup")) {
-        forward += 1;
+        forward -= 1;
     }
 
     if (pressed("s", "arrowdown")) {
-        forward -= 1;
+        forward += 1;
     }
 
     if (pressed("a", "arrowleft")) {
