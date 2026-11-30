@@ -6872,11 +6872,11 @@ function winterFuseStatus(recipe) {
         return "OWNED";
     }
 
-    const pending = player.pendingFusions || [];
+   const pending = player.pendingFusions || {};
 
-    if (pending.some(f => f.id === recipe.id || f.result === recipe.id)) {
-        return "FUSING";
-    }
+if (Object.prototype.hasOwnProperty.call(pending, recipe.id)) {
+    return "FUSING";
+}
 
     if (!nearWinterMachine()) {
         return "VISIT MIDDLE ISLAND";
@@ -8454,6 +8454,780 @@ function startGame() {
 
     saveGame();
 }
+    // ============================================================
+// BLOX CARS 2.6 — COMPATIBILITY AND BUG FIXES
+// Fixes player data, NPCs, health, equipment, quests,
+// stats, inventory and the Winter Fuse Machine.
+// ============================================================
+
+
+// ============================================================
+// 1. PLAYER SAVE DATA COMPATIBILITY
+// ============================================================
+
+const previousNormalizePlayer = normalizePlayer;
+
+normalizePlayer = function () {
+
+    previousNormalizePlayer();
+
+    if (!player) return;
+
+    // Keep original saved values.
+    player.stats ||= {};
+    player.boosts ||= {};
+
+    if (!Array.isArray(player.ownedCars)) {
+        player.ownedCars = [];
+    }
+
+    if (!Array.isArray(player.ownedWeapons)) {
+        player.ownedWeapons = ["karate"];
+    }
+
+    if (!player.ownedWeapons.includes("karate")) {
+        player.ownedWeapons.push("karate");
+    }
+
+    // Original fusion format is an object.
+    if (
+        !player.pendingFusions ||
+        typeof player.pendingFusions !== "object"
+    ) {
+        player.pendingFusions = {};
+    }
+
+    // Convert old array-format fusions if necessary.
+    if (Array.isArray(player.pendingFusions)) {
+
+        const converted = {};
+
+        for (const fusion of player.pendingFusions) {
+
+            if (!fusion) continue;
+
+            const id = fusion.id || fusion.result;
+
+            if (!id) continue;
+
+            converted[id] = {
+                ...fusion,
+                finishAt:
+                    fusion.finishAt ||
+                    fusion.readyAt ||
+                    fusion.endTime ||
+                    Date.now()
+            };
+        }
+
+        player.pendingFusions = converted;
+    }
+
+    // Keep the original inventory object.
+    if (
+        !player.items ||
+        typeof player.items !== "object"
+    ) {
+        player.items = {};
+    }
+
+    // Convert array items to the original inventory format.
+    if (Array.isArray(player.items)) {
+
+        const converted = {};
+
+        for (const item of player.items) {
+
+            const name = typeof item === "string"
+                ? item
+                : item?.name || item?.id;
+
+            if (!name) continue;
+
+            converted[name] =
+                Number(converted[name] || 0) + 1;
+        }
+
+        player.items = converted;
+    }
+
+    // Original car stat is called "cars".
+    player.stats.cars = Math.max(
+        Number(player.stats.cars || 0),
+        Number(player.stats.car || 0)
+    );
+
+    player.stats.car = player.stats.cars;
+
+    // Use the original equipment fields as primary values.
+    player.car =
+        player.car ??
+        player.equippedCar ??
+        null;
+
+    player.weapon =
+        player.weapon ||
+        player.equippedWeapon ||
+        "karate";
+
+    player.equippedCar = player.car;
+    player.equippedWeapon = player.weapon;
+
+    // The original HUD uses player.health.
+    player.health = Number.isFinite(Number(player.health))
+        ? Number(player.health)
+        : 100;
+
+    player.hp = player.health;
+};
+
+
+// ============================================================
+// 2. NPC DATA COMPATIBILITY
+// ============================================================
+
+function fixNPCData() {
+
+    if (!Array.isArray(mobs)) return;
+
+    for (const mob of mobs) {
+
+        const data = mob.def || mob.data;
+
+        if (!data) continue;
+
+        mob.def = data;
+        mob.data = data;
+
+        mob.id = data.id;
+        mob.name = data.name;
+        mob.type = data.id;
+
+        mob.money = data.money;
+        mob.xp = data.xp;
+        mob.damage = data.damage;
+
+        mob.maxHp = data.hp;
+
+        if (!Number.isFinite(Number(mob.hp))) {
+            mob.hp = data.hp;
+        }
+
+    }
+}
+
+
+// ============================================================
+// 3. NPC NAMES AND LEVELS
+// ============================================================
+
+enemyDisplayName = function (mob) {
+
+    return mob?.def?.name ||
+        mob?.data?.name ||
+        mob?.name ||
+        "Enemy";
+};
+
+enemyMaxHP = function (mob) {
+
+    return Number(
+        mob?.def?.hp ??
+        mob?.data?.hp ??
+        mob?.maxHp ??
+        100
+    );
+};
+
+mobQuestId = function (mob) {
+
+    return mob?.def?.id ||
+        mob?.data?.id ||
+        mob?.id ||
+        "";
+};
+
+
+// ============================================================
+// 4. NPC QUEST REQUIREMENTS
+// ============================================================
+
+mobQuestRequirement = function (mob) {
+
+    const id = mobQuestId(mob);
+
+    const bosses = [
+        "gorillaKing",
+        "baconKing",
+        "yeti",
+        "volcanoKing",
+        "stormKing",
+        "galaxyEmperor"
+    ];
+
+    return bosses.includes(id) ? 1 : 5;
+};
+
+mobQuestXP = function (mob) {
+
+    const data = mob.def || mob.data || {};
+
+    return Math.max(
+        1,
+        Math.round(Number(data.xp || 100) * 2)
+    );
+};
+
+
+// ============================================================
+// 5. CORRECT NPC ITEM DROPS
+// ============================================================
+
+rewardMobDrop = function (mob) {
+
+    if (!player) return;
+
+    const data = mob.def || mob.data;
+
+    if (!data) return;
+
+    const itemName =
+        data.item ||
+        data.name + " Material";
+
+    // Different enemies give different materials.
+    if (Math.random() < 0.48) {
+
+        if (
+            !player.items ||
+            typeof player.items !== "object"
+        ) {
+            player.items = {};
+        }
+
+        if (Array.isArray(player.items)) {
+
+            const converted = {};
+
+            for (const item of player.items) {
+                const name = typeof item === "string"
+                    ? item
+                    : item?.name || item?.id;
+
+                if (name) {
+                    converted[name] =
+                        Number(converted[name] || 0) + 1;
+                }
+            }
+
+            player.items = converted;
+        }
+
+        player.items[itemName] =
+            Number(player.items[itemName] || 0) + 1;
+
+        toast("🎒 Obtained " + itemName + "!");
+
+        saveGame();
+    }
+};
+
+
+// ============================================================
+// 6. PLAYER HEALTH
+// ============================================================
+
+hurtPlayer = function (amount) {
+
+    if (!player) return;
+
+    const damage = Math.max(
+        0,
+        Number(amount || 0)
+    );
+
+    const current = Number(
+        player.health ?? player.hp ?? 100
+    );
+
+    player.health = Math.max(
+        0,
+        current - damage
+    );
+
+    player.hp = player.health;
+
+    if (player.health <= 0) {
+        respawnPlayer();
+    }
+
+    updateHUD();
+};
+
+
+// ============================================================
+// 7. PLAYER RESPAWNING
+// ============================================================
+
+respawnPlayer = function () {
+
+    if (!player || !playerRig) return;
+
+    const jungle = ISLANDS.find(
+        island => island.id === "jungle"
+    );
+
+    if (!jungle) return;
+
+    playerRig.root.position.set(
+        jungle.x,
+        3,
+        jungle.z
+    );
+
+    player.x = jungle.x;
+    player.z = jungle.z;
+
+    player.health = maxHealth();
+    player.hp = player.health;
+
+    playerVelocityY = 0;
+    playerFlying = false;
+    playerGrounded = true;
+
+    toast("❤️ You respawned on Jungle Island!");
+
+    updateHUD();
+    saveGame();
+};
+
+
+// ============================================================
+// 8. CAR EQUIPMENT COMPATIBILITY
+// ============================================================
+
+activeCar = function () {
+
+    if (!player) return null;
+
+    const id =
+        player.car ||
+        player.equippedCar;
+
+    return CARS.find(car => car.id === id) || null;
+};
+
+equipCar = function (carId) {
+
+    if (!player) return;
+
+    const car = CARS.find(c => c.id === carId);
+
+    if (!car) return;
+
+    if (!player.ownedCars.includes(carId)) {
+
+        toast("🔒 You do not own this car!");
+        return;
+    }
+
+    player.car = carId;
+    player.equippedCar = carId;
+
+    if (!canFly()) {
+        playerFlying = false;
+    }
+
+    updateCarAppearance();
+    updateHUD();
+    saveGame();
+
+    toast("🚗 Equipped " + car.name + "!");
+};
+
+
+// ============================================================
+// 9. WEAPON EQUIPMENT COMPATIBILITY
+// ============================================================
+
+equippedWeaponData = function () {
+
+    if (!player) return null;
+
+    const id =
+        player.weapon ||
+        player.equippedWeapon ||
+        "karate";
+
+    return WEAPONS.find(w => w.id === id) ||
+        WEAPONS.find(w => w.id === "karate") ||
+        null;
+};
+
+equipWeapon = function (weaponId) {
+
+    if (!player) return;
+
+    const weapon = WEAPONS.find(
+        w => w.id === weaponId
+    );
+
+    if (!weapon) return;
+
+    if (
+        weaponId !== "karate" &&
+        !player.ownedWeapons.includes(weaponId)
+    ) {
+
+        toast("🔒 You do not own this weapon!");
+        return;
+    }
+
+    player.weapon = weaponId;
+    player.equippedWeapon = weaponId;
+
+    updateHUD();
+    saveGame();
+
+    toast("⚔️ Equipped " + weapon.name + "!");
+};
+
+
+// ============================================================
+// 10. CORRECT CAR STATS
+// ============================================================
+
+const originalSpendStatPoint = spendStatPoint;
+
+spendStatPoint = function (stat) {
+
+    if (stat !== "car") {
+        originalSpendStatPoint(stat);
+        return;
+    }
+
+    const points = Number(player.statPoints || 0);
+
+    if (points < 1) {
+
+        toast("No stat points available!");
+        return;
+    }
+
+    player.stats ||= {};
+
+    const current = Math.max(
+        Number(player.stats.cars || 0),
+        Number(player.stats.car || 0)
+    );
+
+    player.stats.cars = current + 1;
+    player.stats.car = current + 1;
+
+    player.statPoints--;
+
+    saveGame();
+    updateHUD();
+
+    if (activeMenuName === "stats") {
+        refreshMenu();
+    }
+};
+
+
+// ============================================================
+// 11. CORRECT WINTER FUSION STATUS
+// ============================================================
+
+winterFuseStatus = function (recipe) {
+
+    if (!player || !recipe) {
+        return "UNAVAILABLE";
+    }
+
+    if (playerOwnedItem(recipe.id, recipe.kind)) {
+        return "OWNED";
+    }
+
+    const pending = player.pendingFusions || {};
+
+    if (pending[recipe.id]) {
+        return "FUSING";
+    }
+
+    if (!nearWinterMachine()) {
+        return "VISIT MIDDLE ISLAND";
+    }
+
+    const result = winterFusionResult(recipe);
+
+    if (
+        result &&
+        Number(player.level || 1) <
+        Number(result.level || 1)
+    ) {
+        return "LEVEL REQUIRED";
+    }
+
+    if (
+        Number(player.snowflakes || 0) <
+        Number(recipe.snowflakes || 0)
+    ) {
+        return "NEED SNOWFLAKES";
+    }
+
+    if (
+        winterFuseRequirements(recipe)
+            .some(part => !part.owned)
+    ) {
+        return "MISSING INGREDIENTS";
+    }
+
+    return "READY";
+};
+
+
+// ============================================================
+// 12. WINTER FUSE MENU — OBJECT-SAFE VERSION
+// ============================================================
+
+renderWinterFusionMenu = function () {
+
+    if (!player) return;
+
+    const pending = player.pendingFusions || {};
+
+    let html = `
+        <h2>❄️ WINTER FUSE MACHINE</h2>
+
+        <p>🏝️ Location: Middle Island</p>
+
+        <p>⏰ Fusion time: 5 minutes</p>
+
+        <p>❄️ Snowflakes:
+            ${Number(player.snowflakes || 0).toLocaleString()}
+        </p>
+
+        ${menuButton(
+            "🏝️ GO TO MIDDLE ISLAND",
+            "travel:middle"
+        )}
+
+        <h3>⏳ Active Fusions</h3>
+    `;
+
+    const entries = Object.entries(pending);
+
+    if (!entries.length) {
+        html += "<p>No active fusions.</p>";
+    }
+
+    for (const [id, fusion] of entries) {
+
+        const finishAt = Number(
+            fusion.finishAt ||
+            fusion.readyAt ||
+            fusion.endTime ||
+            0
+        );
+
+        const remaining = Math.max(
+            0,
+            finishAt - Date.now()
+        );
+
+        const minutes = Math.floor(remaining / 60000);
+        const seconds = Math.floor(
+            (remaining % 60000) / 1000
+        );
+
+        html += menuCard(`
+            <h3>${menuEscape(findItemName(id))}</h3>
+
+            <p>
+                ${remaining === 0
+                    ? "✅ READY!"
+                    : `⏰ ${minutes}m ${String(seconds).padStart(2, "0")}s`}
+            </p>
+
+            ${menuButton(
+                "CHECK FUSIONS",
+                "checkFusions"
+            )}
+        `);
+    }
+
+    html += "<h3>🧊 Winter Fusion Recipes</h3>";
+
+    html += menuGrid(
+        WINTER_FUSIONS.map(recipe => {
+
+            const status = winterFuseStatus(recipe);
+
+            const parts = winterFuseRequirements(recipe);
+
+            return menuCard(`
+                <h3>${menuEscape(findItemName(recipe.id))}</h3>
+
+                <p>
+                    ${recipe.kind === "car"
+                        ? "🚗 Car"
+                        : "⚔️ Equipment"}
+                </p>
+
+                ${parts.map(part => `
+                    <p>
+                        ${part.owned ? "✅" : "❌"}
+                        ${menuEscape(part.name)}
+                    </p>
+                `).join("")}
+
+                <p>❄️ ${recipe.snowflakes} Snowflakes</p>
+                <p>⏳ 5 Minutes</p>
+
+                <p style="color:#ffe680">
+                    ${status}
+                </p>
+
+                ${menuButton(
+                    "❄️ FUSE",
+                    "fuse:" + recipe.id,
+                    status === "READY"
+                        ? "#168de4"
+                        : "#526174"
+                )}
+            `);
+
+        }).join("")
+    );
+
+    menuContent(
+        html,
+        "❄️ Winter Fuse Machine"
+    );
+};
+
+
+// ============================================================
+// 13. INVENTORY MENU — OBJECT-SAFE VERSION
+// ============================================================
+
+renderInventoryMenu = function () {
+
+    if (!player) return;
+
+    const cars = player.ownedCars || [];
+    const weapons = player.ownedWeapons || [];
+
+    const inventory =
+        player.items &&
+        typeof player.items === "object"
+            ? player.items
+            : {};
+
+    let html = "<h3>🚗 Cars</h3>";
+
+    html += menuGrid(
+        cars.map(id => menuCard(`
+            <strong>${menuEscape(findItemName(id))}</strong>
+
+            ${menuButton(
+                "EQUIP",
+                "equip:car:" + id
+            )}
+        `)).join("")
+    );
+
+    html += "<h3>⚔️ Weapons</h3>";
+
+    html += menuGrid(
+        weapons.map(id => menuCard(`
+            <strong>${menuEscape(findItemName(id))}</strong>
+
+            ${menuButton(
+                "EQUIP",
+                "equip:weapon:" + id
+            )}
+        `)).join("")
+    );
+
+    html += "<h3>🎒 Materials</h3>";
+
+    const entries = Array.isArray(inventory)
+        ? inventory.map(item => [String(item), 1])
+        : Object.entries(inventory);
+
+    if (!entries.length) {
+        html += "<p>No materials collected yet.</p>";
+    }
+
+    for (const [name, count] of entries) {
+
+        html += menuCard(`
+            🎒 ${menuEscape(name)}
+            × ${Number(count) || 1}
+        `);
+    }
+
+    menuContent(html, "🎒 Inventory");
+};
+
+
+// ============================================================
+// 14. TITLE SAVE COMPATIBILITY
+// ============================================================
+
+equipPlayerTitle = function (id) {
+
+    if (!player) return;
+
+    const achievements = ensureAchievements(player);
+
+    if (!achievements.unlockedTitles.includes(id)) {
+
+        toast("🔒 Title not unlocked!");
+        return;
+    }
+
+    achievements.equippedTitle = id;
+
+    player.equippedTitle = id;
+
+    saveGame();
+    updateHUD();
+
+    toast("👑 Title equipped!");
+
+    refreshMenu();
+};
+
+
+// ============================================================
+// 15. INITIALIZE NPC DATA AFTER WORLD CREATION
+// ============================================================
+
+const previousLaunchVersion26Game = launchVersion26Game;
+
+launchVersion26Game = function () {
+
+    previousLaunchVersion26Game();
+
+    fixNPCData();
+
+    if (player) {
+
+        player.hp = player.health;
+
+        if (playerRig?.root && !activeCar()) {
+            updateCarAppearance();
+        }
+    }
+};
+
+
+// ============================================================
+// END OF BLOX CARS 2.6 COMPATIBILITY FIXES
+// ============================================================
 
 // Load saved accounts before anyone signs in.
 loadAccounts();
