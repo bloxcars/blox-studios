@@ -6001,8 +6001,6 @@ function quickEquip(slot) {
 // 16. BLOODROT COINS
 // ============================================================
 
-const bloodrotDrops = [];
-
 const BLOODROT_EVENT_DURATION_MS = 5 * 60 * 1000;
 
 let lastBloodrotEventHour = -1;
@@ -8195,7 +8193,59 @@ console.log(
     "✅ Part 6 loaded"
 );
 
+// ============================================================
+// BLOX CARS 2.6 — ACCOUNT AND GAME START FIX
+// ============================================================
 
+function startGame() {
+    if (!player) {
+        throw new Error("No player account is loaded.");
+    }
+
+    normalizePlayer();
+
+    // Hide the sign-in screen.
+    document.getElementById("auth")?.classList.add("hidden");
+
+    // Show game interface.
+    for (const id of [
+        "hud",
+        "menu",
+        "questBox",
+        "controls",
+        "hotbar",
+        "attackButton",
+        "miniMap"
+    ]) {
+        document.getElementById(id)?.classList.remove("hidden");
+    }
+
+    playing = true;
+
+    if (!worldReady) {
+        createWorld();
+    }
+
+    if (typeof updateHUD === "function") {
+        updateHUD();
+    }
+
+    if (typeof updateQuestDisplay === "function") {
+        updateQuestDisplay();
+    }
+
+    // Launch the Version 2.6 game systems.
+    if (typeof launchVersion26Game === "function") {
+        launchVersion26Game();
+    }
+
+    saveGame();
+}
+
+// Load saved accounts before anyone signs in.
+loadAccounts();
+
+console.log("✅ Blox Cars account system initialized.");
 // ============================================================
 // END OF BLOX CARS VERSION 2.6
 // ============================================================
