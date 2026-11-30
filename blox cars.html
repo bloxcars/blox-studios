@@ -9230,6 +9230,320 @@ launchVersion26Game = function () {
 // ============================================================
 
 // Load saved accounts before anyone signs in.
+    // ============================================================
+// BLOX CARS 2.6 — QUEST MASTER LEVEL REQUIREMENTS
+// ============================================================
+
+// ============================================================
+// QUEST LEVELS
+// ============================================================
+
+const QUEST_REQUIREMENTS_V26 = {
+    monkey: 1,
+    gorilla: 15,
+    gorillaKing: 25,
+
+    noob: 50,
+    bacon: 65,
+    baconKing: 80,
+
+    snowman: 100,
+    yeti: 125,
+
+    lavaWarrior: 150,
+    magmaGolem: 170,
+    volcanoKing: 190,
+
+    skyGuardian: 200,
+    thunderWarrior: 220,
+    stormKing: 240,
+
+    galaxyWarrior: 250,
+    cosmicGuardian: 270,
+    galaxyEmperor: 290
+};
+
+// ============================================================
+// QUEST KILL REQUIREMENTS
+// ============================================================
+
+function requiredQuestKillsV26(id) {
+
+    const bossQuests = [
+        "gorillaKing",
+        "baconKing",
+        "yeti",
+        "volcanoKing",
+        "stormKing",
+        "galaxyEmperor"
+    ];
+
+    return bossQuests.includes(id) ? 1 : 5;
+}
+
+// ============================================================
+// OPEN QUEST SELECTION MENU
+// ============================================================
+
+openQuestSelection = function (islandId) {
+
+    if (!player) return;
+
+    closeQuestSelection();
+
+    const island = ISLANDS.find(
+        i => i.id === islandId
+    );
+
+    if (!island || islandId === "middle") {
+        toast("🏝️ There are no quests on Middle Island!");
+        return;
+    }
+
+    const islandQuests = MOBS.filter(
+        mob => mob.island === islandId
+    );
+
+    const overlay = document.createElement("div");
+
+    questSelectionMenu = overlay;
+
+    overlay.style.cssText = `
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,.82);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:15px;
+        z-index:10000;
+        font-family:Arial,sans-serif;
+    `;
+
+    const panel = document.createElement("div");
+
+    panel.style.cssText = `
+        width:min(650px,100%);
+        max-height:90vh;
+        overflow-y:auto;
+        padding:24px;
+        background:linear-gradient(145deg,#102d4b,#071a2c);
+        color:white;
+        border:2px solid #56d7ff;
+        border-radius:18px;
+        box-shadow:0 20px 60px #0009;
+    `;
+
+    const title = document.createElement("h2");
+
+    title.textContent = "📜 " + island.name + " Quest Master";
+    title.style.color = "#85eaff";
+
+    panel.appendChild(title);
+
+    const levelText = document.createElement("p");
+
+    levelText.textContent =
+        "⭐ Your Level: " + Number(player.level || 1);
+
+    panel.appendChild(levelText);
+
+    const instructions = document.createElement("p");
+
+    instructions.textContent =
+        "Choose a quest. Locked quests require a higher level.";
+
+    panel.appendChild(instructions);
+
+    // ========================================================
+    // CREATE QUEST CARDS
+    // ========================================================
+
+    for (const quest of islandQuests) {
+
+        const levelRequired =
+            QUEST_REQUIREMENTS_V26[quest.id] ??
+            Number(quest.level || 1);
+
+        const killsRequired =
+            requiredQuestKillsV26(quest.id);
+
+        const xpReward =
+            Math.round(Number(quest.xp || 0) * 2);
+
+        const moneyReward =
+            Math.round(
+                Number(quest.money || 0) * killsRequired
+            );
+
+        const playerLevel = Number(player.level || 1);
+
+        const unlocked = playerLevel >= levelRequired;
+
+        const card = document.createElement("div");
+
+        card.style.cssText = `
+            background:#193c59;
+            border:2px solid ${unlocked ? "#44bd91" : "#ac5760"};
+            border-radius:12px;
+            padding:16px;
+            margin:14px 0;
+        `;
+
+        const name = document.createElement("h3");
+
+        name.textContent =
+            (unlocked ? "⚔️ " : "🔒 ") + quest.name;
+
+        name.style.margin = "0 0 12px";
+
+        card.appendChild(name);
+
+        const requirements = document.createElement("p");
+
+        requirements.textContent =
+            "⭐ Required Level: " + levelRequired;
+
+        card.appendChild(requirements);
+
+        const kills = document.createElement("p");
+
+        kills.textContent =
+            "🎯 Defeat " + killsRequired + " " + quest.name;
+
+        card.appendChild(kills);
+
+        const rewards = document.createElement("p");
+
+        rewards.textContent =
+            "✨ " + xpReward.toLocaleString() + " XP" +
+            "  |  💰 $" + moneyReward.toLocaleString();
+
+        card.appendChild(rewards);
+
+        const button = document.createElement("button");
+
+        button.textContent = unlocked
+            ? "✅ ACCEPT QUEST"
+            : "🔒 UNLOCKS AT LEVEL " + levelRequired;
+
+        button.disabled = !unlocked;
+
+        button.style.cssText = `
+            display:block;
+            width:100%;
+            padding:12px;
+            margin-top:12px;
+            color:white;
+            background:${unlocked ? "#168fe0" : "#566373"};
+            border:0;
+            border-radius:9px;
+            font-weight:bold;
+            cursor:${unlocked ? "pointer" : "not-allowed"};
+        `;
+
+        button.addEventListener("click", () => {
+
+            // Check the level again when the button is clicked.
+            if (Number(player.level || 1) < levelRequired) {
+
+                toast(
+                    "🔒 You need Level " +
+                    levelRequired +
+                    " for this quest!"
+                );
+
+                return;
+            }
+
+            // Start the selected quest.
+            const selectedQuest = {
+                id: quest.id,
+                name: quest.name,
+                type: quest.id,
+                def: quest,
+                data: quest,
+                money: quest.money,
+                xp: quest.xp
+            };
+
+            acceptQuest(selectedQuest);
+
+            closeQuestSelection();
+
+        });
+
+        card.appendChild(button);
+        panel.appendChild(card);
+    }
+
+    // ========================================================
+    // CLOSE MENU
+    // ========================================================
+
+    const close = document.createElement("button");
+
+    close.textContent = "❌ CLOSE";
+
+    close.style.cssText = `
+        width:100%;
+        background:#db4658;
+        color:white;
+        border:0;
+        border-radius:10px;
+        padding:13px;
+        margin-top:15px;
+        font-weight:bold;
+        cursor:pointer;
+    `;
+
+    close.addEventListener(
+        "click",
+        closeQuestSelection
+    );
+
+    panel.appendChild(close);
+
+    overlay.appendChild(panel);
+
+    document.body.appendChild(overlay);
+};
+
+// ============================================================
+// EXTRA PROTECTION — QUEST ACCEPTANCE
+// ============================================================
+
+const previousAcceptQuestV26 = acceptQuest;
+
+acceptQuest = function (mob) {
+
+    if (!player || !mob) return;
+
+    const id =
+        mob.def?.id ||
+        mob.data?.id ||
+        mob.id;
+
+    const requiredLevel =
+        QUEST_REQUIREMENTS_V26[id] || 1;
+
+    if (Number(player.level || 1) < requiredLevel) {
+
+        toast(
+            "🔒 You must reach Level " +
+            requiredLevel +
+            " to accept this quest!"
+        );
+
+        return;
+    }
+
+    previousAcceptQuestV26(mob);
+};
+
+// ============================================================
+// END OF QUEST LEVEL REQUIREMENT SYSTEM
+// ============================================================
 loadAccounts();
 
 console.log("✅ Blox Cars account system initialized.");
