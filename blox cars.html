@@ -4104,12 +4104,22 @@ function addControls() {
 
 
 // ============================================================
-// 3. PLAYER MOVEMENT
+// BLOX CARS 2.6
+// PLAYER MOVEMENT SYSTEM
+// ============================================================
+
+// ============================================================
+// PLAYER POSITION
 // ============================================================
 
 function playerPosition() {
     return playerRig.root.position;
 }
+
+
+// ============================================================
+// FIND NEAREST ISLAND
+// ============================================================
 
 function nearestIslandAt(x, z) {
 
@@ -4136,9 +4146,16 @@ function nearestIslandAt(x, z) {
     };
 }
 
+
+// ============================================================
+// CHECK IF PLAYER IS ON LAND
+// ============================================================
+
 function playerOnLand() {
 
-    if (!gameplayActive()) return false;
+    if (!gameplayActive()) {
+        return false;
+    }
 
     const pos = playerPosition();
 
@@ -4147,24 +4164,28 @@ function playerOnLand() {
     return result.distance < ISLAND_SIZE * 0.49;
 }
 
+
+// ============================================================
+// MOVEMENT DIRECTION
+// ============================================================
+
 function movementDirection() {
 
     let forward = 0;
     let sideways = 0;
 
-    // Corrected controls:
-    // W / UP = forward
-    // S / DOWN = backward
-    // A / LEFT = left
-    // D / RIGHT = right
+    // W / UP = Forward
+    // S / DOWN = Backward
+    // A / LEFT = Left
+    // D / RIGHT = Right
 
-   if (pressed("w", "arrowup")) {
-    forward -= 1;
-}
+    if (pressed("w", "arrowup")) {
+        forward += 1;
+    }
 
-if (pressed("s", "arrowdown")) {
-    forward += 1;
-}
+    if (pressed("s", "arrowdown")) {
+        forward -= 1;
+    }
 
     if (pressed("a", "arrowleft")) {
         sideways -= 1;
@@ -4180,7 +4201,7 @@ if (pressed("s", "arrowdown")) {
         return direction;
     }
 
-    // The movement direction is relative to camera facing.
+    // Camera-relative movement.
 
     const forwardVector = new THREE.Vector3(
         -Math.sin(cameraYaw),
@@ -4194,22 +4215,41 @@ if (pressed("s", "arrowdown")) {
         -Math.sin(cameraYaw)
     );
 
-    direction.addScaledVector(forwardVector, forward);
-    direction.addScaledVector(rightVector, sideways);
+    direction.addScaledVector(
+        forwardVector,
+        forward
+    );
+
+    direction.addScaledVector(
+        rightVector,
+        sideways
+    );
 
     direction.normalize();
 
     return direction;
 }
 
+
+// ============================================================
+// ACTIVE CAR
+// ============================================================
+
 function activeCar() {
 
-    if (!player) return null;
+    if (!player) {
+        return null;
+    }
 
     const id = player.equippedCar;
 
     return CARS.find(car => car.id === id) || null;
 }
+
+
+// ============================================================
+// PLAYER SPEED
+// ============================================================
 
 function playerSpeed() {
 
@@ -4221,28 +4261,53 @@ function playerSpeed() {
         speed = Number(car.speed) || PLAYER_RUN_SPEED;
     }
 
+    // Hold Shift to sprint.
+
     if (pressed("shift")) {
         speed *= 1.35;
     }
 
+    // Car stat bonus.
+
     if (player && player.stats) {
-        speed *= 1 + (Number(player.stats.car) || 0) * 0.004;
+
+        const carStats = Number(
+            player.stats.car ??
+            player.stats.cars ??
+            0
+        );
+
+        speed *= 1 + carStats * 0.004;
     }
 
+    // Temporary speed boosts.
+
     if (player && player.boosts) {
-        if (Number(player.boosts.speedUntil) > Date.now()) {
+
+        if (
+            Number(player.boosts.speedUntil) >
+            Date.now()
+        ) {
             speed *= 1.5;
         }
+
     }
 
     return Math.min(speed, 175);
 }
 
+
+// ============================================================
+// CHECK IF CAR CAN FLY
+// ============================================================
+
 function canFly() {
 
     const car = activeCar();
 
-    if (!car) return false;
+    if (!car) {
+        return false;
+    }
 
     const flyingCars = [
         "flyer",
@@ -4256,43 +4321,76 @@ function canFly() {
         car.flying === true;
 }
 
+
+// ============================================================
+// TOGGLE FLYING
+// ============================================================
+
 function toggleFlying() {
 
     if (!canFly()) {
-        toast("Equip a flying car first!");
+
+        toast("✈️ Equip a flying car first!");
+
         return;
     }
 
     playerFlying = !playerFlying;
 
     if (playerFlying) {
+
         playerVelocityY = 0;
+
         toast("✈️ Flying enabled!");
+
     } else {
+
         toast("🛬 Flying disabled!");
+
     }
+
 }
+
+
+// ============================================================
+// PLAYER JUMP
+// ============================================================
 
 function jumpPlayer() {
 
-    if (!playerGrounded || playerFlying) return;
+    if (!playerGrounded || playerFlying) {
+        return;
+    }
 
     playerVelocityY = PLAYER_JUMP_POWER;
+
     playerGrounded = false;
 
 }
+
+
+// ============================================================
+// DASH
+// ============================================================
 
 function performDash() {
 
     const now = performance.now() / 1000;
 
-    if (now - lastDashTime < PLAYER_DASH_COOLDOWN) {
+    if (
+        now - lastDashTime <
+        PLAYER_DASH_COOLDOWN
+    ) {
         return;
     }
 
     lastDashTime = now;
 
-    dashDirection.copy(movementDirection());
+    dashDirection.copy(
+        movementDirection()
+    );
+
+    // Dash forward if no movement key is pressed.
 
     if (dashDirection.lengthSq() < 0.01) {
 
@@ -4304,15 +4402,24 @@ function performDash() {
 
     }
 
+    dashDirection.normalize();
+
     dashRemaining = PLAYER_DASH_DURATION;
 
     makeDashEffect();
 
 }
 
+
+// ============================================================
+// PLAYER MOVEMENT UPDATE
+// ============================================================
+
 function movePlayer(dt) {
 
-    if (!gameplayActive()) return;
+    if (!gameplayActive()) {
+        return;
+    }
 
     dt = Math.min(dt, 0.05);
 
@@ -4322,48 +4429,90 @@ function movePlayer(dt) {
 
     playerMoving = direction.lengthSq() > 0.01;
 
-    playerRunning = playerMoving && pressed("shift");
+    playerRunning =
+        playerMoving &&
+        pressed("shift");
 
-    let movement = direction.clone();
+    // ========================================================
+    // DASH MOVEMENT
+    // ========================================================
 
     if (dashRemaining > 0) {
 
-        movement.copy(dashDirection);
-
         position.addScaledVector(
-            movement,
+            dashDirection,
             PLAYER_DASH_SPEED * dt
         );
 
-        dashRemaining -= dt;
+        dashRemaining = Math.max(
+            0,
+            dashRemaining - dt
+        );
 
-    } else if (playerMoving) {
+    }
+
+    // ========================================================
+    // NORMAL MOVEMENT
+    // ========================================================
+
+    else if (playerMoving) {
 
         position.addScaledVector(
-            movement,
+            direction,
             playerSpeed() * dt
         );
 
     }
 
+    // ========================================================
+    // FLYING MOVEMENT
+    // ========================================================
+
     if (playerFlying) {
 
         let vertical = 0;
 
-        if (pressed(" ")) vertical += 1;
-        if (pressed("control", "controlleft", "controlright")) {
+        // SPACE = Fly up.
+
+        if (pressed(" ")) {
+            vertical += 1;
+        }
+
+        // CTRL = Fly down.
+
+        if (
+            pressed(
+                "control",
+                "controlleft",
+                "controlright"
+            )
+        ) {
             vertical -= 1;
         }
 
         position.y += vertical * 35 * dt;
 
-        position.y = Math.max(3, position.y);
+        position.y = Math.max(
+            3,
+            position.y
+        );
 
-    } else {
+        playerVelocityY = 0;
+        playerGrounded = false;
 
-        playerVelocityY -= PLAYER_GRAVITY * dt;
+    }
 
-        position.y += playerVelocityY * dt;
+    // ========================================================
+    // GRAVITY AND JUMPING
+    // ========================================================
+
+    else {
+
+        playerVelocityY -=
+            PLAYER_GRAVITY * dt;
+
+        position.y +=
+            playerVelocityY * dt;
 
         let floorY = 3;
 
@@ -4376,6 +4525,7 @@ function movePlayer(dt) {
             position.y = floorY;
 
             playerVelocityY = 0;
+
             playerGrounded = true;
 
         } else {
@@ -4386,23 +4536,43 @@ function movePlayer(dt) {
 
     }
 
-    if (playerMoving && dashRemaining <= 0) {
+    // ========================================================
+    // CHARACTER ROTATION
+    // ========================================================
+
+    if (
+        playerMoving &&
+        dashRemaining <= 0
+    ) {
 
         const targetRotation = Math.atan2(
             -direction.x,
             -direction.z
         );
 
+        const currentRotation =
+            playerRig.root.rotation.y;
+
         const delta = Math.atan2(
-            Math.sin(targetRotation - playerRig.root.rotation.y),
-            Math.cos(targetRotation - playerRig.root.rotation.y)
+            Math.sin(
+                targetRotation -
+                currentRotation
+            ),
+            Math.cos(
+                targetRotation -
+                currentRotation
+            )
         );
 
-        playerRig.root.rotation.y += delta * Math.min(1, dt * 12);
+        playerRig.root.rotation.y +=
+            delta *
+            Math.min(1, dt * 12);
 
     }
 
-    // Keep player within world boundaries.
+    // ========================================================
+    // WORLD BOUNDARIES
+    // ========================================================
 
     position.x = THREE.MathUtils.clamp(
         position.x,
@@ -4416,11 +4586,17 @@ function movePlayer(dt) {
         1650
     );
 
+    // ========================================================
+    // WALKING AND ATTACK ANIMATIONS
+    // ========================================================
+
     animatePlayerMovement(dt);
 
 }
 
-
+// ============================================================
+// END OF PLAYER MOVEMENT SYSTEM
+// ============================================================
 // ============================================================
 // 4. PLAYER WALKING AND ATTACK ANIMATIONS
 // ============================================================
