@@ -4513,15 +4513,14 @@ function animatePlayerMovement(dt) {
         if (rightArm) rightArm.rotation.z *= 0.8;
 
     }
+if (playerRig.body && !activeCar()) {
 
-    if (playerRig.body && !activeCar()) {
-
-        playerRig.body.position.y = moving
+    playerRig.body.position.y = 4.0 +
+        (moving
             ? Math.abs(Math.sin(walkingAnimationTime * speed)) * 0.14
-            : 0;
+            : 0);
 
-    }
-
+}
 }
 
 
