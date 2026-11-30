@@ -20992,7 +20992,160 @@ window.BloxCarsDebug = {
     }
 
 };
+// ============================================================
+// BLOX CARS VERSION 2.7
+// AUTHENTICATION BUTTON REPAIR
+// ============================================================
 
+function repairAuthenticationButtons() {
+
+    const auth = document.getElementById("auth");
+
+    const username = document.getElementById("username");
+
+    const password = document.getElementById("password");
+
+    const submit = document.getElementById("authSubmit");
+
+    const toggle = document.getElementById("authToggle");
+
+    const signupFields = document.getElementById("signupFields");
+
+    const authError = document.getElementById("authError");
+
+    if (
+        !auth ||
+        !username ||
+        !password ||
+        !submit ||
+        !toggle
+    ) {
+
+        console.error(
+            "Blox Cars authentication elements are missing."
+        );
+
+        return;
+    }
+
+    // Remove old event listeners by replacing the buttons.
+
+    const newSubmit = submit.cloneNode(true);
+
+    const newToggle = toggle.cloneNode(true);
+
+    submit.replaceWith(newSubmit);
+
+    toggle.replaceWith(newToggle);
+
+    // Prevent buttons from submitting an HTML form
+    // and accidentally refreshing the page.
+
+    newSubmit.type = "button";
+
+    newToggle.type = "button";
+
+    newSubmit.removeAttribute("onclick");
+
+    newToggle.removeAttribute("onclick");
+
+    // SIGN IN / SIGN UP TOGGLE
+
+    newToggle.addEventListener("click", event => {
+
+        event.preventDefault();
+
+        signInMode = !signInMode;
+
+        if (signupFields) {
+
+            signupFields.classList.toggle(
+                "hidden",
+                signInMode
+            );
+
+        }
+
+        newSubmit.textContent = signInMode
+            ? "Sign In"
+            : "Create Account";
+
+        newToggle.textContent = signInMode
+            ? "Need an account? Sign Up"
+            : "Already have an account? Sign In";
+
+        if (authError) {
+
+            authError.textContent = "";
+
+        }
+
+    });
+
+    // CREATE ACCOUNT / SIGN IN
+
+    newSubmit.addEventListener("click", async event => {
+
+        event.preventDefault();
+
+        if (typeof submitAuth !== "function") {
+
+            console.error(
+                "submitAuth function is missing."
+            );
+
+            if (authError) {
+
+                authError.textContent =
+                    "Game authentication is not loaded.";
+
+            }
+
+            return;
+
+        }
+
+        await submitAuth();
+
+    });
+
+    // ENTER KEY
+
+    password.addEventListener("keydown", event => {
+
+        if (event.key === "Enter") {
+
+            event.preventDefault();
+
+            newSubmit.click();
+
+        }
+
+    });
+
+    // PREVENT FORM RELOAD
+
+    const form = newSubmit.closest("form");
+
+    if (form) {
+
+        form.addEventListener("submit", event => {
+
+            event.preventDefault();
+
+        });
+
+    }
+
+    console.log(
+        "✅ Blox Cars authentication buttons repaired!"
+    );
+
+}
+
+// RUN THE FIX
+
+repairAuthenticationButtons();
 // ============================================================
 // BLOX CARS VERSION 2.7
 // END OF PART 10 OF 10
