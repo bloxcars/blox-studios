@@ -31187,5 +31187,115 @@ if (
 })();
 
 </script>
+   <script>
+/* ====================================================
+   BLOX CARS 2.8 — AUTH BUTTON FIX
+   Uses the REAL button IDs from your HTML
+==================================================== */
+
+(function () {
+    "use strict";
+
+    function initializeAuthFix() {
+
+        const authSubmit =
+            document.getElementById("authSubmit");
+
+        const authToggle =
+            document.getElementById("authToggle");
+
+        const signupFields =
+            document.getElementById("signupFields");
+
+        const username =
+            document.getElementById("username");
+
+        const password =
+            document.getElementById("password");
+
+        const authError =
+            document.getElementById("authError");
+
+        if (
+            !authSubmit ||
+            !authToggle ||
+            !signupFields ||
+            !username ||
+            !password
+        ) {
+            console.warn("Blox Cars: Auth elements missing.");
+            return;
+        }
+
+        let signingUp = true;
+
+        function updateAuthScreen() {
+
+            signupFields.style.display =
+                signingUp ? "" : "none";
+
+            authSubmit.textContent =
+                signingUp ? "Create Account" : "Sign In";
+
+            authToggle.textContent =
+                signingUp
+                    ? "Already have an account? Sign In"
+                    : "Don't have an account? Sign Up";
+
+            password.autocomplete =
+                signingUp
+                    ? "new-password"
+                    : "current-password";
+
+            if (authError) {
+                authError.textContent = "";
+            }
+
+        }
+
+        authToggle.addEventListener("click", function (event) {
+
+            event.preventDefault();
+
+            signingUp = !signingUp;
+
+            updateAuthScreen();
+
+        });
+
+        // Keep your existing account submission listener.
+        // This diagnostic verifies whether it runs.
+
+        authSubmit.addEventListener("click", function () {
+
+            console.log(
+                "Blox Cars auth button clicked:",
+                signingUp ? "Create Account" : "Sign In"
+            );
+
+        });
+
+        updateAuthScreen();
+
+        console.log("✅ Blox Cars auth screen fix loaded!");
+
+    }
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeAuthFix,
+            { once: true }
+        );
+
+    } else {
+
+        initializeAuthFix();
+
+    }
+
+})();
+</script>
 </body>
 </html>
