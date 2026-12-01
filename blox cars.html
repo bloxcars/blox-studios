@@ -31005,7 +31005,187 @@ if (
 //
 // NOTHING FROM VERSION 2.7 REMOVED.
 // ============================================================
-       
+       <!-- ===================================================
+     //BLOX CARS 2.8 — ACCOUNT BUTTON FIX
+     //ADD BEFORE THE EXISTING CLOSING BODY TAG
+     //DO NOT DELETE YOUR OLD CODE
+=================================================== -->
+
+
+(function () {
+    "use strict";
+
+    console.log("🔧 Blox Cars 2.8 Account Button Fix Loaded");
+
+    function findButton(words) {
+        return [...document.querySelectorAll(
+            "button, a, [role='button']"
+        )].find(element => {
+            const text = (element.textContent || "")
+                .toLowerCase()
+                .replace(/\s+/g, " ")
+                .trim();
+
+            return words.some(word => text.includes(word));
+        });
+    }
+
+    function findElement(ids) {
+        for (const id of ids) {
+            const element = document.getElementById(id);
+            if (element) return element;
+        }
+        return null;
+    }
+
+    function showScreen(screen) {
+        const signup = findElement([
+            "signupScreen",
+            "registerScreen",
+            "signupPage",
+            "registerPage",
+            "signupForm",
+            "registerForm"
+        ]);
+
+        const signin = findElement([
+            "signinScreen",
+            "loginScreen",
+            "signinPage",
+            "loginPage",
+            "signinForm",
+            "loginForm"
+        ]);
+
+        if (!signup || !signin) {
+            console.warn(
+                "Blox Cars: Could not identify both account screens."
+            );
+            return false;
+        }
+
+        const show = element => {
+            element.hidden = false;
+            element.style.display = "";
+            element.classList.remove("hidden");
+        };
+
+        const hide = element => {
+            element.hidden = true;
+            element.style.display = "none";
+            element.classList.add("hidden");
+        };
+
+        if (screen === "signup") {
+            hide(signin);
+            show(signup);
+        } else {
+            hide(signup);
+            show(signin);
+        }
+
+        return true;
+    }
+
+    function callExistingFunction(names) {
+        for (const name of names) {
+            if (typeof window[name] === "function") {
+                window[name]();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function openSignIn() {
+        if (callExistingFunction([
+            "showLogin",
+            "showSignIn",
+            "openLogin",
+            "openSignIn",
+            "showLoginScreen"
+        ])) return;
+
+        showScreen("signin");
+    }
+
+    function openSignUp() {
+        if (callExistingFunction([
+            "showSignup",
+            "showSignUp",
+            "openSignup",
+            "openSignUp",
+            "showRegister",
+            "showRegisterScreen"
+        ])) return;
+
+        showScreen("signup");
+    }
+
+    function fixAccountButtons() {
+        const signInButton = findButton([
+            "already have an account",
+            "already have account"
+        ]);
+
+        const signUpButton = findButton([
+            "don't have an account",
+            "dont have an account",
+            "create an account instead"
+        ]);
+
+        if (signInButton && !signInButton.dataset.bloxFixed) {
+            signInButton.dataset.bloxFixed = "true";
+
+            signInButton.addEventListener("click", event => {
+                event.preventDefault();
+                openSignIn();
+            });
+        }
+
+        if (signUpButton && !signUpButton.dataset.bloxFixed) {
+            signUpButton.dataset.bloxFixed = "true";
+
+            signUpButton.addEventListener("click", event => {
+                event.preventDefault();
+                openSignUp();
+            });
+        }
+
+        console.log("✅ Blox Cars account navigation checked");
+    }
+
+    // Run after the page loads.
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            fixAccountButtons
+        );
+    } else {
+        fixAccountButtons();
+    }
+
+    // Also check buttons added dynamically.
+    let scheduled = false;
+
+    const observer = new MutationObserver(() => {
+        if (scheduled) return;
+
+        scheduled = true;
+
+        setTimeout(() => {
+            scheduled = false;
+            fixAccountButtons();
+        }, 200);
+    });
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+
+})();
+
 </script>
 </body>
 </html>
