@@ -31296,6 +31296,1002 @@ if (
     }
 
 })();
+      // ============================================================
+// BLOX CARS — WINTER RAID
+// VERSION 2.9 EVENT ADD-ON
+// 30 WAVES • SIX BOSSES • DOUBLING SNOWFLAKES
+//
+// KEEP ALL PREVIOUS GAME CODE
+// ============================================================
+
+const BLOX_WINTER_RAID = {
+    maxWaves: 30,
+    enemiesPerWave: 5,
+    rewardBase: 20,
+    bossEvery: 5,
+    arenaRadius: 95,
+    enemySpawnRadius: 50,
+    minimumLevel: 1
+};
+
+const BLOX_RAID_STAGES = [
+    {
+        enemy: "Snow Soldier",
+        boss: "Frost King",
+        color: 0xd4f3ff,
+        hp: 110,
+        damage: 8
+    },
+    {
+        enemy: "Ice Warrior",
+        boss: "Frozen King",
+        color: 0x65cfff,
+        hp: 220,
+        damage: 13
+    },
+    {
+        enemy: "Blizzard Knight",
+        boss: "Blizzard Emperor",
+        color: 0x659aff,
+        hp: 440,
+        damage: 21
+    },
+    {
+        enemy: "Frost Guardian",
+        boss: "Crystal Titan",
+        color: 0x94f5ed,
+        hp: 850,
+        damage: 32
+    },
+    {
+        enemy: "Ice Destroyer",
+        boss: "Eternal Winter King",
+        color: 0x937bff,
+        hp: 1600,
+        damage: 46
+    },
+    {
+        enemy: "Arctic Legend",
+        boss: "Frost Dragon",
+        color: 0xe4baff,
+        hp: 3000,
+        damage: 65
+    }
+];
+
+const bloxRaid = {
+    active: false,
+    wave: 0,
+    phase: "idle",
+    enemies: [],
+    origin: null,
+    previousPosition: null,
+    completedWaves: 0,
+    earnedSnowflakes: 0,
+    startTime: 0,
+    bossCount: 0,
+    arena: null,
+    message: "",
+    previousHealth: 0
+};
+
+// ============================================================
+// PLAYER SAVE DATA
+// ============================================================
+
+function bloxRaidEnsureSave() {
+    if (!player) return null;
+
+    if (!player.winterRaid) {
+        player.winterRaid = {
+            highestWave: 0,
+            completedRaids: 0,
+            bossesDefeated: 0,
+            totalSnowflakes: 0,
+            attempts: 0,
+            fastestTime: null
+        };
+    }
+
+    return player.winterRaid;
+}
+
+// ============================================================
+// SNOWFLAKE REWARDS
+// ============================================================
+
+function bloxRaidStage(wave) {
+    return Math.min(
+        5,
+        Math.floor((Math.max(1, wave) - 1) / 5)
+    );
+}
+
+function bloxRaidSnowflakeReward(wave) {
+    return BLOX_WINTER_RAID.rewardBase *
+        Math.pow(2, bloxRaidStage(wave));
+}
+
+function bloxRaidRewardTable() {
+    return Array.from({ length: 6 }, (_, index) => ({
+        firstWave: index * 5 + 1,
+        lastWave: index * 5 + 5,
+        eachWave: 20 * Math.pow(2, index),
+        fiveWaveTotal: 100 * Math.pow(2, index)
+    }));
+}
+
+// ============================================================
+// RAID ARENA LOCATION
+// ============================================================
+
+function bloxRaidFindArena() {
+    const middle = ISLANDS.find(
+        island => island.id === "middle"
+    );
+
+    if (!middle) {
+        throw new Error("Middle Island was not found.");
+    }
+
+    // The arena is located on Middle Island.
+    // No normal island NPCs are added.
+
+    return {
+        x: middle.x,
+        y: WORLD_GROUND_LEVEL,
+        z: middle.z
+    };
+}
+
+// ============================================================
+// RAID ENEMY DEFINITIONS
+// ============================================================
+
+function bloxRaidEnemyDefinition(wave, isBoss) {
+    const stage = bloxRaidStage(wave);
+    const config = BLOX_RAID_STAGES[stage];
+
+    return {
+        id: "winterRaid_" + wave + "_" +
+            (isBoss ? "boss" : "enemy"),
+
+        name: isBoss ? config.boss : config.enemy,
+
+        level: Math.max(1, wave * 8),
+
+        hp: isBoss
+            ? Math.round(config.hp * 8)
+            : Math.round(config.hp * (1 + wave * 0.08)),
+
+        damage: isBoss
+            ? Math.round(config.damage * 2.5)
+            : config.damage,
+
+        color: config.color,
+        boss: isBoss,
+
+        // Rewards are handled by the raid system.
+        xp: 0,
+        money: 0,
+        item: null,
+
+        island: "middle"
+    };
+}
+
+// ============================================================
+// BUILD WINTER RAID ARENA
+// ============================================================
+
+function bloxRaidCreateArena() {
+    if (!scene) return;
+
+    const location = bloxRaidFindArena();
+
+    const group = new THREE.Group();
+
+    group.position.set(
+        location.x,
+        location.y,
+        location.z
+    );
+
+    const ground = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+            BLOX_WINTER_RAID.arenaRadius,
+            BLOX_WINTER_RAID.arenaRadius,
+            2,
+            64
+        ),
+        new THREE.MeshStandardMaterial({
+            color: 0x9fe8ff,
+            roughness: 0.52,
+            metalness: 0.18
+        })
+    );
+
+    ground.position.y = -1;
+    group.add(ground);
+
+    const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(
+            BLOX_WINTER_RAID.arenaRadius - 4,
+            1.5,
+            8,
+            80
+        ),
+        new THREE.MeshStandardMaterial({
+            color: 0x61c9ff,
+            emissive: 0x1378bb,
+            emissiveIntensity: 0.6
+        })
+    );
+
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 1;
+    group.add(ring);
+
+    for (let i = 0; i < 12; i++) {
+        const angle = i * Math.PI * 2 / 12;
+
+        const crystal = new THREE.Mesh(
+            new THREE.ConeGeometry(3.2, 14, 6),
+            new THREE.MeshStandardMaterial({
+                color: 0xd5f8ff,
+                emissive: 0x2365a6,
+                emissiveIntensity: 0.4
+            })
+        );
+
+        crystal.position.set(
+            Math.cos(angle) * 82,
+            7,
+            Math.sin(angle) * 82
+        );
+
+        group.add(crystal);
+    }
+
+    scene.add(group);
+    bloxRaid.arena = group;
+}
+
+// ============================================================
+// SPAWN RAID ENEMIES
+// ============================================================
+
+function bloxRaidSpawnEnemy(wave, isBoss, index, count) {
+    const definition = bloxRaidEnemyDefinition(
+        wave,
+        isBoss
+    );
+
+    const angle = index * Math.PI * 2 / count;
+
+    const radius = isBoss
+        ? 30
+        : BLOX_WINTER_RAID.enemySpawnRadius;
+
+    const position = new THREE.Vector3(
+        bloxRaid.origin.x + Math.cos(angle) * radius,
+        bloxRaid.origin.y,
+        bloxRaid.origin.z + Math.sin(angle) * radius
+    );
+
+    const npc = spawnEnemy(definition, position);
+
+    npc.winterRaidEnemy = true;
+    npc.winterRaidWave = wave;
+    npc.winterRaidBoss = isBoss;
+
+    // Normal NPCs respawn.
+    // Winter Raid enemies must NOT respawn.
+    npc.respawnAt = Number.MAX_SAFE_INTEGER;
+
+    bloxRaid.enemies.push(npc);
+
+    return npc;
+}
+
+function bloxRaidSpawnGroup(wave, isBoss) {
+    const count = isBoss
+        ? 1
+        : BLOX_WINTER_RAID.enemiesPerWave;
+
+    for (let i = 0; i < count; i++) {
+        bloxRaidSpawnEnemy(
+            wave,
+            isBoss,
+            i,
+            count
+        );
+    }
+}
+
+// ============================================================
+// DELETE ONLY RAID ENEMIES
+// ============================================================
+
+function bloxRaidClearEnemies() {
+    for (const npc of bloxRaid.enemies) {
+        npc.alive = false;
+        npc.respawnAt = Number.MAX_SAFE_INTEGER;
+
+        if (npc.model && npc.model.parent) {
+            npc.model.parent.remove(npc.model);
+        }
+
+        const mobIndex = mobs.indexOf(npc);
+
+        if (mobIndex >= 0) {
+            mobs.splice(mobIndex, 1);
+        }
+
+        const bossIndex = bosses.indexOf(npc);
+
+        if (bossIndex >= 0) {
+            bosses.splice(bossIndex, 1);
+        }
+    }
+
+    bloxRaid.enemies.length = 0;
+}
+
+// ============================================================
+// START RAID
+// ============================================================
+
+function bloxRaidStart() {
+    if (!gameplayActive() || !playerRig) {
+        toast("Sign in and start the game first!");
+        return false;
+    }
+
+    if (bloxRaid.active) {
+        toast("A Winter Raid is already running!");
+        return false;
+    }
+
+    if (Number(player.level || 1) <
+        BLOX_WINTER_RAID.minimumLevel) {
+        toast("You need a higher level!");
+        return false;
+    }
+
+    const save = bloxRaidEnsureSave();
+    const origin = bloxRaidFindArena();
+
+    bloxRaid.active = true;
+    bloxRaid.wave = 0;
+    bloxRaid.phase = "starting";
+    bloxRaid.origin = origin;
+    bloxRaid.completedWaves = 0;
+    bloxRaid.earnedSnowflakes = 0;
+    bloxRaid.bossCount = 0;
+    bloxRaid.startTime = Date.now();
+    bloxRaid.previousHealth = Number(player.hp) || 0;
+
+    bloxRaid.previousPosition =
+        playerRig.root.position.clone();
+
+    save.attempts++;
+    saveGame();
+
+    bloxRaidCreateArena();
+
+    playerRig.root.position.set(
+        origin.x,
+        origin.y + 3,
+        origin.z
+    );
+
+    closeMenu();
+
+    toast("❄️ WINTER RAID STARTED!");
+
+    bloxRaidNextWave();
+
+    return true;
+}
+
+// ============================================================
+// START NEXT WAVE
+// ============================================================
+
+function bloxRaidNextWave() {
+    if (!bloxRaid.active) return;
+
+    bloxRaidClearEnemies();
+
+    if (bloxRaid.wave >= BLOX_WINTER_RAID.maxWaves) {
+        bloxRaidFinish();
+        return;
+    }
+
+    bloxRaid.wave++;
+    bloxRaid.phase = "enemies";
+
+    const stage = bloxRaidStage(bloxRaid.wave);
+    const config = BLOX_RAID_STAGES[stage];
+
+    bloxRaidSpawnGroup(bloxRaid.wave, false);
+
+    bloxRaid.message =
+        "Wave " + bloxRaid.wave +
+        ": Defeat the " + config.enemy + "s!";
+
+    toast("⚔️ " + bloxRaid.message);
+}
+
+// ============================================================
+// BOSS AFTER EVERY FIVE WAVES
+// ============================================================
+
+function bloxRaidStartBoss() {
+    if (!bloxRaid.active) return;
+
+    bloxRaidClearEnemies();
+
+    bloxRaid.phase = "boss";
+
+    const config =
+        BLOX_RAID_STAGES[bloxRaidStage(bloxRaid.wave)];
+
+    bloxRaidSpawnGroup(bloxRaid.wave, true);
+
+    bloxRaid.message =
+        "👑 BOSS: " + config.boss;
+
+    toast(bloxRaid.message);
+}
+
+// ============================================================
+// PAY WAVE REWARDS
+// ============================================================
+
+function bloxRaidPayWave() {
+    const wave = bloxRaid.wave;
+    const amount = bloxRaidSnowflakeReward(wave);
+
+    addSnowflakes(amount);
+
+    bloxRaid.earnedSnowflakes += amount;
+    bloxRaid.completedWaves++;
+
+    const save = bloxRaidEnsureSave();
+
+    save.highestWave = Math.max(
+        save.highestWave || 0,
+        wave
+    );
+
+    save.totalSnowflakes += amount;
+
+    // Additional XP and money.
+    gainXP(wave * 300);
+    gainMoney(wave * 150);
+
+    saveGame();
+    updateHUD();
+
+    toast(
+        "❄️ WAVE " + wave +
+        " COMPLETE! +" + amount +
+        " Snowflakes"
+    );
+}
+
+// ============================================================
+// BOSS REWARDS
+// ============================================================
+
+function bloxRaidBossDefeated() {
+    const save = bloxRaidEnsureSave();
+
+    save.bossesDefeated++;
+    bloxRaid.bossCount++;
+
+    gainXP(bloxRaid.wave * 1000);
+    gainMoney(bloxRaid.wave * 500);
+
+    saveGame();
+
+    bloxRaidCompleteWave();
+}
+
+// ============================================================
+// COMPLETE A WAVE
+// ============================================================
+
+function bloxRaidCompleteWave() {
+    if (!bloxRaid.active) return;
+
+    bloxRaidPayWave();
+
+    if (bloxRaid.wave >= BLOX_WINTER_RAID.maxWaves) {
+        bloxRaidFinish();
+        return;
+    }
+
+    bloxRaidNextWave();
+}
+
+// ============================================================
+// WATCH FOR ALL ENEMIES DEFEATED
+// ============================================================
+
+function bloxRaidCheckEnemies() {
+    if (!bloxRaid.active) return;
+
+    if (
+        bloxRaid.phase !== "enemies" &&
+        bloxRaid.phase !== "boss"
+    ) {
+        return;
+    }
+
+    if (!bloxRaid.enemies.length) return;
+
+    const alive = bloxRaid.enemies.some(
+        npc => npc.alive && npc.hp > 0
+    );
+
+    if (alive) return;
+
+    if (bloxRaid.phase === "boss") {
+        bloxRaidBossDefeated();
+        return;
+    }
+
+    if (
+        bloxRaid.phase === "enemies" &&
+        bloxRaid.wave % BLOX_WINTER_RAID.bossEvery === 0
+    ) {
+        bloxRaidStartBoss();
+        return;
+    }
+
+    bloxRaidCompleteWave();
+}
+
+// ============================================================
+// FINISH ALL 30 WAVES
+// ============================================================
+
+function bloxRaidFinish() {
+    if (!bloxRaid.active) return;
+
+    const elapsed = Date.now() - bloxRaid.startTime;
+    const save = bloxRaidEnsureSave();
+
+    save.completedRaids++;
+
+    if (
+        save.fastestTime === null ||
+        elapsed < save.fastestTime
+    ) {
+        save.fastestTime = elapsed;
+    }
+
+    // Grant the title only if the original
+    // title system supports custom raid titles.
+
+    if (!Array.isArray(player.winterRaidTitles)) {
+        player.winterRaidTitles = [];
+    }
+
+    if (!player.winterRaidTitles.includes(
+        "Winter Champion"
+    )) {
+        player.winterRaidTitles.push(
+            "Winter Champion"
+        );
+    }
+
+    gainXP(100000);
+    gainMoney(50000);
+
+    saveGame();
+
+    toast(
+        "🏆 ALL 30 WAVES COMPLETED! " +
+        "WINTER CHAMPION!"
+    );
+
+    bloxRaidStop(true);
+}
+
+// ============================================================
+// STOP OR LEAVE RAID
+// ============================================================
+
+function bloxRaidStop(completed = false) {
+    if (!bloxRaid.active) return;
+
+    bloxRaid.active = false;
+    bloxRaid.phase = "idle";
+
+    bloxRaidClearEnemies();
+
+    if (bloxRaid.arena) {
+        if (bloxRaid.arena.parent) {
+            bloxRaid.arena.parent.remove(
+                bloxRaid.arena
+            );
+        }
+
+        bloxRaid.arena = null;
+    }
+
+    if (
+        playerRig &&
+        bloxRaid.previousPosition
+    ) {
+        playerRig.root.position.copy(
+            bloxRaid.previousPosition
+        );
+    }
+
+    if (player && playerRig) {
+        player.x = playerRig.root.position.x;
+        player.y = playerRig.root.position.y;
+        player.z = playerRig.root.position.z;
+    }
+
+    saveGame();
+
+    if (!completed) {
+        toast(
+            "❄️ Winter Raid ended. " +
+            "You kept your earned rewards!"
+        );
+    }
+}
+
+// ============================================================
+// RAID HUD
+// ============================================================
+
+let bloxRaidHUD = null;
+
+function bloxRaidEnsureHUD() {
+    if (bloxRaidHUD) return bloxRaidHUD;
+
+    bloxRaidHUD = document.createElement("div");
+
+    bloxRaidHUD.id = "bloxWinterRaidHUD";
+
+    bloxRaidHUD.style.cssText = `
+        position:fixed;
+        right:16px;
+        bottom:120px;
+        z-index:1500;
+        width:220px;
+        padding:15px;
+        border-radius:15px;
+        background:rgba(7,28,52,.94);
+        border:2px solid #69d7ff;
+        color:white;
+        font-family:Arial,sans-serif;
+        box-shadow:0 0 25px #38bdf844;
+        pointer-events:none;
+        display:none;
+    `;
+
+    document.body.appendChild(bloxRaidHUD);
+
+    return bloxRaidHUD;
+}
+
+function bloxRaidUpdateHUD() {
+    const element = bloxRaidEnsureHUD();
+
+    if (!bloxRaid.active) {
+        element.style.display = "none";
+        return;
+    }
+
+    element.style.display = "block";
+
+    const alive = bloxRaid.enemies.filter(
+        npc => npc.alive && npc.hp > 0
+    ).length;
+
+    element.innerHTML = `
+        <div style="font-weight:900;color:#7dd3fc">
+            ❄️ WINTER RAID
+        </div>
+        <div style="margin-top:10px">
+            ⚔️ Wave: ${bloxRaid.wave}/30
+        </div>
+        <div style="margin-top:6px">
+            👹 Enemies Left: ${alive}
+        </div>
+        <div style="margin-top:6px">
+            ❄️ Earned: ${bloxRaid.earnedSnowflakes}
+        </div>
+        <div style="margin-top:6px;color:#fde68a">
+            ${bloxRaid.phase === "boss"
+                ? "👑 BOSS BATTLE!"
+                : "⚔️ ENEMY WAVE"}
+        </div>
+    `;
+}
+
+// ============================================================
+// ADD RAID TO GAME UPDATE LOOP
+// ============================================================
+
+(function connectBloxWinterRaid() {
+    if (window.__bloxWinterRaidConnected) return;
+
+    window.__bloxWinterRaidConnected = true;
+
+    const previousUpdateNPCs = updateNPCs;
+
+    updateNPCs = function (dt, ...args) {
+        const result = previousUpdateNPCs.call(
+            this,
+            dt,
+            ...args
+        );
+
+        if (bloxRaid.active) {
+            bloxRaidCheckEnemies();
+            bloxRaidUpdateHUD();
+
+            // Players lose the raid if their health
+            // is reduced to zero and they respawn.
+
+            if (
+                player &&
+                (Number(player.hp) || 0) <= 0
+            ) {
+                bloxRaidStop(false);
+            }
+        }
+
+        return result;
+    };
+
+    const previousDefeatNPC = defeatNPC;
+
+    defeatNPC = function (npc, ...args) {
+        if (npc && npc.winterRaidEnemy) {
+            if (!npc.alive) return;
+
+            npc.alive = false;
+            npc.hp = 0;
+            npc.respawnAt = Number.MAX_SAFE_INTEGER;
+
+            if (npc.model) {
+                npc.model.visible = false;
+            }
+
+            createCombatBurst(
+                npc.model.position,
+                npc.def.color,
+                npc.winterRaidBoss ? 18 : 8
+            );
+
+            bloxRaidCheckEnemies();
+            return;
+        }
+
+        return previousDefeatNPC.call(
+            this,
+            npc,
+            ...args
+        );
+    };
+})();
+
+// ============================================================
+// WINTER RAID MENU
+// ============================================================
+
+function bloxRaidRenderMenu() {
+    if (!player) return;
+
+    const save = bloxRaidEnsureSave();
+
+    const rewards = bloxRaidRewardTable();
+
+    const rows = rewards.map(row => `
+        <tr>
+            <td style="padding:8px">
+                ${row.firstWave}–${row.lastWave}
+            </td>
+            <td style="padding:8px">
+                ❄️ ${row.eachWave}
+            </td>
+            <td style="padding:8px">
+                ❄️ ${row.fiveWaveTotal}
+            </td>
+        </tr>
+    `).join("");
+
+    const html = `
+        <div style="padding:14px;color:white">
+
+            <h2 style="text-align:center;color:#7dd3fc">
+                ❄️ WINTER RAID
+            </h2>
+
+            <p style="text-align:center">
+                Survive 30 waves and defeat six bosses!
+            </p>
+
+            <div style="
+                padding:15px;
+                background:#0c304f;
+                border-radius:12px;
+                margin-bottom:15px;
+            ">
+                🏆 Highest Wave: ${save.highestWave || 0}
+                <br><br>
+                👑 Bosses Defeated:
+                ${save.bossesDefeated || 0}
+                <br><br>
+                ❄️ Total Earned:
+                ${save.totalSnowflakes || 0}
+                <br><br>
+                ✅ Completed Raids:
+                ${save.completedRaids || 0}
+            </div>
+
+            <table style="width:100%;text-align:center">
+                <tr style="color:#7dd3fc">
+                    <th>Waves</th>
+                    <th>Each</th>
+                    <th>Total</th>
+                </tr>
+                ${rows}
+            </table>
+
+            <p style="text-align:center;color:#fde68a">
+                🏆 Complete all 30 waves:
+                6,300 Snowflakes!
+            </p>
+
+            <button
+                data-action="${bloxRaid.active
+                    ? "bloxRaidLeave"
+                    : "bloxRaidStart"}"
+                style="
+                    width:100%;
+                    padding:15px;
+                    margin-top:16px;
+                    background:${bloxRaid.active
+                        ? "#dc4559"
+                        : "#159be6"};
+                    color:white;
+                    border:0;
+                    border-radius:12px;
+                    font-weight:bold;
+                    cursor:pointer;
+                "
+            >
+                ${bloxRaid.active
+                    ? "❌ LEAVE RAID"
+                    : "⚔️ START WINTER RAID"}
+            </button>
+
+        </div>
+    `;
+
+    menuContent(html, "❄️ Winter Raid");
+}
+
+// ============================================================
+// CONNECT RAID MENU
+// ============================================================
+
+(function connectBloxRaidMenu() {
+    if (window.__bloxRaidMenuConnected) return;
+
+    window.__bloxRaidMenuConnected = true;
+
+    const oldRefreshMenu = refreshMenu;
+
+    refreshMenu = function (...args) {
+        if (activeMenuName === "winterRaid") {
+            bloxRaidRenderMenu();
+            return;
+        }
+
+        return oldRefreshMenu.apply(this, args);
+    };
+
+    const oldRunMenuAction = runMenuAction;
+
+    runMenuAction = function (action, ...args) {
+        if (action === "bloxRaidStart") {
+            bloxRaidStart();
+            return;
+        }
+
+        if (action === "bloxRaidLeave") {
+            bloxRaidStop(false);
+            refreshMenu();
+            return;
+        }
+
+        return oldRunMenuAction.call(
+            this,
+            action,
+            ...args
+        );
+    };
+})();
+
+// ============================================================
+// ADD WINTER RAID BUTTON
+// ============================================================
+
+(function addBloxRaidButton() {
+    if (document.getElementById(
+        "bloxWinterRaidButton"
+    )) return;
+
+    const button = document.createElement("button");
+
+    button.id = "bloxWinterRaidButton";
+    button.textContent = "❄️ Winter Raid";
+
+    button.style.cssText = `
+        position:fixed;
+        right:16px;
+        bottom:18px;
+        z-index:1200;
+        background:#147ebc;
+        color:white;
+        border:0;
+        border-radius:12px;
+        padding:12px 16px;
+        font-weight:900;
+        cursor:pointer;
+        box-shadow:0 5px 20px #0006;
+        display:none;
+    `;
+
+    button.addEventListener("click", () => {
+        if (!gameplayActive()) return;
+        openMenu("winterRaid");
+    });
+
+    document.body.appendChild(button);
+
+    const updateButton = () => {
+        button.style.display =
+            gameplayActive() ? "block" : "none";
+    };
+
+    setInterval(updateButton, 1500);
+    updateButton();
+})();
+
+// ============================================================
+// RAID STATUS FOR DEBUGGING
+// ============================================================
+
+window.bloxWinterRaidStatus = function () {
+    return {
+        active: bloxRaid.active,
+        wave: bloxRaid.wave,
+        phase: bloxRaid.phase,
+        enemiesRemaining: bloxRaid.enemies.filter(
+            npc => npc.alive
+        ).length,
+        earnedSnowflakes: bloxRaid.earnedSnowflakes,
+        rewards: bloxRaidRewardTable()
+    };
+};
+
+// ============================================================
+// END OF BLOX CARS WINTER RAID ADD-ON
+// ============================================================
 </script>
 </body>
 </html>
