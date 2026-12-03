@@ -1,602 +1,1009 @@
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Blox Cars v3.1</title>
+<title>Blox Cars v3.2</title>
 
 <style>
 
 :root {
+
     --background: #071727;
+
     --panel: #10253e;
+
     --panel-light: #173b59;
+
     --blue: #178fe1;
+
     --cyan: #79e3ff;
+
     --purple: #8855ef;
+
     --green: #37dba0;
+
     --red: #e44d62;
+
     --gold: #ffd45c;
+
     --candy: #ff6ca8;
+
     --text: #ffffff;
+
     --muted: #b8d0de;
+
 }
 
 * {
+
     box-sizing: border-box;
+
 }
 
 html,
+
 body {
+
     margin: 0;
+
     padding: 0;
+
     width: 100%;
+
     height: 100%;
+
     overflow: hidden;
+
     background: var(--background);
+
     color: var(--text);
+
     font-family: Arial, Helvetica, sans-serif;
+
 }
 
 button,
+
 input,
+
 select {
+
     font: inherit;
+
 }
 
 button {
+
     border: 0;
+
     border-radius: 9px;
+
     background: var(--blue);
+
     color: white;
+
     padding: 10px 13px;
+
     font-weight: 800;
+
     cursor: pointer;
+
     transition: filter .15s, transform .15s;
+
 }
 
 button:hover:not(:disabled) {
+
     filter: brightness(1.15);
+
     transform: translateY(-1px);
+
 }
 
 button:disabled {
+
     opacity: .45;
+
     cursor: not-allowed;
+
 }
 
 input,
+
 select {
+
     width: 100%;
+
     padding: 11px;
+
     margin: 6px 0;
+
     border: 1px solid #52768e;
+
     border-radius: 8px;
+
     background: #0d2136;
+
     color: white;
+
     outline: none;
+
 }
 
 input:focus,
+
 select:focus {
+
     border-color: var(--cyan);
+
     box-shadow: 0 0 0 2px #79e3ff33;
+
 }
 
 .hidden {
+
     display: none !important;
+
 }
 
 h1 {
+
     color: var(--cyan);
+
     margin: 0;
+
 }
 
 h2 {
+
     margin: 10px 0;
+
 }
 
 h3 {
+
     margin: 12px 0;
+
 }
 
 .small {
+
     font-size: 12px;
+
     color: var(--muted);
+
     line-height: 1.5;
+
 }
 
 .panel {
+
     background: #10253eef;
+
     border: 1px solid #4d7c9e;
+
     border-radius: 17px;
+
     padding: 22px;
+
     box-shadow: 0 15px 45px #0009;
+
 }
 
 /* THREE.JS GAME CANVAS */
 
 #game {
+
     position: fixed;
+
     inset: 0;
+
     z-index: 0;
+
     overflow: hidden;
+
 }
 
 #game canvas {
+
     display: block;
+
     width: 100%;
+
     height: 100%;
+
     touch-action: none;
+
 }
 
 /* AUTHENTICATION SCREEN */
 
 #auth {
+
     position: fixed;
+
     inset: 0;
+
     z-index: 90;
+
     display: grid;
+
     place-items: center;
+
     background:
+
         radial-gradient(circle at 20% 20%, #185b84, transparent 40%),
+
         radial-gradient(circle at 85% 80%, #632458, transparent 40%),
+
         linear-gradient(135deg, #08172a, #123d63);
+
     padding: 15px;
+
 }
 
 .authcard {
+
     width: min(440px, 95vw);
+
     max-height: 95vh;
+
     overflow-y: auto;
+
 }
 
 .authLogo {
+
     text-align: center;
+
     font-size: 48px;
+
     margin-bottom: 8px;
+
 }
 
 .authVersion {
+
     display: inline-block;
+
     margin: 12px 0;
+
     padding: 7px 12px;
+
     border-radius: 20px;
+
     color: #ffe0f0;
+
     background: #ab3377;
+
     font-size: 12px;
+
     font-weight: bold;
+
 }
 
 #authSubmit {
+
     width: 100%;
+
     margin-top: 10px;
+
     background: linear-gradient(90deg, #159be6, #8a58ef);
+
 }
 
 #authToggle {
+
     width: 100%;
+
     margin-top: 8px;
+
     background: #405d78;
+
 }
 
 #authError {
+
     min-height: 20px;
+
     color: #ff9999;
+
     font-size: 13px;
+
 }
 
 /* LOADING ERROR */
 
 #error {
+
     position: fixed;
+
     inset: 0;
+
     z-index: 110;
+
     background: #071525;
+
     display: grid;
+
     place-items: center;
+
     padding: 15px;
+
 }
 
 #error .panel {
+
     width: min(490px, 95vw);
+
 }
 
 /* PLAYER HUD */
 
 #hud {
+
     position: fixed;
+
     top: 12px;
+
     left: 12px;
+
     width: 238px;
+
     max-height: 80vh;
+
     overflow-y: auto;
+
     padding: 12px;
+
     border-radius: 12px;
+
     background: #071b2ee9;
+
     border: 1px solid #2b5879;
+
     z-index: 10;
+
     font-size: 13px;
+
     pointer-events: none;
+
 }
 
 #hud > div {
+
     margin: 6px 0;
+
 }
 
 .bar {
+
     width: 100%;
+
     height: 10px;
+
     background: #283e53;
+
     border-radius: 8px;
+
     overflow: hidden;
+
 }
 
 .fill {
+
     height: 100%;
+
     width: 100%;
+
     transition: width .2s;
+
 }
 
 #hpFill {
+
     background: linear-gradient(90deg, #dc304c, #ff6977);
+
 }
 
 #energyFill {
+
     background: linear-gradient(90deg, #ffa53d, #ffe65a);
+
 }
 
 #xpFill {
+
     background: linear-gradient(90deg, #238df8, #50eaff);
+
 }
 
 #hudLevel {
+
     font-weight: bold;
+
     color: var(--gold);
+
 }
 
 /* TOP MENU */
 
 #menu {
+
     position: fixed;
+
     top: 12px;
+
     right: 12px;
+
     z-index: 11;
+
     display: flex;
+
     flex-wrap: wrap;
+
     justify-content: flex-end;
+
     gap: 6px;
+
     max-width: 75vw;
+
 }
 
 #menu button {
+
     padding: 10px 12px;
+
     box-shadow: 0 3px 10px #0004;
+
 }
 
 .candyButton {
+
     background: linear-gradient(135deg, #ff6ca8, #a84de9);
+
 }
 
 .winterButton {
+
     background: linear-gradient(135deg, #18a9e5, #735bea);
+
 }
 
 /* QUEST TRACKER */
 
 #questBox {
+
     position: fixed;
+
     left: 12px;
+
     bottom: 110px;
+
     padding: 11px;
+
     border-radius: 10px;
+
     background: #071b2ee9;
+
     border: 1px solid #335a78;
+
     z-index: 10;
+
     font-size: 12px;
+
     pointer-events: none;
+
 }
 
 /* CONTROLS */
 
 #controls {
+
     position: fixed;
+
     bottom: 12px;
+
     left: 12px;
+
     padding: 10px;
+
     border-radius: 10px;
+
     background: #071b2ee9;
+
     z-index: 10;
+
     font-size: 12px;
+
     line-height: 1.45;
+
     pointer-events: none;
+
 }
 
 /* HOTBAR */
 
 #hotbar {
+
     position: fixed;
+
     bottom: 12px;
+
     left: 50%;
+
     transform: translateX(-50%);
+
     display: flex;
+
     gap: 5px;
+
     z-index: 10;
+
 }
 
 #hotbar button {
+
     background: #25435e;
+
     font-size: 11px;
+
     padding: 8px;
+
 }
 
 #hotbar button.selected {
+
     background: #109fe8;
+
     outline: 2px solid white;
+
 }
 
 /* ATTACK BUTTON */
 
 #attackButton {
+
     position: fixed;
+
     right: 15px;
+
     bottom: 16px;
+
     z-index: 11;
+
     background: #dc4d59;
+
     font-size: 17px;
+
 }
 
 /* MINI MAP */
 
 #miniMap {
+
     position: fixed;
+
     right: 15px;
+
     bottom: 75px;
+
     width: 235px;
+
     height: 150px;
+
     background: #071b2ee9;
+
     border: 2px solid #6bd6ff;
+
     border-radius: 13px;
+
     box-shadow: 0 5px 22px #0008;
+
     z-index: 10;
+
     pointer-events: none;
+
 }
 
 /* CROSSHAIR */
 
 #crosshair {
+
     position: fixed;
+
     top: 50%;
+
     left: 50%;
+
     transform: translate(-50%, -50%);
+
     color: #ffffffaa;
+
     font-size: 23px;
+
     z-index: 5;
+
     pointer-events: none;
+
 }
 
 /* NOTIFICATIONS */
 
 #notice {
+
     position: fixed;
+
     left: 50%;
+
     top: 107px;
+
     transform: translateX(-50%);
+
     text-align: center;
+
     font-size: 18px;
+
     font-weight: bold;
+
     text-shadow: 0 3px 8px black;
+
     z-index: 25;
+
     pointer-events: none;
+
 }
 
 /* CANDY EVENT BANNER */
 
 #candyBanner {
+
     position: fixed;
+
     top: 62px;
+
     left: 50%;
+
     transform: translateX(-50%);
+
     background: #62153ee9;
+
     border: 2px solid #ff85c0;
+
     color: #ffe7f4;
+
     border-radius: 12px;
+
     padding: 10px 17px;
+
     text-align: center;
+
     font-size: 13px;
+
     font-weight: 900;
+
     box-shadow: 0 0 20px #ff6ca866;
+
     z-index: 9;
+
     pointer-events: none;
+
 }
 
 /* MODAL */
 
 #modal {
+
     position: fixed;
+
     inset: 0;
+
     display: grid;
+
     place-items: center;
+
     padding: 15px;
+
     background: #000b;
+
     z-index: 45;
+
 }
 
 #modalBody {
+
     width: min(650px, 95vw);
+
     max-height: 85vh;
+
     overflow-y: auto;
+
 }
 
 /* SHOP ITEMS */
 
 .item {
+
     display: flex;
+
     justify-content: space-between;
+
     align-items: center;
+
     gap: 10px;
+
     padding: 12px 0;
+
     border-bottom: 1px solid #35536b;
+
 }
 
 .item small {
+
     display: block;
+
     color: #b5ccdd;
+
     margin-top: 4px;
+
 }
 
 /* WINTER DECORATIONS */
 
 #snow {
+
     position: fixed;
+
     inset: 0;
+
     z-index: 6;
+
     overflow: hidden;
+
     pointer-events: none;
+
 }
 
 .flake {
+
     position: absolute;
+
     color: white;
+
     animation: fall linear infinite;
+
 }
 
 @keyframes fall {
+
     from {
+
         transform: translateY(-15vh);
+
     }
 
     to {
+
         transform: translateY(115vh);
+
     }
+
 }
 
 /* WINTER FUSE MACHINE */
 
 .winterFusionPanel {
+
     padding: 18px;
+
     border: 2px solid #7bdeff;
+
     border-radius: 16px;
+
     background: linear-gradient(135deg, #092841, #174d7a, #183b64);
+
     box-shadow: 0 0 24px #35c8ff44;
+
 }
 
 .winterFusionTitle {
+
     color: #a5edff;
+
     text-align: center;
+
     font-size: 25px;
+
     text-shadow: 0 0 15px #36cfff;
+
 }
 
 .winterFusionCard {
+
     display: flex;
+
     align-items: center;
+
     justify-content: space-between;
+
     gap: 12px;
+
     margin: 10px 0;
+
     padding: 13px;
+
     background: #0c2c49;
+
     border: 1px solid #4e90b9;
+
     border-radius: 12px;
+
 }
 
 .winterFusionButton {
+
     background: linear-gradient(90deg, #269fde, #8363ef);
+
 }
 
 .winterFusionProgress {
+
     width: 100%;
+
     height: 13px;
+
     border-radius: 10px;
+
     background: #0b2640;
+
     overflow: hidden;
+
 }
 
 .winterFusionProgressFill {
+
     width: 0;
+
     height: 100%;
+
     background: linear-gradient(90deg, #49d9ff, #a57aff);
+
     transition: width .3s;
+
 }
 
 /* WINTER CALENDAR */
 
 .calendarGrid {
+
     display: grid;
+
     grid-template-columns: repeat(6, 1fr);
+
     gap: 9px;
+
     margin: 15px 0;
+
 }
 
 .calendarGift {
+
     min-height: 65px;
+
     border: 2px solid #77cfff;
+
     background: linear-gradient(135deg, #174a80, #337eb5);
+
     border-radius: 12px;
+
     font-size: 22px;
+
 }
 
 .calendarGift.claimed {
+
     background: #23533c;
+
     border-color: #51e4a0;
+
 }
 
 .calendarGift.locked {
+
     opacity: .65;
+
 }
 
 .calendarGift.current {
+
     background: linear-gradient(135deg, #a55dff, #319de8);
+
 }
 
 .calendarCountdown {
+
     font-size: 20px;
+
     color: #9beaff;
+
     font-weight: bold;
+
 }
 
 .calendarClaim {
+
     width: 100%;
+
     background: linear-gradient(90deg, #21b5ff, #8c55ff);
+
     padding: 15px;
+
     font-size: 17px;
+
 }
 
 /* REDEEM CODE MENU */
 
 .codePanel {
+
     padding: 18px;
+
     background: linear-gradient(135deg, #17334f, #281d50);
+
     border: 2px solid #a78aff;
+
     border-radius: 15px;
+
 }
 
 .codeInput {
+
     text-align: center;
+
     letter-spacing: 1px;
+
     text-transform: uppercase;
+
 }
 
 .codeRedeemButton {
+
     width: 100%;
+
     margin-top: 8px;
+
     background: linear-gradient(90deg, #8f58ed, #218deb);
+
 }
 
 /* QUEST MASTER SELECTION */
 
 .questSelectionCard {
+
     padding: 14px;
+
     margin: 12px 0;
+
     background: #193c59;
+
     border: 1px solid #4a88ae;
+
     border-radius: 12px;
+
 }
 
 .questSelectionCard.locked {
+
     border-color: #ae5366;
+
     opacity: .7;
+
 }
 
 /* RESPONSIVE DISPLAY */
@@ -604,52 +1011,81 @@ h3 {
 @media (max-width: 700px) {
 
     #hud {
+
         width: 160px;
+
         font-size: 10px;
+
     }
 
     #menu {
+
         top: 195px;
+
         max-width: 175px;
+
     }
 
     #menu button {
+
         padding: 6px;
+
         font-size: 10px;
+
     }
 
     #controls {
+
         font-size: 10px;
+
         max-width: 170px;
+
     }
 
     #hotbar {
+
         bottom: 75px;
+
     }
 
     #hotbar button {
+
         padding: 6px;
+
         font-size: 9px;
+
     }
 
     #miniMap {
+
         width: 175px;
+
         height: 120px;
+
         bottom: 65px;
+
         right: 8px;
+
     }
 
     .calendarGrid {
+
         grid-template-columns: repeat(4, 1fr);
+
     }
 
     .winterFusionCard {
+
         flex-direction: column;
+
         align-items: stretch;
+
     }
+
 }
 
 </style>
+
 </head>
 
 <body>
@@ -671,26 +1107,41 @@ h3 {
         <h1>BLOX CARS</h1>
 
         <div class="authVersion">
-            VERSION 3.1 — GREAT EXPANSION
+
+            VERSION 3.2 — THE CRAFTING UPDATE
+
         </div>
 
         <p class="small">
+
             Sign in or create an account to continue your adventure.
+
         </p>
 
         <input
+
             id="username"
+
             placeholder="Username"
+
             maxlength="24"
+
             autocomplete="username"
+
         >
 
         <input
+
             id="password"
+
             placeholder="Password"
+
             type="password"
+
             maxlength="100"
+
             autocomplete="current-password"
+
         >
 
         <div id="signupFields">
@@ -698,41 +1149,63 @@ h3 {
             <label for="country">🌍 Country</label>
 
             <select id="country">
+
                 <option>Saudi Arabia</option>
+
                 <option>United Arab Emirates</option>
+
                 <option>United States</option>
+
                 <option>United Kingdom</option>
+
                 <option>India</option>
+
                 <option>Pakistan</option>
+
                 <option>Other</option>
+
             </select>
 
             <label for="religion">Religion (optional)</label>
 
             <select id="religion">
+
                 <option>Prefer not to say</option>
+
                 <option>Islam</option>
+
                 <option>Christianity</option>
+
                 <option>Hinduism</option>
+
                 <option>Buddhism</option>
+
                 <option>Other</option>
+
             </select>
 
         </div>
 
         <button id="authSubmit">
+
             Create Account
+
         </button>
 
         <button id="authToggle">
+
             Already have an account? Sign In
+
         </button>
 
         <p id="authError"></p>
 
         <p class="small">
+
             Your progress is saved separately for each account
+
             in this browser.
+
         </p>
 
     </div>
@@ -750,7 +1223,9 @@ h3 {
         <p id="errorText"></p>
 
         <button onclick="location.reload()">
+
             Reload Game
+
         </button>
 
     </div>
@@ -762,63 +1237,95 @@ h3 {
 <div id="hud" class="hidden">
 
     <div>
+
         👤 <span id="playerName"></span>
+
     </div>
 
     <div id="hudLevel">
+
         ⭐ Level <span id="level">1</span> / 750
+
     </div>
 
     <div>
+
         💰 $<span id="money">0</span>
+
     </div>
 
     <div>
+
         ❄️ Snowflakes:
+
         <span id="flakes">0</span>
+
     </div>
 
     <div>
+
         🍬 Candy Coins:
+
         <span id="candyCoins">0</span>
+
     </div>
 
     <div>
+
         🩸 Legacy Bloodrot Coins:
+
         <span id="bloodrotCoins">0</span>
+
     </div>
 
     <div>
+
         🔄 Rebirth:
+
         <span id="rebirth">0</span> / 25
+
     </div>
 
     <div>
+
         🏅 <span id="equippedTitle">No Title</span>
+
     </div>
 
     <div>
+
         ❤️ <span id="hpText"></span>
+
     </div>
 
     <div class="bar">
+
         <div class="fill" id="hpFill"></div>
+
     </div>
 
     <div>
+
         ⚡ <span id="energyText"></span>
+
     </div>
 
     <div class="bar">
+
         <div class="fill" id="energyFill"></div>
+
     </div>
 
     <div>
+
         ✨ <span id="xpText"></span>
+
     </div>
 
     <div class="bar">
+
         <div class="fill" id="xpFill"></div>
+
     </div>
 
 </div>
@@ -826,8 +1333,11 @@ h3 {
 <!-- CANDY EVENT BANNER -->
 
 <div id="candyBanner" class="hidden">
+
     🍬 CANDY RAIN EVENT! 🍬
+
     Collect Candy Coins before the five minutes end!
+
 </div>
 
 <!-- GAME MENU -->
@@ -835,52 +1345,77 @@ h3 {
 <div id="menu" class="hidden">
 
     <button onclick="openMenu('shop')">
+
         🛒 Shop
+
     </button>
 
   
-    <button onclick="openMenu('craft machine')">
-        craft machine
+
+    <button onclick="if(window.bloxCraft32){window.bloxCraft32.open()}else{alert('Version 3.2 script failed to load. Check blox cars 11.js.')}">
+
+        Crafting Machine
+
     </button>
 
     <button onclick="openMenu('travel')">
+
         🗺️ Islands
+
     </button>
 
     <button onclick="openMenu('candy')" class="candyButton">
+
         🍬 Candy
+
     </button>
 
     <button onclick="openMenu('codes')">
+
         🎟️ Codes
+
     </button>
 
     <button onclick="openMenu('stats')">
+
         📊 Stats
+
     </button>
 
     <button onclick="openMenu('items')">
+
         🎒 Items
+
     </button>
 
     <button onclick="openMenu('quests')">
+
         📜 Quests
+
     </button>
 
     <button onclick="openMenu('rebirth')">
+
         🔄 Rebirth
+
     </button>
 
     <button onclick="openMenu('titles')">
+
         🏅 Titles
+
     </button>
 
     <button onclick="openMenu('leaderboards')">
+
         🏆 Leaderboards
+
     </button>
 
     <button onclick="logout()">
+
         🚪 Exit
+
     </button>
 
 </div>
@@ -894,12 +1429,19 @@ h3 {
 <div id="controls" class="hidden">
 
     WASD / Arrow Keys — Move<br>
+
     Hold mouse + drag — Look around<br>
+
     Q — Dash<br>
+
     Z — Special Ability<br>
+
     G — Fly / Land<br>
+
     Click / F — Attack<br>
-    E — Quest Master / Winter Fuse<br>
+
+    E — Quest Master / Crafting Machine<br>
+
     1–9 — Quick Equip
 
 </div>
@@ -911,21 +1453,33 @@ h3 {
 <!-- ATTACK BUTTON -->
 
 <button
+
     id="attackButton"
+
     class="hidden"
+
     onclick="attack()"
+
 >
+
     ⚔ ATTACK
+
 </button>
 
 <!-- MINI MAP -->
 
 <canvas
+
     id="miniMap"
+
     class="hidden"
+
     width="470"
+
     height="300"
+
     aria-label="World map"
+
 ></canvas>
 
 <!-- CROSSHAIR AND NOTICES -->
@@ -937,11 +1491,17 @@ h3 {
 <!-- MODAL WINDOW -->
 
 <div
+
     id="modal"
+
     class="hidden"
+
     onclick="if(event.target===this)closeMenu()"
+
 >
+
     <div id="modalBody" class="panel"></div>
+
 </div>
 
 <!-- THREE.JS 3D ENGINE -->
@@ -973,8 +1533,11 @@ h3 {
 <script src="blox cars 10.js"></script>
 
     
+
 <script src="blox%20cars%2011.js"></script>
+
 <!-- END OF BLOX CARS HTML -->
 
 </body>
+
 </html>
