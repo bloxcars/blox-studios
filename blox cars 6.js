@@ -421,6 +421,7 @@ function bloxRaidClearEnemies() {
 // ============================================================
 
 function bloxRaidStart() {
+    return false;
 
     if (!gameplayActive() || !playerRig) {
 
@@ -1921,6 +1922,7 @@ function winterRobotNameSprite() {
 // ============================================================
 
 function createWinterRobot() {
+    return null;
 
     if (!scene) {
 
@@ -3725,6 +3727,7 @@ function winterRobotRenderConfirmation() {
 // ============================================================
 
 function winterRobotOpenMenu() {
+    return;
 
     if (!player || !gameplayActive()) {
 
