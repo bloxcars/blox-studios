@@ -31,7 +31,7 @@ function winterDay3ChooseReward() {
 // ============================================================
 
 function winterDay3SpinGacha() {
-
+    return false;
     if (!player) {
 
         return false;
@@ -541,6 +541,7 @@ function renderWinterDay3Menu() {
 // ============================================================
 
 function winterDay3CreateToolbarButton() {
+    return null;
 
     const menu = $("menu");
 
@@ -949,6 +950,7 @@ function winterDay3DecorateIsland(island) {
 // ============================================================
 
 function winterDay3CreateDecorations() {
+    return false;
 
     if (!scene || !worldReady) {
 
