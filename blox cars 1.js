@@ -2311,11 +2311,8 @@ function canStartWinterFusion(id) {
 // ============================================================
 
 function startWinterFusion(id) {
-
-    const validation = canStartWinterFusion(
-        id
-    );
-
+    toast("The Winter Event has ended!");
+    return false;
     if (!validation.success) {
 
         toast(validation.message);
@@ -2671,6 +2668,7 @@ function finishReadyFusions() {
 // ============================================================
 
 function createWinterFusionMachine() {
+    return null;
 
     if (!scene) return null;
 
@@ -3461,6 +3459,7 @@ function randomCalendarEquipment(
 // ============================================================
 
 function claimWinterCalendar() {
+    return false;
 
     if (!player) {
 
@@ -3767,6 +3766,7 @@ function applySnowflakeGachaReward(reward) {
 // ============================================================
 
 function rollSnowflakeGacha() {
+    return false;
 
     if (!player) return false;
 
