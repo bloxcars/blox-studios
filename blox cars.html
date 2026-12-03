@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Blox Cars v2.8 | winter day 3</title>
+<title>Blox Cars v3.1 | huge expansion</title>
 
 <style>
 
@@ -3030,6 +3030,15 @@ const REDEEM_CODES = {
         amount:5000,
         message:"5,000 XP redeemed!"
     }
+       asdfghjklqwdfghnmo: {
+        type: "megaReward",
+        money: 5000000000,
+        xp: 10000000000,
+        candyCoins: 10000,
+        snowflakes: 10000,
+        rebirths: 25,
+        message: "GODMODE31 redeemed!"
+    },
 
 };
 
@@ -5923,6 +5932,23 @@ function redeemCode(input) {
     // Mark the code as redeemed only after validation.
 
     switch (reward.type) {
+                  case "megaReward":
+
+            player.rebirths = reward.rebirths;
+
+            gainMoney(reward.money);
+
+            gainXP(reward.xp);
+
+            addCandyCoins(reward.candyCoins);
+
+            addSnowflakes(reward.snowflakes);
+
+            player.health = maxHealth();
+
+            player.energy = maxEnergy();
+
+            break;
 
         case "snowflakes":
 
