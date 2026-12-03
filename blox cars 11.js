@@ -4498,7 +4498,7 @@
 
         try { setup(); } catch (error) { console.error("Crafting setup:", error); }
 
-    }
+    } 
 
     window.bloxCraft32 = {recipes, open, start, createMachine};
 
