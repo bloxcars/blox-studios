@@ -3656,7 +3656,7 @@
 
     function createMachine() {
 
-        if (!scene || !worldReady) return;
+        if (!scene || typeof THREE === "undefined") return;
 
         if (machine && machine.parent === scene) return;
 
@@ -3668,7 +3668,7 @@
 
         machine.name = "BloxCraftingMachine32";
 
-        machine.position.set(island.x, WORLD_GROUND_LEVEL, island.z);
+        machine.position.set(island.x + 60, WORLD_GROUND_LEVEL + 2, island.z + 60);
 
         function mesh(geometry, color, y, glow = false) {
 
@@ -4338,49 +4338,49 @@
 
     const empty = () => null;
 
-    startWinterFusion = closed;
+    if (typeof startWinterFusion === "function") startWinterFusion = closed;
 
-    claimWinterCalendar = closed;
+    if (typeof claimWinterCalendar === "function") claimWinterCalendar = closed;
 
-    rollSnowflakeGacha = closed;
+    if (typeof rollSnowflakeGacha === "function") rollSnowflakeGacha = closed;
 
-    winterDay3SpinGacha = closed;
+    if (typeof winterDay3SpinGacha === "function") winterDay3SpinGacha = closed;
 
-    winterDay3StartEvent = closed;
+    if (typeof winterDay3StartEvent === "function") winterDay3StartEvent = closed;
 
-    winterDay3SpawnSnowflake = empty;
+    if (typeof winterDay3SpawnSnowflake === "function") winterDay3SpawnSnowflake = empty;
 
-    winterDay3CreateDecorations = empty;
+    if (typeof winterDay3CreateDecorations === "function") winterDay3CreateDecorations = empty;
 
-    winterDay3CreateToolbarButton = empty;
+    if (typeof winterDay3CreateToolbarButton === "function") winterDay3CreateToolbarButton = empty;
 
-    bloxRaidStart = closed;
+    if (typeof bloxRaidStart === "function") bloxRaidStart = closed;
 
-    createWinterRobot = empty;
+    if (typeof createWinterRobot === "function") createWinterRobot = empty;
 
-    winterRobotOpenMenu = closed;
+    if (typeof winterRobotOpenMenu === "function") winterRobotOpenMenu = closed;
 
-    winterRobotInitialize = closed;
+    if (typeof winterRobotInitialize === "function") winterRobotInitialize = closed;
 
-    winterRobotGameUpdate = closed;
+    if (typeof winterRobotGameUpdate === "function") winterRobotGameUpdate = closed;
 
-    winterRobotPageReady = closed;
+    if (typeof winterRobotPageReady === "function") winterRobotPageReady = closed;
 
-    winterRobotCreateMenuButton = closed;
+    if (typeof winterRobotCreateMenuButton === "function") winterRobotCreateMenuButton = closed;
 
-    winterRobotActivation.enabled = false;
+    if (typeof winterRobotActivation !== "undefined") winterRobotActivation.enabled = false;
 
-    createWinterFusionMachine = empty;
+    if (typeof createWinterFusionMachine === "function") createWinterFusionMachine = empty;
 
-    updateWinterWorld = () => {};
+    if (typeof updateWinterWorld === "function") updateWinterWorld = () => {};
 
-    winterDay3IsActive = closed;
+    if (typeof winterDay3IsActive === "function") winterDay3IsActive = closed;
 
-    winterDay3Update = () => {};
+    if (typeof winterDay3Update === "function") winterDay3Update = () => {};
 
-    winterDay3UpdateGraphics = () => {};
+    if (typeof winterDay3UpdateGraphics === "function") winterDay3UpdateGraphics = () => {};
 
-    winterDay3PerformanceUpdate = () => {};
+    if (typeof winterDay3PerformanceUpdate === "function") winterDay3PerformanceUpdate = () => {};
 
     const oldFly = canFly;
 
@@ -4462,7 +4462,11 @@
 
     function tick() {
 
-        register(); createMachine(); cleanup();
+        createMachine();
+
+        register();
+
+        try { cleanup(); } catch (error) { console.warn("Winter cleanup:", error); }
 
         if (lastPlayer !== player) {
 
@@ -4490,19 +4494,25 @@
 
     }
 
-    register();
+    for (const setup of [register, installVisuals, installAbilities, validateRecipes]) {
 
-    installVisuals();
+        try { setup(); } catch (error) { console.error("Crafting setup:", error); }
 
-    installAbilities();
+    }
 
-    validateRecipes();
+    window.bloxCraft32 = {recipes, open, start, createMachine};
 
-    window.bloxCraft32 = {recipes, open, start};
+    function safeTick() {
 
-    setInterval(tick, 500);
+        try { createMachine(); } catch (error) { console.error("Crafting Machine spawn:", error); }
 
-    tick();
+        try { tick(); } catch (error) { console.error("Crafting update:", error); }
+
+    }
+
+    setInterval(safeTick, 500);
+
+    safeTick();
 
     console.log("Blox Cars 3.2 loaded: " + recipes.length + " crafting recipes.");
 
