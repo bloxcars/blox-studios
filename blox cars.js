@@ -6363,8 +6363,13 @@ function initializeGameWorld() {
 
     installGameInputs();
 
-    worldReady = true;
+   worldReady = true;
 
+if (window.bloxCraft32) {
+    window.bloxCraft32.createMachine();
+} else {
+    console.warn("Version 3.2 script not loaded.");
+}
     gameWorldInitialized = true;
 
     startAnimationLoop();
