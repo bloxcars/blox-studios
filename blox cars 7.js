@@ -1,370 +1,124 @@
- //Blox Cars — original script 2, function declarations.
+// Blox Cars — original script 2, function declarations.
 
 // Load in the order specified in index.html.
 
 // ============================================================
 
-// PLAYER SAVE DATA
+// 54. UPDATE WINTER PARTICLES
 
 // ============================================================
 
-function bloxRaidEnsureSave() {
+function winterRobotUpdateParticles(dt) {
 
-    if (!player) return null;
+    if (
 
-    if (!player.winterRaid) {
+        !winterRobotState.created ||
 
-        player.winterRaid = {
+        !winterRobotState.model
 
-            highestWave: 0,
+    ) {
 
-            completedRaids: 0,
-
-            bossesDefeated: 0,
-
-            totalSnowflakes: 0,
-
-            attempts: 0,
-
-            fastestTime: null
-
-        };
+        return;
 
     }
 
-    return player.winterRaid;
+    const delta = Math.min(
 
-}
+        Math.max(Number(dt) || 0, 0),
 
-// ============================================================
-
-// SNOWFLAKE REWARDS
-
-// ============================================================
-
-function bloxRaidStage(wave) {
-
-    return Math.min(
-
-        5,
-
-        Math.floor((Math.max(1, wave) - 1) / 5)
+        0.05
 
     );
 
-}
+    winterRobotInteractionState.elapsed += delta;
 
-function bloxRaidSnowflakeReward(wave) {
+    const elapsed =
 
-    return BLOX_WINTER_RAID.rewardBase *
+        winterRobotInteractionState.elapsed;
 
-        Math.pow(2, bloxRaidStage(wave));
+    // Animate particles around the robot.
 
-}
+    for (
 
-function bloxRaidRewardTable() {
+        const particle of
 
-    return Array.from({ length: 6 }, (_, index) => ({
+        winterRobotInteractionState.particles
 
-        firstWave: index * 5 + 1,
+    ) {
 
-        lastWave: index * 5 + 5,
+        const mesh = particle.mesh;
 
-        eachWave: 20 * Math.pow(2, index),
+        particle.angle +=
 
-        fiveWaveTotal: 100 * Math.pow(2, index)
+            particle.speed * delta;
 
-    }));
+        mesh.position.x =
 
-}
+            Math.cos(particle.angle) *
 
-// ============================================================
+            particle.radius;
 
-// RAID ARENA LOCATION
+        mesh.position.z =
 
-// ============================================================
+            Math.sin(particle.angle) *
 
-function bloxRaidFindArena() {
+            particle.radius;
 
-    const middle = ISLANDS.find(
+        mesh.position.y +=
 
-        island => island.id === "middle"
+            particle.verticalSpeed * delta;
 
-    );
+        if (mesh.position.y > 78) {
 
-    if (!middle) {
+            mesh.position.y = 5;
 
-        throw new Error("Middle Island was not found.");
+        }
+
+        mesh.rotation.y += delta * 2;
+
+        mesh.rotation.z += delta;
 
     }
 
-    // The arena is located on Middle Island.
+    // Animate the glowing rings.
 
-    // No normal island NPCs are added.
+    for (
 
-    return {
+        let i = 0;
 
-        x: middle.x,
+        i < winterRobotInteractionState.rings.length;
 
-        y: WORLD_GROUND_LEVEL,
+        i++
 
-        z: middle.z
+    ) {
 
-    };
+        const ring =
 
-}
+            winterRobotInteractionState.rings[i];
 
-// ============================================================
+        ring.rotation.z +=
 
-// RAID ENEMY DEFINITIONS
+            delta * (0.25 + i * 0.12);
 
-// ============================================================
+        ring.material.opacity =
 
-function bloxRaidEnemyDefinition(wave, isBoss) {
+            0.35 +
 
-    const stage = bloxRaidStage(wave);
+            Math.sin(elapsed * 2 + i) * 0.15;
 
-    const config = BLOX_RAID_STAGES[stage];
+        const pulse =
 
-    return {
+            1 +
 
-        id: "winterRaid_" + wave + "_" +
+            Math.sin(elapsed * 1.7 + i) * 0.05;
 
-            (isBoss ? "boss" : "enemy"),
+        ring.scale.set(
 
-        name: isBoss ? config.boss : config.enemy,
+            pulse,
 
-        level: Math.max(1, wave * 8),
+            pulse,
 
-        hp: isBoss
-
-            ? Math.round(config.hp * 8)
-
-            : Math.round(config.hp * (1 + wave * 0.08)),
-
-        damage: isBoss
-
-            ? Math.round(config.damage * 2.5)
-
-            : config.damage,
-
-        color: config.color,
-
-        boss: isBoss,
-
-        // Rewards are handled by the raid system.
-
-        xp: 0,
-
-        money: 0,
-
-        item: null,
-
-        island: "middle"
-
-    };
-
-}
-
-// ============================================================
-
-// BUILD WINTER RAID ARENA
-
-// ============================================================
-
-function bloxRaidCreateArena() {
-
-    if (!scene) return;
-
-    const location = bloxRaidFindArena();
-
-    const group = new THREE.Group();
-
-    group.position.set(
-
-        location.x,
-
-        location.y,
-
-        location.z
-
-    );
-
-    const ground = new THREE.Mesh(
-
-        new THREE.CylinderGeometry(
-
-            BLOX_WINTER_RAID.arenaRadius,
-
-            BLOX_WINTER_RAID.arenaRadius,
-
-            2,
-
-            64
-
-        ),
-
-        new THREE.MeshStandardMaterial({
-
-            color: 0x9fe8ff,
-
-            roughness: 0.52,
-
-            metalness: 0.18
-
-        })
-
-    );
-
-    ground.position.y = -1;
-
-    group.add(ground);
-
-    const ring = new THREE.Mesh(
-
-        new THREE.TorusGeometry(
-
-            BLOX_WINTER_RAID.arenaRadius - 4,
-
-            1.5,
-
-            8,
-
-            80
-
-        ),
-
-        new THREE.MeshStandardMaterial({
-
-            color: 0x61c9ff,
-
-            emissive: 0x1378bb,
-
-            emissiveIntensity: 0.6
-
-        })
-
-    );
-
-    ring.rotation.x = Math.PI / 2;
-
-    ring.position.y = 1;
-
-    group.add(ring);
-
-    for (let i = 0; i < 12; i++) {
-
-        const angle = i * Math.PI * 2 / 12;
-
-        const crystal = new THREE.Mesh(
-
-            new THREE.ConeGeometry(3.2, 14, 6),
-
-            new THREE.MeshStandardMaterial({
-
-                color: 0xd5f8ff,
-
-                emissive: 0x2365a6,
-
-                emissiveIntensity: 0.4
-
-            })
-
-        );
-
-        crystal.position.set(
-
-            Math.cos(angle) * 82,
-
-            7,
-
-            Math.sin(angle) * 82
-
-        );
-
-        group.add(crystal);
-
-    }
-
-    scene.add(group);
-
-    bloxRaid.arena = group;
-
-}
-
-// ============================================================
-
-// SPAWN RAID ENEMIES
-
-// ============================================================
-
-function bloxRaidSpawnEnemy(wave, isBoss, index, count) {
-
-    const definition = bloxRaidEnemyDefinition(
-
-        wave,
-
-        isBoss
-
-    );
-
-    const angle = index * Math.PI * 2 / count;
-
-    const radius = isBoss
-
-        ? 30
-
-        : BLOX_WINTER_RAID.enemySpawnRadius;
-
-    const position = new THREE.Vector3(
-
-        bloxRaid.origin.x + Math.cos(angle) * radius,
-
-        bloxRaid.origin.y,
-
-        bloxRaid.origin.z + Math.sin(angle) * radius
-
-    );
-
-    const npc = spawnEnemy(definition, position);
-
-    npc.winterRaidEnemy = true;
-
-    npc.winterRaidWave = wave;
-
-    npc.winterRaidBoss = isBoss;
-
-    // Normal NPCs respawn.
-
-    // Winter Raid enemies must NOT respawn.
-
-    npc.respawnAt = Number.MAX_SAFE_INTEGER;
-
-    bloxRaid.enemies.push(npc);
-
-    return npc;
-
-}
-
-function bloxRaidSpawnGroup(wave, isBoss) {
-
-    const count = isBoss
-
-        ? 1
-
-        : BLOX_WINTER_RAID.enemiesPerWave;
-
-    for (let i = 0; i < count; i++) {
-
-        bloxRaidSpawnEnemy(
-
-            wave,
-
-            isBoss,
-
-            i,
-
-            count
+            pulse
 
         );
 
@@ -374,127 +128,249 @@ function bloxRaidSpawnGroup(wave, isBoss) {
 
 // ============================================================
 
-// DELETE ONLY RAID ENEMIES
+// 55. INITIALIZE WINTER ROBOT EFFECTS
 
 // ============================================================
 
-function bloxRaidClearEnemies() {
+function winterRobotInitializeEffects() {
 
-    for (const npc of bloxRaid.enemies) {
+    if (
 
-        npc.alive = false;
+        winterRobotInteractionState.initialized
 
-        npc.respawnAt = Number.MAX_SAFE_INTEGER;
+    ) {
 
-        if (npc.model && npc.model.parent) {
-
-            npc.model.parent.remove(npc.model);
-
-        }
-
-        const mobIndex = mobs.indexOf(npc);
-
-        if (mobIndex >= 0) {
-
-            mobs.splice(mobIndex, 1);
-
-        }
-
-        const bossIndex = bosses.indexOf(npc);
-
-        if (bossIndex >= 0) {
-
-            bosses.splice(bossIndex, 1);
-
-        }
+        return;
 
     }
 
-    bloxRaid.enemies.length = 0;
+    if (!winterRobotState.model) {
+
+        return;
+
+    }
+
+    winterRobotCreateHint();
+
+    winterRobotCreateParticles();
+
+    winterRobotCreateRings();
+
+    winterRobotInteractionState.initialized = true;
+
+    console.log(
+
+        "Winter Robot effects initialized!"
+
+    );
 
 }
 
 // ============================================================
 
-// START RAID
+// 56. UPDATE ALL WINTER ROBOT EFFECTS
 
 // ============================================================
 
-function bloxRaidStart() {
+function winterRobotUpdateEffects(dt) {
 
-    if (!gameplayActive() || !playerRig) {
+    if (!winterRobotState.created) {
 
-        toast("Sign in and start the game first!");
-
-        return false;
+        return;
 
     }
 
-    if (bloxRaid.active) {
+    winterRobotUpdateInteraction();
 
-        toast("A Winter Raid is already running!");
+    updateWinterRobotAnimation(dt);
 
-        return false;
+    winterRobotUpdateParticles(dt);
+
+}
+
+// ============================================================
+
+// 58. RESTORE PLAYER WINTER ROBOT PROGRESS
+
+// ============================================================
+
+function winterRobotRestoreProgress() {
+
+    if (!player) {
+
+        return;
 
     }
 
-    if (Number(player.level || 1) <
+    const stats = winterRobotEnsureSave();
 
-        BLOX_WINTER_RAID.minimumLevel) {
+    if (!stats) {
 
-        toast("You need a higher level!");
-
-        return false;
+        return;
 
     }
 
-    const save = bloxRaidEnsureSave();
+    winterRobotState.exchanges =
 
-    const origin = bloxRaidFindArena();
+        stats.exchanges;
 
-    bloxRaid.active = true;
+    winterRobotState.totalSnowflakesEarned =
 
-    bloxRaid.wave = 0;
+        stats.totalSnowflakes;
 
-    bloxRaid.phase = "starting";
+    winterRobotState.jackpots =
 
-    bloxRaid.origin = origin;
+        stats.jackpots;
 
-    bloxRaid.completedWaves = 0;
+}
 
-    bloxRaid.earnedSnowflakes = 0;
+// ============================================================
 
-    bloxRaid.bossCount = 0;
+// 59. UPDATE VERSION DISPLAY
 
-    bloxRaid.startTime = Date.now();
+// ============================================================
 
-    bloxRaid.previousHealth = Number(player.hp) || 0;
+function winterRobotUpdateVersionDisplay() {
 
-    bloxRaid.previousPosition =
+    // Update the authentication version label.
 
-        playerRig.root.position.clone();
+    const authVersion = document.querySelector(
 
-    save.attempts++;
-
-    saveGame();
-
-    bloxRaidCreateArena();
-
-    playerRig.root.position.set(
-
-        origin.x,
-
-        origin.y + 3,
-
-        origin.z
+        ".authVersion"
 
     );
 
-    closeMenu();
+    if (authVersion) {
 
-    toast("❄️ WINTER RAID STARTED!");
+        authVersion.textContent =
 
-    bloxRaidNextWave();
+            "VERSION 3.0 — WINTER ROBOT ❄️🤖";
+
+    }
+
+    // Update the browser tab title.
+
+    document.title =
+
+        "Blox Cars 3.0 | Winter Robot";
+
+    // Update an existing visible version label,
+
+    // if one is present.
+
+    const versionElement =
+
+        document.getElementById("gameVersion");
+
+    if (versionElement) {
+
+        versionElement.textContent =
+
+            "BLOX CARS VERSION 3.0";
+
+    }
+
+}
+
+// ============================================================
+
+// 60. INSTALL WINTER ROBOT CONTROLS
+
+// ============================================================
+
+function winterRobotInstallControls() {
+
+    if (
+
+        winterRobotActivation.controlsInstalled
+
+    ) {
+
+        return;
+
+    }
+
+    // Capture E before the regular NPC interaction
+
+    // listener receives it.
+
+    window.addEventListener(
+
+        "keydown",
+
+        winterRobotKeyHandler,
+
+        true
+
+    );
+
+    winterRobotActivation.controlsInstalled = true;
+
+}
+
+// ============================================================
+
+// 61. INITIALIZE WINTER ROBOT
+
+// ============================================================
+
+function winterRobotInitialize() {
+
+    if (!winterRobotActivation.enabled) {
+
+        return false;
+
+    }
+
+    if (
+
+        !scene ||
+
+        !worldReady ||
+
+        typeof THREE === "undefined"
+
+    ) {
+
+        return false;
+
+    }
+
+    winterRobotRestoreProgress();
+
+    winterRobotInstallControls();
+
+    winterRobotCreateHint();
+
+    // Create the actual 3D robot.
+
+    const robot = createWinterRobot();
+
+    if (!robot) {
+
+        console.warn(
+
+            "Winter Robot could not be created."
+
+        );
+
+        return false;
+
+    }
+
+    // Add particles and glowing rings.
+
+    winterRobotInitializeEffects();
+
+    winterRobotActivation.initialized = true;
+
+    winterRobotUpdateVersionDisplay();
+
+    console.log(
+
+        "✅ BLOX CARS 3.0 WINTER ROBOT READY!"
+
+    );
 
     return true;
 
@@ -502,187 +378,63 @@ function bloxRaidStart() {
 
 // ============================================================
 
-// START NEXT WAVE
+// 62. UPDATE WINTER ROBOT DURING GAMEPLAY
 
 // ============================================================
 
-function bloxRaidNextWave() {
+function winterRobotGameUpdate(dt) {
 
-    if (!bloxRaid.active) return;
-
-    bloxRaidClearEnemies();
-
-    if (bloxRaid.wave >= BLOX_WINTER_RAID.maxWaves) {
-
-        bloxRaidFinish();
+    if (!winterRobotActivation.enabled) {
 
         return;
 
     }
 
-    bloxRaid.wave++;
-
-    bloxRaid.phase = "enemies";
-
-    const stage = bloxRaidStage(bloxRaid.wave);
-
-    const config = BLOX_RAID_STAGES[stage];
-
-    bloxRaidSpawnGroup(bloxRaid.wave, false);
-
-    bloxRaid.message =
-
-        "Wave " + bloxRaid.wave +
-
-        ": Defeat the " + config.enemy + "s!";
-
-    toast("⚔️ " + bloxRaid.message);
-
-}
-
-// ============================================================
-
-// BOSS AFTER EVERY FIVE WAVES
-
-// ============================================================
-
-function bloxRaidStartBoss() {
-
-    if (!bloxRaid.active) return;
-
-    bloxRaidClearEnemies();
-
-    bloxRaid.phase = "boss";
-
-    const config =
-
-        BLOX_RAID_STAGES[bloxRaidStage(bloxRaid.wave)];
-
-    bloxRaidSpawnGroup(bloxRaid.wave, true);
-
-    bloxRaid.message =
-
-        "👑 BOSS: " + config.boss;
-
-    toast(bloxRaid.message);
-
-}
-
-// ============================================================
-
-// PAY WAVE REWARDS
-
-// ============================================================
-
-function bloxRaidPayWave() {
-
-    const wave = bloxRaid.wave;
-
-    const amount = bloxRaidSnowflakeReward(wave);
-
-    addSnowflakes(amount);
-
-    bloxRaid.earnedSnowflakes += amount;
-
-    bloxRaid.completedWaves++;
-
-    const save = bloxRaidEnsureSave();
-
-    save.highestWave = Math.max(
-
-        save.highestWave || 0,
-
-        wave
-
-    );
-
-    save.totalSnowflakes += amount;
-
-    // Additional XP and money.
-
-    gainXP(wave * 300);
-
-    gainMoney(wave * 150);
-
-    saveGame();
-
-    updateHUD();
-
-    toast(
-
-        "❄️ WAVE " + wave +
-
-        " COMPLETE! +" + amount +
-
-        " Snowflakes"
-
-    );
-
-}
-
-// ============================================================
-
-// BOSS REWARDS
-
-// ============================================================
-
-function bloxRaidBossDefeated() {
-
-    const save = bloxRaidEnsureSave();
-
-    save.bossesDefeated++;
-
-    bloxRaid.bossCount++;
-
-    gainXP(bloxRaid.wave * 1000);
-
-    gainMoney(bloxRaid.wave * 500);
-
-    saveGame();
-
-    bloxRaidCompleteWave();
-
-}
-
-// ============================================================
-
-// COMPLETE A WAVE
-
-// ============================================================
-
-function bloxRaidCompleteWave() {
-
-    if (!bloxRaid.active) return;
-
-    bloxRaidPayWave();
-
-    if (bloxRaid.wave >= BLOX_WINTER_RAID.maxWaves) {
-
-        bloxRaidFinish();
+    if (!scene || !worldReady) {
 
         return;
 
     }
 
-    bloxRaidNextWave();
+    if (!winterRobotState.created) {
+
+        winterRobotInitialize();
+
+    }
+
+    if (!winterRobotState.created) {
+
+        return;
+
+    }
+
+    const delta = Math.min(
+
+        Math.max(Number(dt) || 0, 0),
+
+        0.05
+
+    );
+
+    winterRobotUpdateEffects(delta);
 
 }
 
 // ============================================================
 
-// WATCH FOR ALL ENEMIES DEFEATED
+// 67. CREATE OPTIONAL WINTER ROBOT MENU BUTTON
 
 // ============================================================
 
-function bloxRaidCheckEnemies() {
-
-    if (!bloxRaid.active) return;
+function winterRobotCreateMenuButton() {
 
     if (
 
-        bloxRaid.phase !== "enemies" &&
+        document.getElementById(
 
-        bloxRaid.phase !== "boss"
+            "winterRobotQuickButtonV30"
+
+        )
 
     ) {
 
@@ -690,803 +442,159 @@ function bloxRaidCheckEnemies() {
 
     }
 
-    if (!bloxRaid.enemies.length) return;
+    const button = document.createElement("button");
 
-    const alive = bloxRaid.enemies.some(
+    button.id = "winterRobotQuickButtonV30";
 
-        npc => npc.alive && npc.hp > 0
+    button.type = "button";
 
-    );
+    button.textContent = "❄️🤖 Winter Robot";
 
-    if (alive) return;
+    Object.assign(button.style, {
 
-    if (bloxRaid.phase === "boss") {
+        position: "fixed",
 
-        bloxRaidBossDefeated();
+        right: "15px",
 
-        return;
+        bottom: "125px",
 
-    }
+        background:
 
-    if (
+            "linear-gradient(135deg,#1588bd,#47dfff)",
 
-        bloxRaid.phase === "enemies" &&
+        color: "white",
 
-        bloxRaid.wave % BLOX_WINTER_RAID.bossEvery === 0
+        border: "2px solid #b7f5ff",
 
-    ) {
+        borderRadius: "12px",
 
-        bloxRaidStartBoss();
+        padding: "10px 14px",
 
-        return;
+        fontSize: "14px",
 
-    }
+        fontWeight: "bold",
 
-    bloxRaidCompleteWave();
+        cursor: "pointer",
 
-}
+        zIndex: "1200",
 
-// ============================================================
+        boxShadow: "0 0 18px #30cfff55",
 
-// FINISH ALL 30 WAVES
+        display: "none"
 
-// ============================================================
+    });
 
-function bloxRaidFinish() {
+    button.addEventListener("click", () => {
 
-    if (!bloxRaid.active) return;
+        if (!gameplayActive()) {
 
-    const elapsed = Date.now() - bloxRaid.startTime;
+            return;
 
-    const save = bloxRaidEnsureSave();
+        }
 
-    save.completedRaids++;
+        if (!winterRobotPlayerNearby()) {
 
-    if (
+            winterRobotNotify(
 
-        save.fastestTime === null ||
-
-        elapsed < save.fastestTime
-
-    ) {
-
-        save.fastestTime = elapsed;
-
-    }
-
-    // Grant the title only if the original
-
-    // title system supports custom raid titles.
-
-    if (!Array.isArray(player.winterRaidTitles)) {
-
-        player.winterRaidTitles = [];
-
-    }
-
-    if (!player.winterRaidTitles.includes(
-
-        "Winter Champion"
-
-    )) {
-
-        player.winterRaidTitles.push(
-
-            "Winter Champion"
-
-        );
-
-    }
-
-    gainXP(100000);
-
-    gainMoney(50000);
-
-    saveGame();
-
-    toast(
-
-        "🏆 ALL 30 WAVES COMPLETED! " +
-
-        "WINTER CHAMPION!"
-
-    );
-
-    bloxRaidStop(true);
-
-}
-
-// ============================================================
-
-// STOP OR LEAVE RAID
-
-// ============================================================
-
-function bloxRaidStop(completed = false) {
-
-    if (!bloxRaid.active) return;
-
-    bloxRaid.active = false;
-
-    bloxRaid.phase = "idle";
-
-    bloxRaidClearEnemies();
-
-    if (bloxRaid.arena) {
-
-        if (bloxRaid.arena.parent) {
-
-            bloxRaid.arena.parent.remove(
-
-                bloxRaid.arena
+                "Travel to the Winter Robot on Middle Island!"
 
             );
 
+            return;
+
         }
 
-        bloxRaid.arena = null;
+        winterRobotHandleInteraction();
 
-    }
+    });
 
-    if (
-
-        playerRig &&
-
-        bloxRaid.previousPosition
-
-    ) {
-
-        playerRig.root.position.copy(
-
-            bloxRaid.previousPosition
-
-        );
-
-    }
-
-    if (player && playerRig) {
-
-        player.x = playerRig.root.position.x;
-
-        player.y = playerRig.root.position.y;
-
-        player.z = playerRig.root.position.z;
-
-    }
-
-    saveGame();
-
-    if (!completed) {
-
-        toast(
-
-            "❄️ Winter Raid ended. " +
-
-            "You kept your earned rewards!"
-
-        );
-
-    }
+    document.body.append(button);
 
 }
 
-function bloxRaidEnsureHUD() {
+// ============================================================
 
-    if (bloxRaidHUD) return bloxRaidHUD;
+// 68. UPDATE WINTER ROBOT QUICK BUTTON
 
-    bloxRaidHUD = document.createElement("div");
+// ============================================================
 
-    bloxRaidHUD.id = "bloxWinterRaidHUD";
+function winterRobotUpdateQuickButton() {
 
-    bloxRaidHUD.style.cssText = `
+    const button = document.getElementById(
 
-        position:fixed;
+        "winterRobotQuickButtonV30"
 
-        right:16px;
+    );
 
-        bottom:120px;
-
-        z-index:1500;
-
-        width:220px;
-
-        padding:15px;
-
-        border-radius:15px;
-
-        background:rgba(7,28,52,.94);
-
-        border:2px solid #69d7ff;
-
-        color:white;
-
-        font-family:Arial,sans-serif;
-
-        box-shadow:0 0 25px #38bdf844;
-
-        pointer-events:none;
-
-        display:none;
-
-    `;
-
-    document.body.appendChild(bloxRaidHUD);
-
-    return bloxRaidHUD;
-
-}
-
-function bloxRaidUpdateHUD() {
-
-    const element = bloxRaidEnsureHUD();
-
-    if (!bloxRaid.active) {
-
-        element.style.display = "none";
+    if (!button) {
 
         return;
 
     }
 
-    element.style.display = "block";
+    const visible =
 
-    const alive = bloxRaid.enemies.filter(
+        gameplayActive() &&
 
-        npc => npc.alive && npc.hp > 0
+        winterRobotState.created &&
 
-    ).length;
+        winterRobotPlayerNearby() &&
 
-    element.innerHTML = `
+        !winterRobotMenuOpen;
 
-        <div style="font-weight:900;color:#7dd3fc">
+    button.style.display = visible
 
-            ❄️ WINTER RAID
+        ? "block"
 
-        </div>
-
-        <div style="margin-top:10px">
-
-            ⚔️ Wave: ${bloxRaid.wave}/30
-
-        </div>
-
-        <div style="margin-top:6px">
-
-            👹 Enemies Left: ${alive}
-
-        </div>
-
-        <div style="margin-top:6px">
-
-            ❄️ Earned: ${bloxRaid.earnedSnowflakes}
-
-        </div>
-
-        <div style="margin-top:6px;color:#fde68a">
-
-            ${bloxRaid.phase === "boss"
-
-                ? "👑 BOSS BATTLE!"
-
-                : "⚔️ ENEMY WAVE"}
-
-        </div>
-
-    `;
+        : "none";
 
 }
 
 // ============================================================
 
-// WINTER RAID MENU
+// 70. WINTER ROBOT STATUS CHECK
 
 // ============================================================
 
-function bloxRaidRenderMenu() {
-
-    if (!player) return;
-
-    const save = bloxRaidEnsureSave();
-
-    const rewards = bloxRaidRewardTable();
-
-    const rows = rewards.map(row => `
-
-        <tr>
-
-            <td style="padding:8px">
-
-                ${row.firstWave}–${row.lastWave}
-
-            </td>
-
-            <td style="padding:8px">
-
-                ❄️ ${row.eachWave}
-
-            </td>
-
-            <td style="padding:8px">
-
-                ❄️ ${row.fiveWaveTotal}
-
-            </td>
-
-        </tr>
-
-    `).join("");
-
-    const html = `
-
-        <div style="padding:14px;color:white">
-
-            <h2 style="text-align:center;color:#7dd3fc">
-
-                ❄️ WINTER RAID
-
-            </h2>
-
-            <p style="text-align:center">
-
-                Survive 30 waves and defeat six bosses!
-
-            </p>
-
-            <div style="
-
-                padding:15px;
-
-                background:#0c304f;
-
-                border-radius:12px;
-
-                margin-bottom:15px;
-
-            ">
-
-                🏆 Highest Wave: ${save.highestWave || 0}
-
-                <br><br>
-
-                👑 Bosses Defeated:
-
-                ${save.bossesDefeated || 0}
-
-                <br><br>
-
-                ❄️ Total Earned:
-
-                ${save.totalSnowflakes || 0}
-
-                <br><br>
-
-                ✅ Completed Raids:
-
-                ${save.completedRaids || 0}
-
-            </div>
-
-            <table style="width:100%;text-align:center">
-
-                <tr style="color:#7dd3fc">
-
-                    <th>Waves</th>
-
-                    <th>Each</th>
-
-                    <th>Total</th>
-
-                </tr>
-
-                ${rows}
-
-            </table>
-
-            <p style="text-align:center;color:#fde68a">
-
-                🏆 Complete all 30 waves:
-
-                6,300 Snowflakes!
-
-            </p>
-
-            <button
-
-                data-action="${bloxRaid.active
-
-                    ? "bloxRaidLeave"
-
-                    : "bloxRaidStart"}"
-
-                style="
-
-                    width:100%;
-
-                    padding:15px;
-
-                    margin-top:16px;
-
-                    background:${bloxRaid.active
-
-                        ? "#dc4559"
-
-                        : "#159be6"};
-
-                    color:white;
-
-                    border:0;
-
-                    border-radius:12px;
-
-                    font-weight:bold;
-
-                    cursor:pointer;
-
-                "
-
-            >
-
-                ${bloxRaid.active
-
-                    ? "❌ LEAVE RAID"
-
-                    : "⚔️ START WINTER RAID"}
-
-            </button>
-
-        </div>
-
-    `;
-
-    menuContent(html, "❄️ Winter Raid");
-
-}
-
-// ============================================================
-
-// 4. RANDOM NUMBER GENERATOR
-
-// ============================================================
-
-function winterRobotRandom(minimum, maximum) {
-
-    const min = Math.ceil(minimum);
-
-    const max = Math.floor(maximum);
-
-    return Math.floor(
-
-        Math.random() * (max - min + 1)
-
-    ) + min;
-
-}
-
-// ============================================================
-
-// 5. FIND WINTER CAR
-
-// ============================================================
-
-function winterRobotFindCar(id) {
-
-    if (!id) {
-
-        return null;
-
-    }
-
-    return CARS.find(car => car.id === id) ||
-
-        (
-
-            typeof WINTER_CARS !== "undefined"
-
-                ? WINTER_CARS.find(car => car.id === id)
-
-                : null
-
-        ) ||
-
-        null;
-
-}
-
-// ============================================================
-
-// 6. FIND WINTER WEAPON
-
-// ============================================================
-
-function winterRobotFindWeapon(id) {
-
-    if (!id) {
-
-        return null;
-
-    }
-
-    const collections = [
-
-        WEAPONS
-
-    ];
-
-    if (typeof WINTER_SWORDS !== "undefined") {
-
-        collections.push(WINTER_SWORDS);
-
-    }
-
-    if (typeof WINTER_GUNS !== "undefined") {
-
-        collections.push(WINTER_GUNS);
-
-    }
-
-    if (typeof WINTER_STYLES !== "undefined") {
-
-        collections.push(WINTER_STYLES);
-
-    }
-
-    for (const collection of collections) {
-
-        const found = collection.find(
-
-            item => item.id === id
-
-        );
-
-        if (found) {
-
-            return found;
-
-        }
-
-    }
-
-    return null;
-
-}
-
-// ============================================================
-
-// 7. CHECK WHETHER AN ITEM IS A WINTER ITEM
-
-// ============================================================
-
-function winterRobotIsWinterItem(id, kind) {
-
-    if (!id) {
-
-        return false;
-
-    }
-
-    const winterCollections = [
-
-        typeof WINTER_CARS !== "undefined"
-
-            ? WINTER_CARS
-
-            : [],
-
-        typeof WINTER_SWORDS !== "undefined"
-
-            ? WINTER_SWORDS
-
-            : [],
-
-        typeof WINTER_GUNS !== "undefined"
-
-            ? WINTER_GUNS
-
-            : [],
-
-        typeof WINTER_STYLES !== "undefined"
-
-            ? WINTER_STYLES
-
-            : []
-
-    ];
-
-    for (const collection of winterCollections) {
-
-        const found = collection.some(
-
-            item => item.id === id
-
-        );
-
-        if (found) {
-
-            return true;
-
-        }
-
-    }
-
-    const item = kind === "car"
-
-        ? winterRobotFindCar(id)
-
-        : winterRobotFindWeapon(id);
-
-    if (!item) {
-
-        return false;
-
-    }
-
-    if (
-
-        item.winter === true ||
-
-        item.winterExclusive === true ||
-
-        item.winterFusion === true
-
-    ) {
-
-        return true;
-
-    }
-
-    return false;
-
-}
-
-// ============================================================
-
-// 8. DETERMINE ITEM CATEGORY
-
-// ============================================================
-
-function winterRobotItemCategory(id, kind) {
-
-    if (kind === "car") {
-
-        return "car";
-
-    }
-
-    const weapon = winterRobotFindWeapon(id);
-
-    if (!weapon) {
-
-        return null;
-
-    }
-
-    if (weapon.category === "gun") {
-
-        return "gun";
-
-    }
-
-    if (weapon.category === "fighting") {
-
-        return "fighting";
-
-    }
-
-    return "sword";
-
-}
-
-// ============================================================
-
-// 9. CHECK WHETHER ITEM WAS FUSED
-
-// ============================================================
-
-function winterRobotIsFusionItem(id, kind) {
-
-    const item = kind === "car"
-
-        ? winterRobotFindCar(id)
-
-        : winterRobotFindWeapon(id);
-
-    if (!item) {
-
-        return false;
-
-    }
-
-    return (
-
-        item.fusion === true ||
-
-        item.winterFusion === true
-
-    );
-
-}
-
-// ============================================================
-
-// 10. GET REWARD RANGE
-
-// ============================================================
-
-function winterRobotRewardRange(id, kind) {
-
-    if (!winterRobotIsWinterItem(id, kind)) {
-
-        return null;
-
-    }
-
-    if (winterRobotIsFusionItem(id, kind)) {
-
-        return WINTER_ROBOT_REWARDS.fusion;
-
-    }
-
-    const category = winterRobotItemCategory(
-
-        id,
-
-        kind
-
-    );
-
-    return WINTER_ROBOT_REWARDS[category] || null;
-
-}
-
-// ============================================================
-
-// 11. GENERATE SNOWFLAKE REWARD
-
-// ============================================================
-
-function winterRobotGenerateReward(id, kind) {
-
-    const range = winterRobotRewardRange(
-
-        id,
-
-        kind
-
-    );
-
-    if (!range) {
-
-        return null;
-
-    }
-
-    const baseAmount = winterRobotRandom(
-
-        range.minimum,
-
-        range.maximum
-
-    );
-
-    const jackpot = Math.random() <
-
-        WINTER_ROBOT_CONFIG.jackpotChance;
-
-    const multiplier = jackpot
-
-        ? WINTER_ROBOT_CONFIG.jackpotMultiplier
-
-        : 1;
+function winterRobotStatus() {
 
     return {
 
-        amount: baseAmount * multiplier,
+        version: WINTER_ROBOT_VERSION,
 
-        baseAmount,
+        enabled: winterRobotActivation.enabled,
 
-        jackpot,
+        initialized:
 
-        multiplier
+            winterRobotActivation.initialized,
+
+        modelCreated:
+
+            winterRobotState.created,
+
+        effectsInitialized:
+
+            winterRobotInteractionState.initialized,
+
+        controlsInstalled:
+
+            winterRobotActivation.controlsInstalled,
+
+        playerNearby:
+
+            winterRobotPlayerNearby(),
+
+        totalExchanges:
+
+            player?.winterRobot?.exchanges || 0,
+
+        snowflakesEarned:
+
+            player?.winterRobot?.totalSnowflakes || 0,
+
+        jackpots:
+
+            player?.winterRobot?.jackpots || 0
 
     };
 
@@ -1494,149 +602,83 @@ function winterRobotGenerateReward(id, kind) {
 
 // ============================================================
 
-// 12. CHECK WHETHER PLAYER OWNS ITEM
+// 71. WINTER ROBOT DIAGNOSTICS
 
 // ============================================================
 
-function winterRobotPlayerOwns(id, kind) {
+function winterRobotRunDiagnostics() {
 
-    if (!player) {
+    const checks = {
 
-        return false;
+        threeJS:
 
-    }
+            typeof THREE !== "undefined",
 
-    const inventory = kind === "car"
+        scene:
 
-        ? player.ownedCars
+            Boolean(scene),
 
-        : player.ownedWeapons;
+        player:
 
-    return (
+            Boolean(player),
 
-        Array.isArray(inventory) &&
+        middleIsland:
 
-        inventory.includes(id)
+            ISLANDS.some(
 
-    );
+                island => island.id === "middle"
 
-}
+            ),
 
-// ============================================================
+        winterCars:
 
-// 13. PROTECT EQUIPPED ITEMS
+            typeof WINTER_CARS !== "undefined",
 
-// ============================================================
+        winterSwords:
 
-function winterRobotIsEquipped(id, kind) {
+            typeof WINTER_SWORDS !== "undefined",
 
-    if (!player) {
+        winterGuns:
 
-        return false;
+            typeof WINTER_GUNS !== "undefined",
 
-    }
+        winterStyles:
 
-    if (kind === "car") {
+            typeof WINTER_STYLES !== "undefined",
 
-        return (
+        snowflakeFunction:
 
-            player.car === id ||
+            typeof addSnowflakes === "function",
 
-            player.equippedCar === id
+        saveFunction:
 
-        );
+            typeof saveGame === "function",
 
-    }
+        exchangeFunction:
 
-    return (
+            typeof winterRobotExchange === "function",
 
-        player.weapon === id ||
+        menuFunction:
 
-        player.equippedWeapon === id
+            typeof winterRobotOpenMenu === "function"
 
-    );
+    };
 
-}
+    console.table(checks);
 
-// ============================================================
+    const failed = Object.entries(checks)
 
-// 14. VALIDATE WINTER ROBOT EXCHANGE
+        .filter(([, passed]) => !passed)
 
-// ============================================================
-
-function winterRobotCanExchange(id, kind) {
-
-    if (!player) {
-
-        return {
-
-            success: false,
-
-            message: "Sign in first."
-
-        };
-
-    }
-
-    if (!winterRobotIsWinterItem(id, kind)) {
-
-        return {
-
-            success: false,
-
-            message: "The Winter Robot only accepts winter items."
-
-        };
-
-    }
-
-    if (!winterRobotPlayerOwns(id, kind)) {
-
-        return {
-
-            success: false,
-
-            message: "You do not own this item."
-
-        };
-
-    }
-
-    if (id === "karate") {
-
-        return {
-
-            success: false,
-
-            message: "Your starting Karate cannot be exchanged."
-
-        };
-
-    }
-
-    if (
-
-        WINTER_ROBOT_CONFIG.protectEquippedItems &&
-
-        winterRobotIsEquipped(id, kind)
-
-    ) {
-
-        return {
-
-            success: false,
-
-            message: "Unequip this item before exchanging it."
-
-        };
-
-    }
+        .map(([name]) => name);
 
     return {
 
-        success: true,
+        success: failed.length === 0,
 
-        message: "Item is ready for exchange."
+        failed: failed,
+
+        checks: checks
 
     };
 
@@ -1644,25 +686,205 @@ function winterRobotCanExchange(id, kind) {
 
 // ============================================================
 
-// 17. CREATE ROBOT MATERIAL
+// 72. SAFE INITIALIZATION AFTER PAGE LOAD
 
 // ============================================================
 
-function winterRobotMaterial(color, options = {}) {
+function winterRobotPageReady() {
+
+    winterRobotUpdateVersionDisplay();
+
+    winterRobotInstallControls();
+
+    winterRobotCreateMenuButton();
+
+    // The Three.js world might not exist until sign-in.
+
+    // If it already exists, initialize immediately.
+
+    if (scene && worldReady) {
+
+        winterRobotInitialize();
+
+    }
+
+}
+
+// ============================================================
+
+// 8. REGISTER NEW ISLANDS
+
+// ============================================================
+
+function bloxV31RegisterIslands() {
+
+    let added = 0;
+
+    for (const island of BLOX_V31_ISLANDS) {
+
+        const exists = ISLANDS.some(
+
+            existing => existing.id === island.id
+
+        );
+
+        if (exists) {
+
+            continue;
+
+        }
+
+        ISLANDS.push(island);
+
+        added++;
+
+    }
+
+    console.log(
+
+        "Version 3.1 islands registered:",
+
+        added
+
+    );
+
+    console.log(
+
+        "Total islands:",
+
+        ISLANDS.length
+
+    );
+
+    return added;
+
+}
+
+// ============================================================
+
+// 10. ISLAND LOOKUP
+
+// ============================================================
+
+function bloxV31FindIsland(id) {
+
+    return BLOX_V31_ISLANDS.find(
+
+        island => island.id === id
+
+    ) || null;
+
+}
+
+// ============================================================
+
+// 11. CHECK EXPANSION ISLAND
+
+// ============================================================
+
+function bloxV31IsExpansionIsland(id) {
+
+    return Boolean(
+
+        bloxV31FindIsland(id)
+
+    );
+
+}
+
+// ============================================================
+
+// 12. CHECK ISLAND UNLOCK REQUIREMENT
+
+// ============================================================
+
+function bloxV31IslandUnlocked(id) {
+
+    if (typeof player === "undefined" || !player) {
+
+        return false;
+
+    }
+
+    const island = ISLANDS.find(
+
+        entry => entry.id === id
+
+    );
+
+    if (!island) {
+
+        return false;
+
+    }
+
+    return Number(player.level) >= island.level;
+
+}
+
+// ============================================================
+
+// 13. GET UNLOCKED EXPANSION ISLANDS
+
+// ============================================================
+
+function bloxV31UnlockedIslands() {
+
+    if (typeof player === "undefined" || !player) {
+
+        return [];
+
+    }
+
+    return BLOX_V31_ISLANDS.filter(
+
+        island => player.level >= island.level
+
+    );
+
+}
+
+// ============================================================
+
+// 14. GET NEXT ISLAND
+
+// ============================================================
+
+function bloxV31NextIsland() {
+
+    if (typeof player === "undefined" || !player) {
+
+        return null;
+
+    }
+
+    return BLOX_V31_ISLANDS.find(
+
+        island => island.level > player.level
+
+    ) || null;
+
+}
+
+// ============================================================
+
+// 16. ISLAND DECORATION MATERIAL
+
+// ============================================================
+
+function bloxV31CrystalMaterial(color) {
 
     return new THREE.MeshStandardMaterial({
 
         color: color,
 
-        metalness: options.metalness ?? 0.5,
+        emissive: color,
 
-        roughness: options.roughness ?? 0.3,
+        emissiveIntensity: 0.35,
 
-        emissive: options.emissive ?? 0x000000,
+        metalness: 0.45,
 
-        emissiveIntensity:
-
-            options.emissiveIntensity ?? 0
+        roughness: 0.25
 
     });
 
@@ -1670,41 +892,41 @@ function winterRobotMaterial(color, options = {}) {
 
 // ============================================================
 
-// 18. CREATE ROBOT BOX
+// 17. CREATE ISLAND CRYSTAL
 
 // ============================================================
 
-function winterRobotBox(
+function bloxV31CreateCrystal(
 
     parent,
 
-    width,
-
-    height,
-
-    depth,
-
     x,
-
-    y,
 
     z,
 
-    material
+    height,
+
+    color
 
 ) {
 
-    const geometry = new THREE.BoxGeometry(
+    const geometry = new THREE.CylinderGeometry(
 
-        width,
+        0,
+
+        height * 0.22,
 
         height,
 
-        depth
+        6
 
     );
 
-    const mesh = new THREE.Mesh(
+    const material =
+
+        bloxV31CrystalMaterial(color);
+
+    const crystal = new THREE.Mesh(
 
         geometry,
 
@@ -1712,143 +934,143 @@ function winterRobotBox(
 
     );
 
-    mesh.position.set(x, y, z);
+    crystal.position.set(
 
-    mesh.castShadow = true;
+        x,
 
-    mesh.receiveShadow = true;
+        WORLD_GROUND_LEVEL + height / 2,
 
-    parent.add(mesh);
+        z
 
-    return mesh;
+    );
+
+    crystal.castShadow = true;
+
+    parent.add(crystal);
+
+    return crystal;
 
 }
 
 // ============================================================
 
-// 19. CREATE ROBOT CYLINDER
+// 18. CREATE EXPANSION ISLAND TOWER
 
 // ============================================================
 
-function winterRobotCylinder(
+function bloxV31CreateTower(
 
     parent,
 
-    radiusTop,
+    x,
 
-    radiusBottom,
+    z,
 
     height,
 
-    x,
-
-    y,
-
-    z,
-
-    material
+    color
 
 ) {
 
-    const mesh = new THREE.Mesh(
+    const tower = new THREE.Mesh(
 
-        new THREE.CylinderGeometry(
+        new THREE.BoxGeometry(
 
-            radiusTop,
-
-            radiusBottom,
+            15,
 
             height,
 
-            16
+            15
 
         ),
 
-        material
+        new THREE.MeshStandardMaterial({
+
+            color: color,
+
+            roughness: 0.6,
+
+            metalness: 0.25
+
+        })
 
     );
 
-    mesh.position.set(x, y, z);
+    tower.position.set(
 
-    mesh.castShadow = true;
+        x,
 
-    parent.add(mesh);
+        WORLD_GROUND_LEVEL + height / 2,
 
-    return mesh;
+        z
+
+    );
+
+    tower.castShadow = true;
+
+    tower.receiveShadow = true;
+
+    parent.add(tower);
+
+    const roof = new THREE.Mesh(
+
+        new THREE.ConeGeometry(
+
+            13,
+
+            15,
+
+            4
+
+        ),
+
+        bloxV31CrystalMaterial(color)
+
+    );
+
+    roof.position.set(
+
+        x,
+
+        WORLD_GROUND_LEVEL + height + 7.5,
+
+        z
+
+    );
+
+    roof.rotation.y = Math.PI / 4;
+
+    parent.add(roof);
+
+    return tower;
 
 }
 
 // ============================================================
 
-// 20. CREATE ROBOT SPHERE
+// 19. CREATE ISLAND NAME SIGN
 
 // ============================================================
 
-function winterRobotSphere(
-
-    parent,
-
-    radius,
-
-    x,
-
-    y,
-
-    z,
-
-    material
-
-) {
-
-    const mesh = new THREE.Mesh(
-
-        new THREE.SphereGeometry(
-
-            radius,
-
-            16,
-
-            12
-
-        ),
-
-        material
-
-    );
-
-    mesh.position.set(x, y, z);
-
-    parent.add(mesh);
-
-    return mesh;
-
-}
-
-// ============================================================
-
-// 21. CREATE FLOATING ROBOT NAME
-
-// ============================================================
-
-function winterRobotNameSprite() {
+function bloxV31CreateIslandSign(island, parent) {
 
     const canvas = document.createElement("canvas");
 
-    canvas.width = 512;
+    canvas.width = 1024;
 
-    canvas.height = 128;
+    canvas.height = 256;
 
-    const context = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d");
 
-    if (!context) {
+    if (!ctx) {
 
-        return null;
+        return;
 
     }
 
-    context.fillStyle = "rgba(5,25,48,0.85)";
+    ctx.fillStyle = "#07162e";
 
-    context.fillRect(
+    ctx.fillRect(
 
         0,
 
@@ -1860,3059 +1082,227 @@ function winterRobotNameSprite() {
 
     );
 
-    context.strokeStyle = "#68e8ff";
+    ctx.strokeStyle = "#" +
 
-    context.lineWidth = 8;
+        island.decorationColor.toString(16).padStart(6, "0");
 
-    context.strokeRect(
+    ctx.lineWidth = 14;
 
-        5,
+    ctx.strokeRect(
 
-        5,
+        7,
 
-        canvas.width - 10,
+        7,
 
-        canvas.height - 10
+        canvas.width - 14,
 
-    );
-
-    context.textAlign = "center";
-
-    context.textBaseline = "middle";
-
-    context.font = "bold 52px Arial";
-
-    context.fillStyle = "#ffffff";
-
-    context.fillText(
-
-        "WINTER ROBOT",
-
-        256,
-
-        64
+        canvas.height - 14
 
     );
 
-    const texture = new THREE.CanvasTexture(canvas);
+    ctx.fillStyle = "#ffffff";
+
+    ctx.textAlign = "center";
+
+    ctx.textBaseline = "middle";
+
+    ctx.font = "bold 62px Arial";
+
+    ctx.fillText(
+
+        island.name.toUpperCase(),
+
+        512,
+
+        90
+
+    );
+
+    ctx.font = "bold 42px Arial";
+
+    ctx.fillStyle = "#ffdf75";
+
+    ctx.fillText(
+
+        "LEVEL " + island.level + "+",
+
+        512,
+
+        185
+
+    );
+
+    const texture = new THREE.CanvasTexture(
+
+        canvas
+
+    );
 
     const material = new THREE.SpriteMaterial({
 
         map: texture,
 
-        transparent: true,
-
-        depthWrite: false
+        transparent: true
 
     });
 
-    const sprite = new THREE.Sprite(material);
+    const sprite = new THREE.Sprite(
 
-    sprite.scale.set(35, 9, 1);
-
-    return sprite;
-
-}
-
-// ============================================================
-
-// 22. CREATE WINTER ROBOT 3D MODEL
-
-// ============================================================
-
-function createWinterRobot() {
-
-    if (!scene) {
-
-        return null;
-
-    }
-
-    if (
-
-        winterRobotState.created &&
-
-        winterRobotState.model
-
-    ) {
-
-        return winterRobotState.model;
-
-    }
-
-    const middle = ISLANDS.find(
-
-        island => island.id === "middle"
+        material
 
     );
 
-    if (!middle) {
+    sprite.scale.set(
 
-        console.error(
+        100,
 
-            "Winter Robot: Middle Island not found!"
+        25,
 
-        );
-
-        return null;
-
-    }
-
-    const robot = new THREE.Group();
-
-    robot.name = "BloxCarsWinterRobotV30";
-
-    // Position away from the Winter Fuse Machine.
-
-    robot.position.set(
-
-        middle.x + 105,
-
-        WORLD_GROUND_LEVEL,
-
-        middle.z + 75
+        1
 
     );
 
-    winterRobotState.position = robot.position.clone();
-
-    // ========================================================
-
-    // MATERIALS
-
-    // ========================================================
-
-    const metal = winterRobotMaterial(
-
-        WINTER_ROBOT_GRAPHICS.darkMetal
-
-    );
-
-    const bodyMaterial = winterRobotMaterial(
-
-        WINTER_ROBOT_GRAPHICS.bodyColor
-
-    );
-
-    const iceMaterial = winterRobotMaterial(
-
-        WINTER_ROBOT_GRAPHICS.lightMetal
-
-    );
-
-    const glowMaterial = winterRobotMaterial(
-
-        WINTER_ROBOT_GRAPHICS.eyeColor,
-
-        {
-
-            emissive: 0x00ffff,
-
-            emissiveIntensity: 1.5
-
-        }
-
-    );
-
-    const goldMaterial = winterRobotMaterial(
-
-        WINTER_ROBOT_GRAPHICS.goldColor,
-
-        {
-
-            metalness: 0.8,
-
-            roughness: 0.2
-
-        }
-
-    );
-
-    // ========================================================
-
-    // PLATFORM
-
-    // ========================================================
-
-    winterRobotCylinder(
-
-        robot,
-
-        18,
-
-        20,
-
-        3,
+    sprite.position.set(
 
         0,
 
-        1.5,
-
-        0,
-
-        metal
-
-    );
-
-    winterRobotCylinder(
-
-        robot,
-
-        17,
-
-        17,
-
-        1,
-
-        0,
-
-        3.5,
-
-        0,
-
-        glowMaterial
-
-    );
-
-    winterRobotCylinder(
-
-        robot,
-
-        15,
-
-        15,
-
-        2,
-
-        0,
-
-        5,
-
-        0,
-
-        iceMaterial
-
-    );
-
-    // ========================================================
-
-    // LEGS
-
-    // ========================================================
-
-    winterRobotBox(
-
-        robot,
-
-        5,
-
-        12,
-
-        6,
-
-        -6,
-
-        12,
-
-        0,
-
-        metal
-
-    );
-
-    winterRobotBox(
-
-        robot,
-
-        5,
-
-        12,
-
-        6,
-
-        6,
-
-        12,
-
-        0,
-
-        metal
-
-    );
-
-    // Feet.
-
-    winterRobotBox(
-
-        robot,
-
-        7,
-
-        3,
-
-        10,
-
-        -6,
-
-        7,
-
-        -2,
-
-        bodyMaterial
-
-    );
-
-    winterRobotBox(
-
-        robot,
-
-        7,
-
-        3,
-
-        10,
-
-        6,
-
-        7,
-
-        -2,
-
-        bodyMaterial
-
-    );
-
-    // ========================================================
-
-    // BODY
-
-    // ========================================================
-
-    winterRobotBox(
-
-        robot,
-
-        23,
-
-        22,
-
-        12,
-
-        0,
-
-        28,
-
-        0,
-
-        bodyMaterial
-
-    );
-
-    // Chest panel.
-
-    winterRobotBox(
-
-        robot,
-
-        15,
-
-        12,
-
-        1.5,
-
-        0,
-
-        29,
-
-        -6.6,
-
-        metal
-
-    );
-
-    // Glowing chest core.
-
-    winterRobotSphere(
-
-        robot,
-
-        4,
-
-        0,
-
-        29,
-
-        -8,
-
-        glowMaterial
-
-    );
-
-    // Gold chest decoration.
-
-    winterRobotBox(
-
-        robot,
-
-        14,
-
-        1,
-
-        1,
-
-        0,
-
-        36,
-
-        -7,
-
-        goldMaterial
-
-    );
-
-    // ========================================================
-
-    // HEAD
-
-    // ========================================================
-
-    winterRobotBox(
-
-        robot,
-
-        4,
-
-        5,
-
-        4,
-
-        0,
-
-        42,
-
-        0,
-
-        metal
-
-    );
-
-    winterRobotBox(
-
-        robot,
-
-        18,
-
-        13,
-
-        13,
-
-        0,
-
-        51,
-
-        0,
-
-        iceMaterial
-
-    );
-
-    // Face plate.
-
-    winterRobotBox(
-
-        robot,
-
-        15,
-
-        9,
-
-        1,
-
-        0,
-
-        51,
-
-        -7,
-
-        metal
-
-    );
-
-    // Left eye.
-
-    const leftEye = winterRobotBox(
-
-        robot,
-
-        4,
-
-        3,
-
-        1,
-
-        -4.5,
-
-        53,
-
-        -7.8,
-
-        glowMaterial
-
-    );
-
-    // Right eye.
-
-    const rightEye = winterRobotBox(
-
-        robot,
-
-        4,
-
-        3,
-
-        1,
-
-        4.5,
-
-        53,
-
-        -7.8,
-
-        glowMaterial
-
-    );
-
-    winterRobotAnimation.eyes = [
-
-        leftEye,
-
-        rightEye
-
-    ];
-
-    // Robot mouth.
-
-    winterRobotBox(
-
-        robot,
-
-        8,
-
-        1,
-
-        1,
-
-        0,
-
-        47.5,
-
-        -7.8,
-
-        goldMaterial
-
-    );
-
-    // Antenna.
-
-    winterRobotCylinder(
-
-        robot,
-
-        0.7,
-
-        0.7,
-
-        7,
-
-        0,
-
-        61,
-
-        0,
-
-        metal
-
-    );
-
-    winterRobotSphere(
-
-        robot,
-
-        2,
-
-        0,
-
-        65,
-
-        0,
-
-        glowMaterial
-
-    );
-
-    // ========================================================
-
-    // LEFT ARM
-
-    // ========================================================
-
-    const leftArm = new THREE.Group();
-
-    leftArm.position.set(-14, 37, 0);
-
-    robot.add(leftArm);
-
-    winterRobotBox(
-
-        leftArm,
-
-        7,
-
-        17,
-
-        7,
-
-        0,
-
-        -8,
-
-        0,
-
-        bodyMaterial
-
-    );
-
-    winterRobotBox(
-
-        leftArm,
-
-        9,
-
-        6,
-
-        9,
-
-        0,
-
-        -18,
-
-        0,
-
-        metal
-
-    );
-
-    // ========================================================
-
-    // RIGHT ARM
-
-    // ========================================================
-
-    const rightArm = new THREE.Group();
-
-    rightArm.position.set(14, 37, 0);
-
-    robot.add(rightArm);
-
-    winterRobotBox(
-
-        rightArm,
-
-        7,
-
-        17,
-
-        7,
-
-        0,
-
-        -8,
-
-        0,
-
-        bodyMaterial
-
-    );
-
-    winterRobotBox(
-
-        rightArm,
-
-        9,
-
-        6,
-
-        9,
-
-        0,
-
-        -18,
-
-        0,
-
-        metal
-
-    );
-
-    winterRobotAnimation.leftArm = leftArm;
-
-    winterRobotAnimation.rightArm = rightArm;
-
-    // ========================================================
-
-    // FLOATING SNOWFLAKE
-
-    // ========================================================
-
-    const snowflake = new THREE.Group();
-
-    const snowflakeMaterial = glowMaterial;
-
-    for (let i = 0; i < 6; i++) {
-
-        const branch = winterRobotBox(
-
-            snowflake,
-
-            1,
-
-            12,
-
-            1,
-
-            0,
-
-            0,
-
-            0,
-
-            snowflakeMaterial
-
-        );
-
-        branch.rotation.z = (
-
-            i * Math.PI
-
-        ) / 6;
-
-    }
-
-    snowflake.position.set(
-
-        0,
-
-        73,
+        WORLD_GROUND_LEVEL + 110,
 
         0
 
     );
 
-    robot.add(snowflake);
-
-    winterRobotAnimation.snowflake = snowflake;
-
-    // ========================================================
-
-    // FLOATING NAME
-
-    // ========================================================
-
-    const nameSprite = winterRobotNameSprite();
-
-    if (nameSprite) {
-
-        nameSprite.position.set(
-
-            0,
-
-            88,
-
-            0
-
-        );
-
-        robot.add(nameSprite);
-
-    }
-
-    // ========================================================
-
-    // FINISH
-
-    // ========================================================
-
-    scene.add(robot);
-
-    winterRobotState.model = robot;
-
-    winterRobotState.created = true;
-
-    console.log(
-
-        "Winter Robot 3D model created on Middle Island!"
-
-    );
-
-    return robot;
+    parent.add(sprite);
 
 }
 
 // ============================================================
 
-// 23. ANIMATE WINTER ROBOT
+// 20. DECORATE EXPANSION ISLAND
 
 // ============================================================
 
-function updateWinterRobotAnimation(dt) {
+function bloxV31DecorateIsland(island) {
 
-    if (
-
-        !winterRobotState.created ||
-
-        !winterRobotState.model
-
-    ) {
-
-        return;
-
-    }
-
-    winterRobotAnimation.time += (
-
-        dt * WINTER_ROBOT_GRAPHICS.animationSpeed
-
-    );
-
-    const t = winterRobotAnimation.time;
-
-    // Left arm waves.
-
-    if (winterRobotAnimation.leftArm) {
-
-        winterRobotAnimation.leftArm.rotation.z =
-
-            Math.sin(t * 1.5) * 0.12;
-
-    }
-
-    // Right arm moves opposite.
-
-    if (winterRobotAnimation.rightArm) {
-
-        winterRobotAnimation.rightArm.rotation.z =
-
-            -Math.sin(t * 1.5) * 0.12;
-
-    }
-
-    // Rotate the snowflake.
-
-    if (winterRobotAnimation.snowflake) {
-
-        winterRobotAnimation.snowflake.rotation.y +=
-
-            dt * 1.5;
-
-        winterRobotAnimation.snowflake.rotation.z +=
-
-            dt * 0.4;
-
-        winterRobotAnimation.snowflake.position.y =
-
-            73 + Math.sin(t * 2) * 1.5;
-
-    }
-
-    // Pulsing eyes.
-
-    const brightness =
-
-        0.8 + Math.sin(t * 3) * 0.3;
-
-    for (
-
-        const eye of winterRobotAnimation.eyes
-
-    ) {
-
-        if (eye && eye.material) {
-
-            eye.material.emissiveIntensity =
-
-                brightness;
-
-        }
-
-    }
-
-}
-
-// ============================================================
-
-// 24. GET DISTANCE FROM PLAYER TO ROBOT
-
-// ============================================================
-
-function winterRobotDistance() {
-
-    if (
-
-        !playerRig ||
-
-        !playerRig.root ||
-
-        !winterRobotState.position
-
-    ) {
-
-        return Infinity;
-
-    }
-
-    return playerRig.root.position.distanceTo(
-
-        winterRobotState.position
-
-    );
-
-}
-
-// ============================================================
-
-// 25. CHECK IF PLAYER IS NEAR ROBOT
-
-// ============================================================
-
-function winterRobotPlayerNearby() {
-
-    if (!gameplayActive()) {
+    if (!scene) {
 
         return false;
 
     }
 
-    return (
+    const name =
 
-        winterRobotDistance() <=
+        "BloxV31Decorations_" + island.id;
 
-        WINTER_ROBOT_CONFIG.interactionDistance
+    if (scene.getObjectByName(name)) {
+
+        return true;
+
+    }
+
+    const group = new THREE.Group();
+
+    group.name = name;
+
+    group.position.set(
+
+        island.x,
+
+        0,
+
+        island.z
 
     );
 
-}
+    const color = island.decorationColor;
 
-// ============================================================
+    // Keep the central spawning area clear.
 
-// 27. GET ALL OWNED WINTER ITEMS
+    const towerPositions = [
 
-// ============================================================
+        [-190, -190],
 
-function winterRobotOwnedItems() {
+        [190, -190],
 
-    if (!player) {
+        [-190, 190],
 
-        return [];
-
-    }
-
-    const results = [];
-
-    const cars = Array.isArray(player.ownedCars)
-
-        ? player.ownedCars
-
-        : [];
-
-    const weapons = Array.isArray(player.ownedWeapons)
-
-        ? player.ownedWeapons
-
-        : [];
-
-    for (const id of cars) {
-
-        if (!winterRobotIsWinterItem(id, "car")) {
-
-            continue;
-
-        }
-
-        const item = winterRobotFindCar(id);
-
-        if (!item) {
-
-            continue;
-
-        }
-
-        results.push({
-
-            id: id,
-
-            name: item.name,
-
-            kind: "car",
-
-            category: "car",
-
-            fusion: winterRobotIsFusionItem(
-
-                id,
-
-                "car"
-
-            ),
-
-            equipped: winterRobotIsEquipped(
-
-                id,
-
-                "car"
-
-            )
-
-        });
-
-    }
-
-    for (const id of weapons) {
-
-        if (!winterRobotIsWinterItem(id, "weapon")) {
-
-            continue;
-
-        }
-
-        const item = winterRobotFindWeapon(id);
-
-        if (!item) {
-
-            continue;
-
-        }
-
-        results.push({
-
-            id: id,
-
-            name: item.name,
-
-            kind: "weapon",
-
-            category: winterRobotItemCategory(
-
-                id,
-
-                "weapon"
-
-            ),
-
-            fusion: winterRobotIsFusionItem(
-
-                id,
-
-                "weapon"
-
-            ),
-
-            equipped: winterRobotIsEquipped(
-
-                id,
-
-                "weapon"
-
-            )
-
-        });
-
-    }
-
-    return results;
-
-}
-
-// ============================================================
-
-// 28. CATEGORY EMOJI
-
-// ============================================================
-
-function winterRobotCategoryEmoji(category) {
-
-    switch (category) {
-
-        case "car":
-
-            return "🚗";
-
-        case "sword":
-
-            return "⚔️";
-
-        case "gun":
-
-            return "🔫";
-
-        case "fighting":
-
-            return "🥋";
-
-        default:
-
-            return "❄️";
-
-    }
-
-}
-
-// ============================================================
-
-// 29. CREATE WINTER ROBOT MENU
-
-// ============================================================
-
-function winterRobotCreateMenu() {
-
-    if (winterRobotMenuOverlay) {
-
-        return winterRobotMenuOverlay;
-
-    }
-
-    const overlay = document.createElement("div");
-
-    overlay.id = "winterRobotMenuV30";
-
-    Object.assign(overlay.style, {
-
-        position: "fixed",
-
-        inset: "0",
-
-        display: "none",
-
-        justifyContent: "center",
-
-        alignItems: "center",
-
-        background: "rgba(0,10,30,0.85)",
-
-        backdropFilter: "blur(8px)",
-
-        zIndex: "99999",
-
-        padding: "15px",
-
-        boxSizing: "border-box"
-
-    });
-
-    const panel = document.createElement("div");
-
-    panel.id = "winterRobotPanelV30";
-
-    Object.assign(panel.style, {
-
-        width: "min(850px, 100%)",
-
-        maxHeight: "90vh",
-
-        overflowY: "auto",
-
-        background:
-
-            "linear-gradient(145deg,#07192e,#123c5b)",
-
-        color: "white",
-
-        border: "3px solid #51dfff",
-
-        borderRadius: "22px",
-
-        boxShadow:
-
-            "0 0 45px rgba(0,220,255,0.35)",
-
-        padding: "22px",
-
-        fontFamily:
-
-            "Arial, sans-serif",
-
-        boxSizing: "border-box"
-
-    });
-
-    const header = document.createElement("div");
-
-    Object.assign(header.style, {
-
-        display: "flex",
-
-        justifyContent: "space-between",
-
-        alignItems: "center",
-
-        gap: "15px",
-
-        marginBottom: "15px"
-
-    });
-
-    const heading = document.createElement("h2");
-
-    heading.textContent = "❄️🤖 WINTER ROBOT";
-
-    heading.style.margin = "0";
-
-    heading.style.fontSize = "26px";
-
-    const closeButton = document.createElement("button");
-
-    closeButton.type = "button";
-
-    closeButton.textContent = "✖";
-
-    Object.assign(closeButton.style, {
-
-        background: "#e14b63",
-
-        color: "white",
-
-        border: "none",
-
-        padding: "10px 15px",
-
-        borderRadius: "10px",
-
-        fontSize: "20px",
-
-        cursor: "pointer"
-
-    });
-
-    closeButton.addEventListener(
-
-        "click",
-
-        winterRobotCloseMenu
-
-    );
-
-    header.append(
-
-        heading,
-
-        closeButton
-
-    );
-
-    const content = document.createElement("div");
-
-    content.id = "winterRobotContentV30";
-
-    panel.append(
-
-        header,
-
-        content
-
-    );
-
-    overlay.append(panel);
-
-    document.body.append(overlay);
-
-    winterRobotMenuOverlay = overlay;
-
-    winterRobotMenuContent = content;
-
-    // Close by clicking outside the panel.
-
-    overlay.addEventListener("click", event => {
-
-        if (event.target === overlay) {
-
-            winterRobotCloseMenu();
-
-        }
-
-    });
-
-    return overlay;
-
-}
-
-// ============================================================
-
-// 30. CREATE MENU BUTTON
-
-// ============================================================
-
-function winterRobotButton(
-
-    text,
-
-    callback,
-
-    color = "#159be6"
-
-) {
-
-    const button = document.createElement("button");
-
-    button.type = "button";
-
-    button.textContent = text;
-
-    Object.assign(button.style, {
-
-        background: color,
-
-        color: "white",
-
-        border: "none",
-
-        borderRadius: "12px",
-
-        padding: "12px 18px",
-
-        fontWeight: "bold",
-
-        fontSize: "15px",
-
-        cursor: "pointer",
-
-        margin: "5px"
-
-    });
-
-    button.addEventListener("click", callback);
-
-    return button;
-
-}
-
-// ============================================================
-
-// 31. CREATE WINTER ITEM CARD
-
-// ============================================================
-
-function winterRobotItemCard(item) {
-
-    const card = document.createElement("div");
-
-    Object.assign(card.style, {
-
-        background: "#16344f",
-
-        border: "1px solid #3f8eb0",
-
-        borderRadius: "14px",
-
-        padding: "15px",
-
-        marginBottom: "12px"
-
-    });
-
-    const title = document.createElement("h3");
-
-    title.style.margin = "0 0 8px";
-
-    title.textContent =
-
-        winterRobotCategoryEmoji(item.category) +
-
-        " " +
-
-        item.name;
-
-    const information = document.createElement("p");
-
-    information.style.color = "#c5eaff";
-
-    information.style.margin = "5px 0";
-
-    const rewardRange = winterRobotRewardRange(
-
-        item.id,
-
-        item.kind
-
-    );
-
-    if (!rewardRange) {
-
-        return card;
-
-    }
-
-    information.textContent =
-
-        "❄️ Reward: " +
-
-        rewardRange.minimum +
-
-        "–" +
-
-        rewardRange.maximum +
-
-        " Snowflakes";
-
-    const status = document.createElement("p");
-
-    status.style.fontSize = "13px";
-
-    status.style.margin = "8px 0";
-
-    if (item.equipped) {
-
-        status.textContent =
-
-            "🔒 EQUIPPED — Unequip before exchanging";
-
-        status.style.color = "#ffbe7a";
-
-    } else if (item.fusion) {
-
-        status.textContent =
-
-            "✨ WINTER FUSION ITEM";
-
-        status.style.color = "#ffe66d";
-
-    } else {
-
-        status.textContent =
-
-            "✅ AVAILABLE FOR EXCHANGE";
-
-        status.style.color = "#83ffb2";
-
-    }
-
-    const selectButton = winterRobotButton(
-
-        item.equipped
-
-            ? "🔒 Equipped"
-
-            : "❄️ SELECT ITEM",
-
-        () => {
-
-            winterRobotSelectItem(
-
-                item.id,
-
-                item.kind
-
-            );
-
-        },
-
-        item.equipped
-
-            ? "#536474"
-
-            : "#168ee1"
-
-    );
-
-    selectButton.disabled = item.equipped;
-
-    if (item.equipped) {
-
-        selectButton.style.cursor = "not-allowed";
-
-        selectButton.style.opacity = "0.6";
-
-    }
-
-    card.append(
-
-        title,
-
-        information,
-
-        status,
-
-        selectButton
-
-    );
-
-    return card;
-
-}
-
-// ============================================================
-
-// 32. RENDER INVENTORY
-
-// ============================================================
-
-function winterRobotRenderInventory() {
-
-    winterRobotCreateMenu();
-
-    const content = winterRobotMenuContent;
-
-    if (!content) {
-
-        return;
-
-    }
-
-    content.replaceChildren();
-
-    const description = document.createElement("p");
-
-    description.textContent =
-
-        "Give the Winter Robot an unwanted winter item " +
-
-        "and receive a random amount of Snowflakes!";
-
-    description.style.color = "#bceaff";
-
-    content.append(description);
-
-    const balance = document.createElement("h3");
-
-    balance.textContent =
-
-        "❄️ Your Snowflakes: " +
-
-        Number(player?.snowflakes || 0).toLocaleString();
-
-    balance.style.color = "#8beeff";
-
-    content.append(balance);
-
-    const warning = document.createElement("p");
-
-    warning.textContent =
-
-        "⚠️ Exchanged items are permanently removed. " +
-
-        "There is a 5% chance to double your reward!";
-
-    warning.style.color = "#ffd17a";
-
-    content.append(warning);
-
-    const items = winterRobotOwnedItems();
-
-    if (items.length === 0) {
-
-        const empty = document.createElement("div");
-
-        empty.style.padding = "30px";
-
-        empty.style.textAlign = "center";
-
-        empty.style.background = "#102c47";
-
-        empty.style.borderRadius = "15px";
-
-        empty.textContent =
-
-            "🎒 You don't own any eligible winter items yet!";
-
-        content.append(empty);
-
-        return;
-
-    }
-
-    // Organize items by category.
-
-    const categories = [
-
-        {
-
-            id: "car",
-
-            title: "🚗 WINTER CARS"
-
-        },
-
-        {
-
-            id: "sword",
-
-            title: "⚔️ WINTER SWORDS"
-
-        },
-
-        {
-
-            id: "gun",
-
-            title: "🔫 WINTER GUNS"
-
-        },
-
-        {
-
-            id: "fighting",
-
-            title: "🥋 WINTER FIGHTING STYLES"
-
-        }
+        [190, 190]
 
     ];
 
-    for (const category of categories) {
+    for (const position of towerPositions) {
 
-        const matching = items.filter(
+        bloxV31CreateTower(
 
-            item => item.category === category.id
+            group,
+
+            position[0],
+
+            position[1],
+
+            45,
+
+            color
 
         );
 
-        if (matching.length === 0) {
-
-            continue;
-
-        }
-
-        const heading = document.createElement("h3");
-
-        heading.textContent = category.title;
-
-        heading.style.marginTop = "25px";
-
-        heading.style.color = "#7deaff";
-
-        content.append(heading);
-
-        for (const item of matching) {
-
-            content.append(
-
-                winterRobotItemCard(item)
-
-            );
-
-        }
-
     }
 
-}
+    // Add crystals around the island.
 
-// ============================================================
+    for (let i = 0; i < 12; i++) {
 
-// 33. SELECT WINTER ITEM
+        const angle =
 
-// ============================================================
+            (i / 12) * Math.PI * 2;
 
-function winterRobotSelectItem(id, kind) {
+        const radius = 245;
 
-    const validation = winterRobotCanExchange(
+        const x =
 
-        id,
+            Math.cos(angle) * radius;
 
-        kind
+        const z =
 
-    );
+            Math.sin(angle) * radius;
 
-    if (!validation.success) {
+        const height =
 
-        if (typeof toast === "function") {
+            12 + (i % 4) * 5;
 
-            toast(validation.message);
+        bloxV31CreateCrystal(
 
-        } else {
+            group,
 
-            alert(validation.message);
+            x,
 
-        }
+            z,
 
-        return;
+            height,
 
-    }
-
-    winterRobotSelectedItem = id;
-
-    winterRobotSelectedKind = kind;
-
-    winterRobotState.selectedItem = id;
-
-    winterRobotState.selectedKind = kind;
-
-    winterRobotRenderConfirmation();
-
-}
-
-// ============================================================
-
-// 34. RENDER CONFIRMATION SCREEN
-
-// ============================================================
-
-function winterRobotRenderConfirmation() {
-
-    const id = winterRobotSelectedItem;
-
-    const kind = winterRobotSelectedKind;
-
-    if (!id || !kind) {
-
-        winterRobotRenderInventory();
-
-        return;
-
-    }
-
-    const item = kind === "car"
-
-        ? winterRobotFindCar(id)
-
-        : winterRobotFindWeapon(id);
-
-    const range = winterRobotRewardRange(
-
-        id,
-
-        kind
-
-    );
-
-    if (!item || !range) {
-
-        winterRobotRenderInventory();
-
-        return;
-
-    }
-
-    const content = winterRobotMenuContent;
-
-    content.replaceChildren();
-
-    const title = document.createElement("h2");
-
-    title.textContent =
-
-        "❄️ CONFIRM WINTER EXCHANGE";
-
-    title.style.color = "#87eaff";
-
-    const name = document.createElement("h3");
-
-    name.textContent =
-
-        "Selected Item: " +
-
-        item.name;
-
-    const reward = document.createElement("h3");
-
-    reward.textContent =
-
-        "Possible Reward: " +
-
-        range.minimum +
-
-        "–" +
-
-        range.maximum +
-
-        " ❄️ Snowflakes";
-
-    const jackpot = document.createElement("p");
-
-    jackpot.textContent =
-
-        "🎰 5% chance to receive DOUBLE Snowflakes!";
-
-    jackpot.style.color = "#ffe66d";
-
-    const warning = document.createElement("p");
-
-    warning.textContent =
-
-        "⚠️ WARNING: You will permanently lose this item!";
-
-    warning.style.color = "#ff8a8a";
-
-    warning.style.fontWeight = "bold";
-
-    const buttons = document.createElement("div");
-
-    buttons.style.display = "flex";
-
-    buttons.style.flexWrap = "wrap";
-
-    // The exchange function is added in Part 4.
-
-    const confirmButton = winterRobotButton(
-
-        "✅ CONFIRM EXCHANGE",
-
-        () => {
-
-            if (
-
-                typeof winterRobotExchange !== "function"
-
-            ) {
-
-                alert(
-
-                    "Winter Robot exchange is not ready. " +
-
-                    "Add Part 4 first."
-
-                );
-
-                return;
-
-            }
-
-            winterRobotExchange(id, kind);
-
-        },
-
-        "#19a76b"
-
-    );
-
-    const cancelButton = winterRobotButton(
-
-        "❌ CANCEL",
-
-        winterRobotRenderInventory,
-
-        "#d9485b"
-
-    );
-
-    buttons.append(
-
-        confirmButton,
-
-        cancelButton
-
-    );
-
-    content.append(
-
-        title,
-
-        name,
-
-        reward,
-
-        jackpot,
-
-        warning,
-
-        buttons
-
-    );
-
-}
-
-// ============================================================
-
-// 35. OPEN WINTER ROBOT MENU
-
-// ============================================================
-
-function winterRobotOpenMenu() {
-
-    if (!player || !gameplayActive()) {
-
-        return;
-
-    }
-
-    winterRobotCreateMenu();
-
-    winterRobotSelectedItem = null;
-
-    winterRobotSelectedKind = null;
-
-    winterRobotMenuOpen = true;
-
-    winterRobotMenuOverlay.style.display = "flex";
-
-    winterRobotRenderInventory();
-
-}
-
-// ============================================================
-
-// 36. CLOSE WINTER ROBOT MENU
-
-// ============================================================
-
-function winterRobotCloseMenu() {
-
-    winterRobotMenuOpen = false;
-
-    winterRobotSelectedItem = null;
-
-    winterRobotSelectedKind = null;
-
-    winterRobotState.selectedItem = null;
-
-    winterRobotState.selectedKind = null;
-
-    if (winterRobotMenuOverlay) {
-
-        winterRobotMenuOverlay.style.display = "none";
-
-    }
-
-}
-
-// ============================================================
-
-// END OF PART 3
-
-//
-
-// PART 4:
-
-// EXCHANGE ITEMS FOR SNOWFLAKES
-
-// REMOVE SACRIFICED ITEM
-
-// SAVE PLAYER PROGRESS
-
-// JACKPOT REWARDS
-
-// ============================================================
-
-      // ============================================================
-
-// BLOX CARS VERSION 3.0
-
-// WINTER ROBOT
-
-//
-
-// PART 4 OF 6
-
-//
-
-// Winter item exchanges
-
-// Snowflake rewards
-
-// Jackpot system
-
-// Saving progress
-
-// Exchange history
-
-// ============================================================
-
-// ============================================================
-
-// 37. WINTER ROBOT SAVE DATA
-
-// ============================================================
-
-function winterRobotEnsureSave() {
-
-    if (!player) {
-
-        return null;
-
-    }
-
-    if (
-
-        !player.winterRobot ||
-
-        typeof player.winterRobot !== "object" ||
-
-        Array.isArray(player.winterRobot)
-
-    ) {
-
-        player.winterRobot = {
-
-            exchanges: 0,
-
-            totalSnowflakes: 0,
-
-            jackpots: 0,
-
-            lastExchange: null,
-
-            history: []
-
-        };
-
-    }
-
-    const data = player.winterRobot;
-
-    data.exchanges = Math.max(
-
-        0,
-
-        Number(data.exchanges) || 0
-
-    );
-
-    data.totalSnowflakes = Math.max(
-
-        0,
-
-        Number(data.totalSnowflakes) || 0
-
-    );
-
-    data.jackpots = Math.max(
-
-        0,
-
-        Number(data.jackpots) || 0
-
-    );
-
-    if (!Array.isArray(data.history)) {
-
-        data.history = [];
-
-    }
-
-    return data;
-
-}
-
-// ============================================================
-
-// 38. GET EQUIPMENT INVENTORY
-
-// ============================================================
-
-function winterRobotInventoryFor(kind) {
-
-    if (!player) {
-
-        return null;
-
-    }
-
-    if (kind === "car") {
-
-        return Array.isArray(player.ownedCars)
-
-            ? player.ownedCars
-
-            : null;
-
-    }
-
-    if (kind === "weapon") {
-
-        return Array.isArray(player.ownedWeapons)
-
-            ? player.ownedWeapons
-
-            : null;
-
-    }
-
-    return null;
-
-}
-
-// ============================================================
-
-// 39. GET EQUIPMENT NAME
-
-// ============================================================
-
-function winterRobotEquipmentName(id, kind) {
-
-    const equipment = kind === "car"
-
-        ? winterRobotFindCar(id)
-
-        : winterRobotFindWeapon(id);
-
-    return equipment
-
-        ? equipment.name
-
-        : String(id || "Unknown Item");
-
-}
-
-// ============================================================
-
-// 40. WINTER ROBOT NOTIFICATION
-
-// ============================================================
-
-function winterRobotNotify(message) {
-
-    if (typeof toast === "function") {
-
-        toast(message);
-
-    } else {
-
-        console.log(message);
-
-    }
-
-}
-
-// ============================================================
-
-// 41. EXCHANGE WINTER ITEM
-
-// ============================================================
-
-function winterRobotExchange(id, kind) {
-
-    if (winterRobotState.busy) {
-
-        winterRobotNotify(
-
-            "The Winter Robot is busy!"
+            color
 
         );
 
-        return false;
-
     }
 
-    if (!gameplayActive()) {
+    bloxV31CreateIslandSign(
 
-        winterRobotNotify(
+        island,
 
-            "Start the game first!"
-
-        );
-
-        return false;
-
-    }
-
-    // Recheck ownership and equipment status.
-
-    // Never trust a previously selected menu item.
-
-    const validation = winterRobotCanExchange(
-
-        id,
-
-        kind
+        group
 
     );
 
-    if (!validation.success) {
+    scene.add(group);
 
-        winterRobotNotify(
+    bloxV31WorldState.decorationGroups.set(
 
-            validation.message
+        island.id,
 
-        );
-
-        winterRobotRenderInventory();
-
-        return false;
-
-    }
-
-    const inventory = winterRobotInventoryFor(kind);
-
-    if (!inventory) {
-
-        winterRobotNotify(
-
-            "Inventory unavailable."
-
-        );
-
-        return false;
-
-    }
-
-    const index = inventory.indexOf(id);
-
-    if (index === -1) {
-
-        winterRobotNotify(
-
-            "You no longer own this item."
-
-        );
-
-        winterRobotRenderInventory();
-
-        return false;
-
-    }
-
-    const reward = winterRobotGenerateReward(
-
-        id,
-
-        kind
+        group
 
     );
-
-    if (
-
-        !reward ||
-
-        !Number.isSafeInteger(reward.amount) ||
-
-        reward.amount <= 0
-
-    ) {
-
-        winterRobotNotify(
-
-            "Unable to generate a reward."
-
-        );
-
-        return false;
-
-    }
-
-    winterRobotState.busy = true;
-
-    const itemName = winterRobotEquipmentName(
-
-        id,
-
-        kind
-
-    );
-
-    // Keep a backup in case saving fails.
-
-    const oldInventory = inventory.slice();
-
-    const oldSnowflakes =
-
-        Number(player.snowflakes) || 0;
-
-    const hadRobotSave = Object.prototype.hasOwnProperty.call(
-
-        player,
-
-        "winterRobot"
-
-    );
-
-    const oldRobotSave = hadRobotSave
-
-        ? JSON.parse(JSON.stringify(player.winterRobot))
-
-        : null;
-
-    const oldAchievementSnowflakes =
-
-        Number(
-
-            player.achievements?.totalSnowflakes
-
-        ) || 0;
-
-    try {
-
-        // ====================================================
-
-        // REMOVE THE SACRIFICED ITEM
-
-        // ====================================================
-
-        inventory.splice(index, 1);
-
-        // ====================================================
-
-        // GIVE SNOWFLAKES
-
-        // ====================================================
-
-        const amount = addSnowflakes(
-
-            reward.amount
-
-        );
-
-        if (amount !== reward.amount) {
-
-            throw new Error(
-
-                "Snowflake reward mismatch."
-
-            );
-
-        }
-
-        // ====================================================
-
-        // UPDATE WINTER ROBOT STATISTICS
-
-        // ====================================================
-
-        const stats = winterRobotEnsureSave();
-
-        if (!stats) {
-
-            throw new Error(
-
-                "Winter Robot save data unavailable."
-
-            );
-
-        }
-
-        stats.exchanges += 1;
-
-        stats.totalSnowflakes += amount;
-
-        if (reward.jackpot) {
-
-            stats.jackpots += 1;
-
-        }
-
-        stats.lastExchange = Date.now();
-
-        // ====================================================
-
-        // SAVE EXCHANGE HISTORY
-
-        // ====================================================
-
-        stats.history.unshift({
-
-            itemId: id,
-
-            itemName: itemName,
-
-            kind: kind,
-
-            snowflakes: amount,
-
-            jackpot: reward.jackpot,
-
-            date: Date.now()
-
-        });
-
-        // Keep the most recent 20 exchanges.
-
-        stats.history = stats.history.slice(
-
-            0,
-
-            20
-
-        );
-
-        // ====================================================
-
-        // SAVE PLAYER PROGRESS
-
-        // ====================================================
-
-        const saved = saveGame();
-
-        if (!saved) {
-
-            throw new Error(
-
-                "Could not save the Winter Robot exchange."
-
-            );
-
-        }
-
-        // Update live robot statistics.
-
-        winterRobotState.exchanges =
-
-            stats.exchanges;
-
-        winterRobotState.totalSnowflakesEarned =
-
-            stats.totalSnowflakes;
-
-        winterRobotState.jackpots =
-
-            stats.jackpots;
-
-        // Clear selected item.
-
-        winterRobotSelectedItem = null;
-
-        winterRobotSelectedKind = null;
-
-        winterRobotState.selectedItem = null;
-
-        winterRobotState.selectedKind = null;
-
-        // Update HUD.
-
-        if (typeof updateHUD === "function") {
-
-            updateHUD();
-
-        }
-
-        // ====================================================
-
-        // SHOW REWARD SCREEN
-
-        // ====================================================
-
-        winterRobotShowReward({
-
-            itemName: itemName,
-
-            amount: amount,
-
-            baseAmount: reward.baseAmount,
-
-            jackpot: reward.jackpot,
-
-            multiplier: reward.multiplier
-
-        });
-
-        if (reward.jackpot) {
-
-            winterRobotNotify(
-
-                "🎰 JACKPOT! +" +
-
-                amount +
-
-                " Snowflakes!"
-
-            );
-
-        } else {
-
-            winterRobotNotify(
-
-                "❄️ +" +
-
-                amount +
-
-                " Snowflakes!"
-
-            );
-
-        }
-
-        console.log(
-
-            "Winter Robot exchange completed:",
-
-            {
-
-                item: itemName,
-
-                amount: amount,
-
-                jackpot: reward.jackpot
-
-            }
-
-        );
-
-        return true;
-
-    } catch (error) {
-
-        console.error(
-
-            "Winter Robot exchange failed:",
-
-            error
-
-        );
-
-        // Restore the inventory and balance.
-
-        inventory.splice(
-
-            0,
-
-            inventory.length,
-
-            ...oldInventory
-
-        );
-
-        player.snowflakes = oldSnowflakes;
-
-        if (hadRobotSave) {
-
-            player.winterRobot = oldRobotSave;
-
-        } else {
-
-            delete player.winterRobot;
-
-        }
-
-        if (player.achievements) {
-
-            player.achievements.totalSnowflakes =
-
-                oldAchievementSnowflakes;
-
-        }
-
-        saveGame();
-
-        winterRobotNotify(
-
-            "Exchange failed. Your item was restored."
-
-        );
-
-        if (typeof updateHUD === "function") {
-
-            updateHUD();
-
-        }
-
-        return false;
-
-    } finally {
-
-        winterRobotState.busy = false;
-
-    }
-
-}
-
-// ============================================================
-
-// 42. SHOW WINTER ROBOT REWARD
-
-// ============================================================
-
-function winterRobotShowReward(reward) {
-
-    winterRobotCreateMenu();
-
-    const content = winterRobotMenuContent;
-
-    if (!content) {
-
-        return;
-
-    }
-
-    content.replaceChildren();
-
-    const container = document.createElement("div");
-
-    Object.assign(container.style, {
-
-        textAlign: "center",
-
-        padding: "30px 15px",
-
-        background:
-
-            "linear-gradient(135deg,#103351,#175e79)",
-
-        border: "2px solid #68e9ff",
-
-        borderRadius: "18px"
-
-    });
-
-    const icon = document.createElement("div");
-
-    icon.textContent = reward.jackpot
-
-        ? "🎰🏆❄️"
-
-        : "🤖❄️";
-
-    icon.style.fontSize = "60px";
-
-    icon.style.marginBottom = "15px";
-
-    const title = document.createElement("h2");
-
-    title.textContent = reward.jackpot
-
-        ? "JACKPOT!"
-
-        : "EXCHANGE COMPLETE!";
-
-    title.style.color = reward.jackpot
-
-        ? "#ffe66d"
-
-        : "#7ceaff";
-
-    const amount = document.createElement("h1");
-
-    amount.textContent =
-
-        "+" +
-
-        Number(reward.amount).toLocaleString() +
-
-        " ❄️";
-
-    Object.assign(amount.style, {
-
-        fontSize: "45px",
-
-        color: "#ffffff",
-
-        margin: "20px 0"
-
-    });
-
-    const description = document.createElement("p");
-
-    description.textContent =
-
-        "You exchanged " +
-
-        reward.itemName +
-
-        " for Snowflakes!";
-
-    description.style.color = "#c6eaff";
-
-    const balance = document.createElement("h3");
-
-    balance.textContent =
-
-        "Current Balance: " +
-
-        Number(player.snowflakes || 0).toLocaleString() +
-
-        " Snowflakes";
-
-    balance.style.color = "#b0ffec";
-
-    container.append(
-
-        icon,
-
-        title,
-
-        amount,
-
-        description,
-
-        balance
-
-    );
-
-    if (reward.jackpot) {
-
-        const bonus = document.createElement("p");
-
-        bonus.textContent =
-
-            "🎉 DOUBLE REWARD BONUS!";
-
-        bonus.style.color = "#ffdf67";
-
-        bonus.style.fontWeight = "bold";
-
-        container.append(bonus);
-
-    }
-
-    const againButton = winterRobotButton(
-
-        "❄️ EXCHANGE ANOTHER ITEM",
-
-        winterRobotRenderInventory,
-
-        "#169ce0"
-
-    );
-
-    const closeButton = winterRobotButton(
-
-        "✅ FINISH",
-
-        winterRobotCloseMenu,
-
-        "#19a76b"
-
-    );
-
-    container.append(
-
-        againButton,
-
-        closeButton
-
-    );
-
-    content.append(container);
-
-}
-
-// ============================================================
-
-// 43. GET WINTER ROBOT STATISTICS
-
-// ============================================================
-
-function winterRobotGetStats() {
-
-    const save = winterRobotEnsureSave();
-
-    if (!save) {
-
-        return {
-
-            exchanges: 0,
-
-            totalSnowflakes: 0,
-
-            jackpots: 0,
-
-            history: []
-
-        };
-
-    }
-
-    return {
-
-        exchanges: save.exchanges,
-
-        totalSnowflakes: save.totalSnowflakes,
-
-        jackpots: save.jackpots,
-
-        history: save.history.slice()
-
-    };
-
-}
-
-// ============================================================
-
-// 44. VIEW EXCHANGE HISTORY
-
-// ============================================================
-
-function winterRobotShowHistory() {
-
-    winterRobotCreateMenu();
-
-    const content = winterRobotMenuContent;
-
-    content.replaceChildren();
-
-    const title = document.createElement("h2");
-
-    title.textContent = "📜 EXCHANGE HISTORY";
-
-    title.style.color = "#79eaff";
-
-    content.append(title);
-
-    const stats = winterRobotGetStats();
-
-    const summary = document.createElement("p");
-
-    summary.textContent =
-
-        "Total Exchanges: " +
-
-        stats.exchanges +
-
-        " | Total Snowflakes: " +
-
-        stats.totalSnowflakes +
-
-        " | Jackpots: " +
-
-        stats.jackpots;
-
-    content.append(summary);
-
-    if (stats.history.length === 0) {
-
-        const empty = document.createElement("p");
-
-        empty.textContent =
-
-            "You haven't exchanged any winter items yet.";
-
-        content.append(empty);
-
-    }
-
-    for (const entry of stats.history) {
-
-        const row = document.createElement("div");
-
-        Object.assign(row.style, {
-
-            background: "#143650",
-
-            borderRadius: "10px",
-
-            padding: "12px",
-
-            marginBottom: "8px",
-
-            border: "1px solid #357eaa"
-
-        });
-
-        const name = document.createElement("strong");
-
-        name.textContent = entry.itemName;
-
-        const details = document.createElement("p");
-
-        details.style.margin = "5px 0";
-
-        details.textContent =
-
-            "❄️ +" +
-
-            Number(entry.snowflakes).toLocaleString() +
-
-            " Snowflakes" +
-
-            (
-
-                entry.jackpot
-
-                    ? " 🎰 JACKPOT"
-
-                    : ""
-
-            );
-
-        row.append(
-
-            name,
-
-            details
-
-        );
-
-        content.append(row);
-
-    }
-
-    content.append(
-
-        winterRobotButton(
-
-            "⬅️ BACK TO INVENTORY",
-
-            winterRobotRenderInventory,
-
-            "#168ee1"
-
-        )
-
-    );
-
-}
-
-// ============================================================
-
-// 47. CREATE INTERACTION HINT
-
-// ============================================================
-
-function winterRobotCreateHint() {
-
-    if (winterRobotInteractionState.hint) {
-
-        return winterRobotInteractionState.hint;
-
-    }
-
-    const hint = document.createElement("div");
-
-    hint.id = "winterRobotInteractionHintV30";
-
-    hint.textContent =
-
-        WINTER_ROBOT_INTERACTION.message;
-
-    Object.assign(hint.style, {
-
-        position: "fixed",
-
-        left: "50%",
-
-        bottom: "145px",
-
-        transform: "translateX(-50%)",
-
-        background: "rgba(6,30,55,0.94)",
-
-        border: "2px solid #63dfff",
-
-        borderRadius: "14px",
-
-        color: "#ffffff",
-
-        padding: "12px 20px",
-
-        fontSize: "17px",
-
-        fontWeight: "bold",
-
-        fontFamily: "Arial,sans-serif",
-
-        boxShadow: "0 0 25px #2adfff66",
-
-        pointerEvents: "none",
-
-        zIndex: "9990",
-
-        display: "none",
-
-        textAlign: "center",
-
-        maxWidth: "90vw"
-
-    });
-
-    document.body.appendChild(hint);
-
-    winterRobotInteractionState.hint = hint;
-
-    return hint;
-
-}
-
-// ============================================================
-
-// 48. SHOW / HIDE INTERACTION HINT
-
-// ============================================================
-
-function winterRobotSetHintVisible(visible) {
-
-    const hint = winterRobotCreateHint();
-
-    const shouldShow =
-
-        Boolean(visible) &&
-
-        !winterRobotMenuOpen;
-
-    hint.style.display = shouldShow
-
-        ? "block"
-
-        : "none";
-
-    winterRobotInteractionState.hintVisible =
-
-        shouldShow;
-
-}
-
-// ============================================================
-
-// 49. UPDATE INTERACTION HINT
-
-// ============================================================
-
-function winterRobotUpdateInteraction() {
-
-    if (
-
-        !winterRobotState.created ||
-
-        !gameplayActive()
-
-    ) {
-
-        winterRobotSetHintVisible(false);
-
-        return;
-
-    }
-
-    const nearby = winterRobotPlayerNearby();
-
-    winterRobotSetHintVisible(nearby);
-
-}
-
-// ============================================================
-
-// 50. HANDLE WINTER ROBOT INTERACTION
-
-// ============================================================
-
-function winterRobotHandleInteraction() {
-
-    if (!gameplayActive()) {
-
-        return false;
-
-    }
-
-    if (!winterRobotState.created) {
-
-        return false;
-
-    }
-
-    if (!winterRobotPlayerNearby()) {
-
-        return false;
-
-    }
-
-    if (winterRobotMenuOpen) {
-
-        return true;
-
-    }
-
-    // Close the game's regular menu if one is open.
-
-    if (
-
-        typeof activeMenuName !== "undefined" &&
-
-        activeMenuName &&
-
-        typeof closeMenu === "function"
-
-    ) {
-
-        closeMenu();
-
-    }
-
-    winterRobotOpenMenu();
-
-    winterRobotSetHintVisible(false);
 
     return true;
 
@@ -4920,203 +1310,297 @@ function winterRobotHandleInteraction() {
 
 // ============================================================
 
-// 51. WINTER ROBOT KEY HANDLER
+// 21. CREATE NEW ISLANDS IN EXISTING WORLD
 
 // ============================================================
 
-function winterRobotKeyHandler(event) {
+function bloxV31CreateExpansionWorld() {
 
-    if (!event) {
+    if (typeof THREE === "undefined") {
 
-        return;
-
-    }
-
-    const key = String(
-
-        event.key || ""
-
-    ).toLowerCase();
-
-    // Escape closes the Winter Robot menu.
-
-    if (
-
-        key === "escape" &&
-
-        winterRobotMenuOpen
-
-    ) {
-
-        event.preventDefault();
-
-        event.stopImmediatePropagation();
-
-        winterRobotCloseMenu();
-
-        return;
+        return false;
 
     }
 
-    if (key !== WINTER_ROBOT_INTERACTION.key) {
+    if (typeof scene === "undefined" || !scene) {
 
-        return;
-
-    }
-
-    if (event.repeat) {
-
-        return;
+        return false;
 
     }
 
-    const target = event.target;
+    if (typeof worldReady === "undefined" || !worldReady) {
 
-    if (
-
-        target &&
-
-        (
-
-            target.tagName === "INPUT" ||
-
-            target.tagName === "TEXTAREA" ||
-
-            target.tagName === "SELECT" ||
-
-            target.isContentEditable
-
-        )
-
-    ) {
-
-        return;
+        return false;
 
     }
 
-    if (
+    // Reset references if the world is rebuilt.
 
-        !winterRobotPlayerNearby() ||
+    if (bloxV31WorldState.sceneReference !== scene) {
 
-        !gameplayActive()
+        bloxV31WorldState.sceneReference = scene;
 
-    ) {
+        bloxV31WorldState.createdIslands.clear();
 
-        return;
+        bloxV31WorldState.decorationGroups.clear();
+
+        bloxV31WorldState.initialized = false;
 
     }
 
-    // Prevent the original E handler from opening
+    for (const island of BLOX_V31_ISLANDS) {
 
-    // an unrelated NPC menu at the same time.
+        if (
 
-    event.preventDefault();
+            bloxV31WorldState.createdIslands.has(
 
-    event.stopImmediatePropagation();
+                island.id
 
-    winterRobotHandleInteraction();
+            )
+
+        ) {
+
+            continue;
+
+        }
+
+        const existing = scene.getObjectByName(
+
+            "Island_" + island.id
+
+        );
+
+        // Use the game's original island builder.
+
+        if (!existing) {
+
+            createIslandBase(island);
+
+        }
+
+        bloxV31DecorateIsland(island);
+
+        bloxV31WorldState.createdIslands.add(
+
+            island.id
+
+        );
+
+    }
+
+    bloxV31WorldState.initialized = true;
+
+    return true;
 
 }
 
 // ============================================================
 
-// 52. CREATE WINTER ROBOT PARTICLES
+// 22. UPDATE LEVEL DISPLAY
 
 // ============================================================
 
-function winterRobotCreateParticles() {
+function bloxV31UpdateLevelDisplay() {
 
-    if (
+    const hudLevel =
 
-        !scene ||
+        document.getElementById("hudLevel");
 
-        !winterRobotState.model
+    const levelElement =
 
-    ) {
+        document.getElementById("level");
 
-        return;
-
-    }
-
-    if (
-
-        winterRobotInteractionState.particles.length > 0
-
-    ) {
+    if (!hudLevel || !levelElement) {
 
         return;
 
     }
 
-    const material = new THREE.MeshBasicMaterial({
+    for (const node of hudLevel.childNodes) {
 
-        color: 0xb7f5ff,
+        if (node.nodeType !== Node.TEXT_NODE) {
 
-        transparent: true,
+            continue;
 
-        opacity: 0.85,
+        }
 
-        depthWrite: false
+        if (node.textContent.includes("/ 500")) {
 
-    });
+            node.textContent = node.textContent.replace(
 
-    const geometry = new THREE.OctahedronGeometry(
+                "/ 500",
 
-        0.9,
+                "/ 750"
 
-        0
+            );
+
+        }
+
+    }
+
+}
+
+// ============================================================
+
+// 23. VERSION DISPLAY
+
+// ============================================================
+
+function bloxV31UpdateVersionDisplay() {
+
+    document.title =
+
+        "Blox Cars 3.1 | The Great Expansion";
+
+    const authVersion =
+
+        document.querySelector(".authVersion");
+
+    if (authVersion) {
+
+        authVersion.textContent =
+
+            "VERSION 3.1 — THE GREAT EXPANSION";
+
+    }
+
+    const versionElement =
+
+        document.getElementById("gameVersion");
+
+    if (versionElement) {
+
+        versionElement.textContent =
+
+            "BLOX CARS VERSION 3.1";
+
+    }
+
+}
+
+// ============================================================
+
+// 24. EXPANSION DIAGNOSTICS
+
+// ============================================================
+
+function bloxV31Part1Diagnostics() {
+
+    const result = {
+
+        maximumLevel: MAX_LEVEL,
+
+        correctLevelCap: MAX_LEVEL === 750,
+
+        totalIslands: ISLANDS.length,
+
+        correctIslandCount: ISLANDS.length === 16,
+
+        newIslands: BLOX_V31_ISLANDS.length,
+
+        worldCreated:
+
+            bloxV31WorldState.initialized,
+
+        createdIslands:
+
+            bloxV31WorldState.createdIslands.size
+
+    };
+
+    console.table(result);
+
+    return result;
+
+}
+
+// ============================================================
+
+// 25. VERIFY NEW ISLANDS
+
+// ============================================================
+
+function bloxV31ValidateIslands() {
+
+    const ids = new Set();
+
+    for (const island of ISLANDS) {
+
+        if (ids.has(island.id)) {
+
+            console.error(
+
+                "Duplicate island:",
+
+                island.id
+
+            );
+
+            return false;
+
+        }
+
+        ids.add(island.id);
+
+        if (island.level > MAX_LEVEL) {
+
+            console.error(
+
+                "Island exceeds maximum level:",
+
+                island.name
+
+            );
+
+            return false;
+
+        }
+
+    }
+
+    console.log(
+
+        "Version 3.1 island validation passed."
 
     );
 
-    const count =
+    return true;
 
-        WINTER_ROBOT_INTERACTION.particleCount;
+}
 
-    for (let i = 0; i < count; i++) {
+// ============================================================
 
-        const particle = new THREE.Mesh(
+// 26. PART 1 AUTOMATIC WORLD CONNECTION
 
-            geometry,
+// ============================================================
 
-            material
+function bloxV31Part1Update() {
 
-        );
+    try {
 
-        const angle =
+        bloxV31CreateExpansionWorld();
 
-            (i / count) * Math.PI * 2;
+        bloxV31UpdateLevelDisplay();
 
-        const radius =
+        bloxV31UpdateVersionDisplay();
 
-            18 + Math.random() * 13;
+    } catch (error) {
 
-        particle.position.set(
+        const message = String(error.message || error);
 
-            Math.cos(angle) * radius,
+        if (bloxV31WorldState.lastError !== message) {
 
-            6 + Math.random() * 62,
+            console.error(
 
-            Math.sin(angle) * radius
+                "Version 3.1 world error:",
 
-        );
+                error
 
-        winterRobotState.model.add(particle);
+            );
 
-        winterRobotInteractionState.particles.push({
+            bloxV31WorldState.lastError = message;
 
-            mesh: particle,
-
-            angle: angle,
-
-            radius: radius,
-
-            speed: 0.25 + Math.random() * 0.35,
-
-            verticalSpeed:
-
-                4 + Math.random() * 7
-
-        });
+        }
 
     }
 
@@ -5124,76 +1608,3300 @@ function winterRobotCreateParticles() {
 
 // ============================================================
 
-// 53. CREATE GLOWING ROBOT RINGS
+// 36. REGISTER NEW NPCS
 
 // ============================================================
 
-function winterRobotCreateRings() {
+function bloxV31RegisterMobs() {
 
-    if (!winterRobotState.model) {
+    let added = 0;
 
-        return;
+    for (const mob of BLOX_V31_MOBS) {
+
+        const exists = MOBS.some(
+
+            existing => existing.id === mob.id
+
+        );
+
+        if (exists) {
+
+            continue;
+
+        }
+
+        const islandExists = ISLANDS.some(
+
+            island => island.id === mob.island
+
+        );
+
+        if (!islandExists) {
+
+            console.error(
+
+                "Cannot register NPC. Island missing:",
+
+                mob.island
+
+            );
+
+            continue;
+
+        }
+
+        MOBS.push(mob);
+
+        added++;
+
+    }
+
+    console.log(
+
+        "Version 3.1 NPCs registered:",
+
+        added
+
+    );
+
+    return added;
+
+}
+
+// ============================================================
+
+// 37. CREATE QUEST FROM NPC
+
+// ============================================================
+
+function bloxV31CreateQuest(mob) {
+
+    const requiredKills = mob.boss
+
+        ? BLOX_V31_NPC_CONFIG.bossQuestKills
+
+        : BLOX_V31_NPC_CONFIG.regularQuestKills;
+
+    return {
+
+        id: mob.id,
+
+        mobId: mob.id,
+
+        name: "Defeat " + mob.name,
+
+        island: mob.island,
+
+        level: mob.level,
+
+        requiredKills: requiredKills,
+
+        xp: questBaseXPFor(mob),
+
+        money: Math.floor(
+
+            mob.money *
+
+            BLOX_V31_NPC_CONFIG.questMoneyMultiplier
+
+        ),
+
+        boss: Boolean(mob.boss),
+
+        repeatable: true,
+
+        expansion: "3.1"
+
+    };
+
+}
+
+// ============================================================
+
+// 38. REGISTER ALL NEW QUESTS
+
+// ============================================================
+
+function bloxV31RegisterQuests() {
+
+    let added = 0;
+
+    for (const mob of BLOX_V31_MOBS) {
+
+        const exists = QUESTS.some(
+
+            quest => quest.id === mob.id
+
+        );
+
+        if (exists) {
+
+            continue;
+
+        }
+
+        QUESTS.push(
+
+            bloxV31CreateQuest(mob)
+
+        );
+
+        added++;
+
+    }
+
+    console.log(
+
+        "Version 3.1 quests registered:",
+
+        added
+
+    );
+
+    return added;
+
+}
+
+// ============================================================
+
+// 39. FIND VERSION 3.1 NPC
+
+// ============================================================
+
+function bloxV31FindMob(id) {
+
+    return BLOX_V31_MOBS.find(
+
+        mob => mob.id === id
+
+    ) || null;
+
+}
+
+// ============================================================
+
+// 40. FIND ALL NPCS ON EXPANSION ISLAND
+
+// ============================================================
+
+function bloxV31IslandMobs(islandId) {
+
+    return BLOX_V31_MOBS.filter(
+
+        mob => mob.island === islandId
+
+    );
+
+}
+
+// ============================================================
+
+// 41. FIND BOSS ON EXPANSION ISLAND
+
+// ============================================================
+
+function bloxV31IslandBoss(islandId) {
+
+    return BLOX_V31_MOBS.find(
+
+        mob =>
+
+            mob.island === islandId &&
+
+            mob.boss === true
+
+    ) || null;
+
+}
+
+// ============================================================
+
+// 42. GET NEW ITEM DROPS
+
+// ============================================================
+
+function bloxV31ItemDrops() {
+
+    return BLOX_V31_MOBS.map(mob => ({
+
+        name: mob.item,
+
+        source: mob.name,
+
+        sourceId: mob.id,
+
+        island: mob.island,
+
+        level: mob.level,
+
+        boss: Boolean(mob.boss)
+
+    }));
+
+}
+
+// ============================================================
+
+// 43. FIND ITEM DROP SOURCE
+
+// ============================================================
+
+function bloxV31FindItemSource(itemName) {
+
+    return BLOX_V31_MOBS.find(
+
+        mob => mob.item === itemName
+
+    ) || null;
+
+}
+
+// ============================================================
+
+// 44. GET EXPANSION QUESTS
+
+// ============================================================
+
+function bloxV31IslandQuests(islandId) {
+
+    return QUESTS.filter(
+
+        quest =>
+
+            quest.island === islandId &&
+
+            quest.expansion === "3.1"
+
+    );
+
+}
+
+// ============================================================
+
+// 45. BOUNTY REWARD PREPARATION
+
+//
+
+// Actual bounty will be activated in Part 9.
+
+// ============================================================
+
+function bloxV31MobBountyReward(mob) {
+
+    if (!mob) {
+
+        return 0;
 
     }
 
     if (
 
-        winterRobotInteractionState.rings.length > 0
+        Number.isFinite(mob.bountyReward) &&
+
+        mob.bountyReward > 0
 
     ) {
 
-        return;
+        return Math.floor(mob.bountyReward);
 
     }
 
-    const ringMaterial =
+    const level = Number(mob.level) || 1;
 
-        new THREE.MeshBasicMaterial({
+    let reward = 100;
 
-            color: 0x41e5ff,
+    if (level >= 700) {
 
-            transparent: true,
+        reward = 5000;
 
-            opacity: 0.55,
+    } else if (level >= 600) {
 
-            side: THREE.DoubleSide,
+        reward = 3000;
 
-            depthWrite: false
+    } else if (level >= 500) {
 
-        });
+        reward = 2000;
 
-    for (let i = 0; i < 3; i++) {
+    } else if (level >= 400) {
 
-        const ring = new THREE.Mesh(
+        reward = 1000;
 
-            new THREE.TorusGeometry(
+    } else if (level >= 300) {
 
-                19 + i * 3,
+        reward = 750;
 
-                0.4,
+    } else if (level >= 200) {
 
-                8,
+        reward = 500;
 
-                48
+    } else if (level >= 100) {
+
+        reward = 250;
+
+    }
+
+    if (mob.boss) {
+
+        reward *= 5;
+
+    }
+
+    return reward;
+
+}
+
+// ============================================================
+
+// 46. EXPANSION NPC STATISTICS
+
+// ============================================================
+
+function bloxV31NPCStatistics() {
+
+    const regularNPCs = BLOX_V31_MOBS.filter(
+
+        mob => !mob.boss
+
+    );
+
+    const bosses = BLOX_V31_MOBS.filter(
+
+        mob => mob.boss
+
+    );
+
+    return {
+
+        regularNPCs: regularNPCs.length,
+
+        bosses: bosses.length,
+
+        totalNewNPCs: BLOX_V31_MOBS.length,
+
+        totalGameNPCs: MOBS.length,
+
+        newItemDrops: BLOX_V31_MOBS.length,
+
+        newQuests: QUESTS.filter(
+
+            quest => quest.expansion === "3.1"
+
+        ).length,
+
+        totalGameQuests: QUESTS.length
+
+    };
+
+}
+
+// ============================================================
+
+// 47. VALIDATE EXPANSION NPCS
+
+// ============================================================
+
+function bloxV31ValidateNPCs() {
+
+    const errors = [];
+
+    const ids = new Set();
+
+    for (const mob of MOBS) {
+
+        if (ids.has(mob.id)) {
+
+            errors.push(
+
+                "Duplicate NPC: " + mob.id
+
+            );
+
+        }
+
+        ids.add(mob.id);
+
+        if (!ISLANDS.some(
+
+            island => island.id === mob.island
+
+        )) {
+
+            errors.push(
+
+                "Missing island: " + mob.island
+
+            );
+
+        }
+
+        if (mob.level > MAX_LEVEL) {
+
+            errors.push(
+
+                "NPC exceeds maximum level: " +
+
+                mob.name
+
+            );
+
+        }
+
+        if (mob.hp <= 0) {
+
+            errors.push(
+
+                "Invalid NPC health: " +
+
+                mob.name
+
+            );
+
+        }
+
+    }
+
+    const stats = bloxV31NPCStatistics();
+
+    if (stats.totalNewNPCs !== 15) {
+
+        errors.push(
+
+            "Version 3.1 must contain 15 new NPCs."
+
+        );
+
+    }
+
+    if (stats.bosses !== 5) {
+
+        errors.push(
+
+            "Version 3.1 must contain 5 new bosses."
+
+        );
+
+    }
+
+    if (stats.newQuests !== 15) {
+
+        errors.push(
+
+            "Version 3.1 must contain 15 new quests."
+
+        );
+
+    }
+
+    if (errors.length > 0) {
+
+        console.error(
+
+            "Version 3.1 NPC validation failed:",
+
+            errors
+
+        );
+
+        return false;
+
+    }
+
+    console.log(
+
+        "Version 3.1 NPC validation passed."
+
+    );
+
+    return true;
+
+}
+
+// ============================================================
+
+// 48. REGISTER EXPANSION CONTENT
+
+// ============================================================
+
+function bloxV31InitializePart2() {
+
+    // Register islands first.
+
+    bloxV31RegisterIslands();
+
+    // Register the new enemies.
+
+    bloxV31RegisterMobs();
+
+    // Register their repeatable quests.
+
+    bloxV31RegisterQuests();
+
+    // Check all definitions.
+
+    bloxV31ValidateNPCs();
+
+    const stats = bloxV31NPCStatistics();
+
+    console.table(stats);
+
+    return stats;
+
+}
+
+// ============================================================
+
+// 50. EXPANSION NPC DIAGNOSTICS
+
+// ============================================================
+
+function bloxV31Part2Diagnostics() {
+
+    const stats = bloxV31NPCStatistics();
+
+    const checks = {
+
+        correctMaximumLevel:
+
+            MAX_LEVEL === 750,
+
+        correctIslandCount:
+
+            ISLANDS.length === 16,
+
+        correctNewNPCCount:
+
+            stats.totalNewNPCs === 15,
+
+        correctBossCount:
+
+            stats.bosses === 5,
+
+        correctNewQuestCount:
+
+            stats.newQuests === 15,
+
+        correctItemDropCount:
+
+            stats.newItemDrops === 15,
+
+        questXPFunction:
+
+            typeof questBaseXPFor === "function",
+
+        enemySpawnFunction:
+
+            typeof spawnEnemy === "function"
+
+    };
+
+    console.table(checks);
+
+    return {
+
+        success:
+
+            Object.values(checks).every(Boolean),
+
+        checks: checks,
+
+        stats: stats
+
+    };
+
+}
+
+// ============================================================
+
+// 64. REGISTER NEW CARS
+
+// ============================================================
+
+function bloxV31RegisterCars() {
+
+    let added = 0;
+
+    for (const car of BLOX_V31_CARS) {
+
+        if (!CARS.some(
+
+            existing => existing.id === car.id
+
+        )) {
+
+            CARS.push(car);
+
+            added++;
+
+        }
+
+        if (
+
+            car.winter &&
+
+            typeof WINTER_CARS !== "undefined" &&
+
+            !WINTER_CARS.some(
+
+                existing => existing.id === car.id
+
+            )
+
+        ) {
+
+            WINTER_CARS.push(car);
+
+        }
+
+    }
+
+    console.log(
+
+        "Version 3.1 cars registered:",
+
+        added
+
+    );
+
+    return added;
+
+}
+
+// ============================================================
+
+// 65. FIND EXPANSION CAR
+
+// ============================================================
+
+function bloxV31FindCar(id) {
+
+    return BLOX_V31_CARS.find(
+
+        car => car.id === id
+
+    ) || null;
+
+}
+
+// ============================================================
+
+// 66. CHECK EXPANSION CAR
+
+// ============================================================
+
+function bloxV31IsExpansionCar(id) {
+
+    return Boolean(
+
+        bloxV31FindCar(id)
+
+    );
+
+}
+
+// ============================================================
+
+// 67. CHECK WINTER FUSION CAR
+
+// ============================================================
+
+function bloxV31IsFusionCar(id) {
+
+    return BLOX_V31_FUSION_CARS.some(
+
+        car => car.id === id
+
+    );
+
+}
+
+// ============================================================
+
+// 68. GET CAR PRICE
+
+// ============================================================
+
+function bloxV31CarPrice(id) {
+
+    const car = bloxV31FindCar(id);
+
+    if (!car) {
+
+        return null;
+
+    }
+
+    if (car.fusion) {
+
+        return null;
+
+    }
+
+    return car.price;
+
+}
+
+// ============================================================
+
+// 69. CHECK CAR PURCHASE REQUIREMENTS
+
+// ============================================================
+
+function bloxV31CanPurchaseCar(id) {
+
+    if (typeof player === "undefined" || !player) {
+
+        return {
+
+            success: false,
+
+            message: "Sign in first."
+
+        };
+
+    }
+
+    const car = bloxV31FindCar(id);
+
+    if (!car) {
+
+        return {
+
+            success: false,
+
+            message: "Car not found."
+
+        };
+
+    }
+
+    if (car.fusion) {
+
+        return {
+
+            success: false,
+
+            message:
+
+                "Obtain this car from the Winter Fuse Machine."
+
+        };
+
+    }
+
+    if (
+
+        Array.isArray(player.ownedCars) &&
+
+        player.ownedCars.includes(id)
+
+    ) {
+
+        return {
+
+            success: false,
+
+            message: "You already own this car."
+
+        };
+
+    }
+
+    if (player.level < car.level) {
+
+        return {
+
+            success: false,
+
+            message:
+
+                "Required level: " + car.level
+
+        };
+
+    }
+
+    if (
+
+        !Number.isFinite(Number(player.money)) ||
+
+        Number(player.money) < car.price
+
+    ) {
+
+        return {
+
+            success: false,
+
+            message:
+
+                "Required money: $" +
+
+                car.price.toLocaleString()
+
+        };
+
+    }
+
+    return {
+
+        success: true,
+
+        message: "Car available for purchase."
+
+    };
+
+}
+
+// ============================================================
+
+// 71. CAR PURCHASE INFORMATION
+
+// ============================================================
+
+function bloxV31CarPurchaseInfo(id) {
+
+    const car = bloxV31FindCar(id);
+
+    if (!car) {
+
+        return null;
+
+    }
+
+    return {
+
+        name: car.name,
+
+        level: car.level,
+
+        price: car.fusion ? null : car.price,
+
+        speed: car.speed,
+
+        ability: car.ability,
+
+        flying: Boolean(car.flying),
+
+        rarity: car.rarity,
+
+        obtainMethod: car.obtainMethod
+
+    };
+
+}
+
+// ============================================================
+
+// 72. CAR SPEED LOOKUP
+
+// ============================================================
+
+function bloxV31CarSpeed(id) {
+
+    const car = bloxV31FindCar(id);
+
+    return car
+
+        ? car.speed
+
+        : null;
+
+}
+
+// ============================================================
+
+// 73. CAR ABILITY LOOKUP
+
+// ============================================================
+
+function bloxV31CarAbility(id) {
+
+    const car = bloxV31FindCar(id);
+
+    if (!car) {
+
+        return null;
+
+    }
+
+    return {
+
+        name: car.ability,
+
+        damage: car.abilityDamage,
+
+        cooldown: car.abilityCooldown,
+
+        color: car.secondaryColor,
+
+        flying: car.flying
+
+    };
+
+}
+
+// ============================================================
+
+// 74. CAR COLOR LOOKUP
+
+// ============================================================
+
+function bloxV31CarColors(id) {
+
+    const car = bloxV31FindCar(id);
+
+    if (!car) {
+
+        return null;
+
+    }
+
+    return {
+
+        primary: car.color,
+
+        secondary: car.secondaryColor
+
+    };
+
+}
+
+// ============================================================
+
+// 75. GET OWNED EXPANSION CARS
+
+// ============================================================
+
+function bloxV31OwnedCars() {
+
+    if (
+
+        typeof player === "undefined" ||
+
+        !player ||
+
+        !Array.isArray(player.ownedCars)
+
+    ) {
+
+        return [];
+
+    }
+
+    return BLOX_V31_CARS.filter(
+
+        car => player.ownedCars.includes(car.id)
+
+    );
+
+}
+
+// ============================================================
+
+// 76. GET AVAILABLE SHOP CARS
+
+// ============================================================
+
+function bloxV31AvailableShopCars() {
+
+    return BLOX_V31_SHOP_CARS.filter(
+
+        car => bloxV31CanPurchaseCar(car.id).success
+
+    );
+
+}
+
+function bloxV31RarityColor(rarity) {
+
+    return BLOX_V31_RARITY_COLORS[rarity]
+
+        || "#ffffff";
+
+}
+
+// ============================================================
+
+// 78. CAR STATISTICS
+
+// ============================================================
+
+function bloxV31CarStatistics() {
+
+    return {
+
+        newCars: BLOX_V31_CARS.length,
+
+        shopCars: BLOX_V31_SHOP_CARS.length,
+
+        fusionCars: BLOX_V31_FUSION_CARS.length,
+
+        flyingCars: BLOX_V31_CARS.filter(
+
+            car => car.flying
+
+        ).length,
+
+        fastestCar: "Immortal Racer",
+
+        maximumNewCarSpeed: Math.max(
+
+            ...BLOX_V31_CARS.map(car => car.speed)
+
+        ),
+
+        totalGameCars: CARS.length
+
+    };
+
+}
+
+// ============================================================
+
+// 79. VALIDATE NEW CARS
+
+// ============================================================
+
+function bloxV31ValidateCars() {
+
+    const errors = [];
+
+    const ids = new Set();
+
+    for (const car of CARS) {
+
+        if (ids.has(car.id)) {
+
+            errors.push(
+
+                "Duplicate car: " + car.id
+
+            );
+
+        }
+
+        ids.add(car.id);
+
+    }
+
+    for (const car of BLOX_V31_CARS) {
+
+        if (car.level > MAX_LEVEL) {
+
+            errors.push(
+
+                "Car level exceeds maximum: " +
+
+                car.name
+
+            );
+
+        }
+
+        if (car.speed <= 0) {
+
+            errors.push(
+
+                "Invalid car speed: " + car.name
+
+            );
+
+        }
+
+        if (!car.fusion && car.price <= 0) {
+
+            errors.push(
+
+                "Shop car has no price: " + car.name
+
+            );
+
+        }
+
+        if (car.fusion && !car.winter) {
+
+            errors.push(
+
+                "Fusion car missing winter status: " +
+
+                car.name
+
+            );
+
+        }
+
+    }
+
+    if (BLOX_V31_CARS.length !== 9) {
+
+        errors.push(
+
+            "Expected 9 new cars."
+
+        );
+
+    }
+
+    if (BLOX_V31_SHOP_CARS.length !== 4) {
+
+        errors.push(
+
+            "Expected 4 new shop cars."
+
+        );
+
+    }
+
+    if (BLOX_V31_FUSION_CARS.length !== 5) {
+
+        errors.push(
+
+            "Expected 5 new winter fusion cars."
+
+        );
+
+    }
+
+    if (errors.length > 0) {
+
+        console.error(
+
+            "Version 3.1 car validation failed:",
+
+            errors
+
+        );
+
+        return false;
+
+    }
+
+    console.log(
+
+        "Version 3.1 car validation passed."
+
+    );
+
+    return true;
+
+}
+
+// ============================================================
+
+// 80. REGISTER AND ACTIVATE PART 3
+
+// ============================================================
+
+function bloxV31InitializePart3() {
+
+    bloxV31RegisterCars();
+
+    bloxV31ValidateCars();
+
+    console.table(
+
+        bloxV31CarStatistics()
+
+    );
+
+}
+
+// ============================================================
+
+// 81. CAR DIAGNOSTICS
+
+// ============================================================
+
+function bloxV31Part3Diagnostics() {
+
+    const checks = {
+
+        correctCarCount:
+
+            BLOX_V31_CARS.length === 9,
+
+        correctShopCarCount:
+
+            BLOX_V31_SHOP_CARS.length === 4,
+
+        correctFusionCarCount:
+
+            BLOX_V31_FUSION_CARS.length === 5,
+
+        allCarsRegistered:
+
+            BLOX_V31_CARS.every(
+
+                car => CARS.some(
+
+                    item => item.id === car.id
+
+                )
 
             ),
 
-            ringMaterial.clone()
+        allShopCarsHavePrices:
 
-        );
+            BLOX_V31_SHOP_CARS.every(
 
-        ring.rotation.x = Math.PI / 2;
+                car => car.price > 0
 
-        ring.position.y = 5 + i * 2;
+            ),
 
-        winterRobotState.model.add(ring);
+        allFusionCarsAreWinter:
 
-        winterRobotInteractionState.rings.push(
+            BLOX_V31_FUSION_CARS.every(
 
-            ring
+                car => car.winter && car.fusion
+
+            )
+
+    };
+
+    console.table(checks);
+
+    return {
+
+        success:
+
+            Object.values(checks).every(Boolean),
+
+        checks: checks
+
+    };
+
+}
+
+// ============================================================
+
+// 95. REGISTER ALL NEW SWORDS
+
+// ============================================================
+
+function bloxV31RegisterSwords() {
+
+    let added = 0;
+
+    for (const sword of BLOX_V31_SWORDS) {
+
+        if (!WEAPONS.some(
+
+            existing => existing.id === sword.id
+
+        )) {
+
+            WEAPONS.push(sword);
+
+            added++;
+
+        }
+
+        if (
+
+            sword.winter &&
+
+            typeof WINTER_SWORDS !== "undefined" &&
+
+            !WINTER_SWORDS.some(
+
+                existing => existing.id === sword.id
+
+            )
+
+        ) {
+
+            WINTER_SWORDS.push(sword);
+
+        }
+
+    }
+
+    console.log(
+
+        "Version 3.1 swords registered:",
+
+        added
+
+    );
+
+    return added;
+
+}
+
+// ============================================================
+
+// 96. FIND EXPANSION SWORD
+
+// ============================================================
+
+function bloxV31FindSword(id) {
+
+    return BLOX_V31_SWORDS.find(
+
+        sword => sword.id === id
+
+    ) || null;
+
+}
+
+// ============================================================
+
+// 97. CHECK EXPANSION SWORD
+
+// ============================================================
+
+function bloxV31IsExpansionSword(id) {
+
+    return Boolean(
+
+        bloxV31FindSword(id)
+
+    );
+
+}
+
+// ============================================================
+
+// 98. CHECK WINTER FUSION SWORD
+
+// ============================================================
+
+function bloxV31IsFusionSword(id) {
+
+    return BLOX_V31_FUSION_SWORDS.some(
+
+        sword => sword.id === id
+
+    );
+
+}
+
+// ============================================================
+
+// 99. GET SWORD PRICE
+
+// ============================================================
+
+function bloxV31SwordPrice(id) {
+
+    const sword = bloxV31FindSword(id);
+
+    if (!sword || sword.fusion) {
+
+        return null;
+
+    }
+
+    return sword.price;
+
+}
+
+// ============================================================
+
+// 100. CHECK SWORD PURCHASE REQUIREMENTS
+
+// ============================================================
+
+function bloxV31CanPurchaseSword(id) {
+
+    if (typeof player === "undefined" || !player) {
+
+        return {
+
+            success: false,
+
+            message: "Sign in first."
+
+        };
+
+    }
+
+    const sword = bloxV31FindSword(id);
+
+    if (!sword) {
+
+        return {
+
+            success: false,
+
+            message: "Sword not found."
+
+        };
+
+    }
+
+    if (sword.fusion) {
+
+        return {
+
+            success: false,
+
+            message:
+
+                "Obtain this sword from the Winter Fuse Machine."
+
+        };
+
+    }
+
+    if (
+
+        Array.isArray(player.ownedWeapons) &&
+
+        player.ownedWeapons.includes(id)
+
+    ) {
+
+        return {
+
+            success: false,
+
+            message: "You already own this sword."
+
+        };
+
+    }
+
+    if (player.level < sword.level) {
+
+        return {
+
+            success: false,
+
+            message:
+
+                "Required level: " + sword.level
+
+        };
+
+    }
+
+    if (
+
+        !Number.isFinite(Number(player.money)) ||
+
+        Number(player.money) < sword.price
+
+    ) {
+
+        return {
+
+            success: false,
+
+            message:
+
+                "Required money: $" +
+
+                sword.price.toLocaleString()
+
+        };
+
+    }
+
+    return {
+
+        success: true,
+
+        message: "Sword available for purchase."
+
+    };
+
+}
+
+// ============================================================
+
+// 102. SWORD INFORMATION
+
+// ============================================================
+
+function bloxV31SwordInformation(id) {
+
+    const sword = bloxV31FindSword(id);
+
+    if (!sword) {
+
+        return null;
+
+    }
+
+    return {
+
+        id: sword.id,
+
+        name: sword.name,
+
+        level: sword.level,
+
+        price: sword.fusion ? null : sword.price,
+
+        damage: sword.damage,
+
+        range: sword.range,
+
+        ability: sword.ability,
+
+        rarity: sword.rarity,
+
+        obtainMethod: sword.obtainMethod,
+
+        description: sword.description
+
+    };
+
+}
+
+// ============================================================
+
+// 103. GET SWORD DAMAGE
+
+// ============================================================
+
+function bloxV31SwordDamage(id) {
+
+    const sword = bloxV31FindSword(id);
+
+    return sword
+
+        ? sword.damage
+
+        : null;
+
+}
+
+// ============================================================
+
+// 104. GET SWORD ABILITY
+
+// ============================================================
+
+function bloxV31SwordAbility(id) {
+
+    const sword = bloxV31FindSword(id);
+
+    if (!sword) {
+
+        return null;
+
+    }
+
+    return {
+
+        name: sword.ability,
+
+        damage: sword.abilityDamage,
+
+        cooldown: sword.abilityCooldown,
+
+        color: sword.secondaryColor,
+
+        range: sword.range
+
+    };
+
+}
+
+// ============================================================
+
+// 105. GET SWORD COLORS
+
+// ============================================================
+
+function bloxV31SwordColors(id) {
+
+    const sword = bloxV31FindSword(id);
+
+    if (!sword) {
+
+        return null;
+
+    }
+
+    return {
+
+        primary: sword.color,
+
+        secondary: sword.secondaryColor
+
+    };
+
+}
+
+// ============================================================
+
+// 106. GET OWNED EXPANSION SWORDS
+
+// ============================================================
+
+function bloxV31OwnedSwords() {
+
+    if (
+
+        typeof player === "undefined" ||
+
+        !player ||
+
+        !Array.isArray(player.ownedWeapons)
+
+    ) {
+
+        return [];
+
+    }
+
+    return BLOX_V31_SWORDS.filter(
+
+        sword => player.ownedWeapons.includes(sword.id)
+
+    );
+
+}
+
+// ============================================================
+
+// 107. GET AVAILABLE SHOP SWORDS
+
+// ============================================================
+
+function bloxV31AvailableShopSwords() {
+
+    return BLOX_V31_SHOP_SWORDS.filter(
+
+        sword =>
+
+            bloxV31CanPurchaseSword(sword.id).success
+
+    );
+
+}
+
+// ============================================================
+
+// 109. GET SWORD MODEL CONFIGURATION
+
+// ============================================================
+
+function bloxV31SwordModelConfig(id) {
+
+    return BLOX_V31_SWORD_MODELS[id] || null;
+
+}
+
+// ============================================================
+
+// 110. SWORD STATISTICS
+
+// ============================================================
+
+function bloxV31SwordStatistics() {
+
+    return {
+
+        newSwords: BLOX_V31_SWORDS.length,
+
+        shopSwords: BLOX_V31_SHOP_SWORDS.length,
+
+        fusionSwords: BLOX_V31_FUSION_SWORDS.length,
+
+        strongestSword: "Infinity Sword",
+
+        maximumSwordDamage: Math.max(
+
+            ...BLOX_V31_SWORDS.map(
+
+                sword => sword.damage
+
+            )
+
+        ),
+
+        totalGameSwords: WEAPONS.filter(
+
+            weapon => weapon.category === "sword"
+
+        ).length
+
+    };
+
+}
+
+// ============================================================
+
+// 111. VALIDATE NEW SWORDS
+
+// ============================================================
+
+function bloxV31ValidateSwords() {
+
+    const errors = [];
+
+    const ids = new Set();
+
+    for (const weapon of WEAPONS) {
+
+        if (ids.has(weapon.id)) {
+
+            errors.push(
+
+                "Duplicate equipment: " + weapon.id
+
+            );
+
+        }
+
+        ids.add(weapon.id);
+
+    }
+
+    for (const sword of BLOX_V31_SWORDS) {
+
+        if (sword.level > MAX_LEVEL) {
+
+            errors.push(
+
+                "Sword exceeds maximum level: " +
+
+                sword.name
+
+            );
+
+        }
+
+        if (sword.damage <= 0) {
+
+            errors.push(
+
+                "Invalid sword damage: " +
+
+                sword.name
+
+            );
+
+        }
+
+        if (!sword.fusion && sword.price <= 0) {
+
+            errors.push(
+
+                "Shop sword missing price: " +
+
+                sword.name
+
+            );
+
+        }
+
+        if (sword.fusion && !sword.winter) {
+
+            errors.push(
+
+                "Fusion sword missing winter status: " +
+
+                sword.name
+
+            );
+
+        }
+
+        if (sword.category !== "sword") {
+
+            errors.push(
+
+                "Invalid sword category: " +
+
+                sword.name
+
+            );
+
+        }
+
+    }
+
+    if (BLOX_V31_SWORDS.length !== 8) {
+
+        errors.push(
+
+            "Expected 8 new swords."
 
         );
 
     }
+
+    if (BLOX_V31_SHOP_SWORDS.length !== 3) {
+
+        errors.push(
+
+            "Expected 3 new shop swords."
+
+        );
+
+    }
+
+    if (BLOX_V31_FUSION_SWORDS.length !== 5) {
+
+        errors.push(
+
+            "Expected 5 winter fusion swords."
+
+        );
+
+    }
+
+    if (errors.length > 0) {
+
+        console.error(
+
+            "Version 3.1 sword validation failed:",
+
+            errors
+
+        );
+
+        return false;
+
+    }
+
+    console.log(
+
+        "Version 3.1 sword validation passed."
+
+    );
+
+    return true;
+
+}
+
+// ============================================================
+
+// 112. INITIALIZE PART 4
+
+// ============================================================
+
+function bloxV31InitializePart4() {
+
+    bloxV31RegisterSwords();
+
+    bloxV31ValidateSwords();
+
+    console.table(
+
+        bloxV31SwordStatistics()
+
+    );
+
+}
+
+// ============================================================
+
+// 113. PART 4 DIAGNOSTICS
+
+// ============================================================
+
+function bloxV31Part4Diagnostics() {
+
+    const checks = {
+
+        correctSwordCount:
+
+            BLOX_V31_SWORDS.length === 8,
+
+        correctShopSwordCount:
+
+            BLOX_V31_SHOP_SWORDS.length === 3,
+
+        correctFusionSwordCount:
+
+            BLOX_V31_FUSION_SWORDS.length === 5,
+
+        allSwordsRegistered:
+
+            BLOX_V31_SWORDS.every(
+
+                sword => WEAPONS.some(
+
+                    item => item.id === sword.id
+
+                )
+
+            ),
+
+        allShopSwordsHavePrices:
+
+            BLOX_V31_SHOP_SWORDS.every(
+
+                sword => sword.price > 0
+
+            ),
+
+        allFusionSwordsAreWinter:
+
+            BLOX_V31_FUSION_SWORDS.every(
+
+                sword => sword.winter && sword.fusion
+
+            )
+
+    };
+
+    console.table(checks);
+
+    return {
+
+        success:
+
+            Object.values(checks).every(Boolean),
+
+        checks: checks
+
+    };
+
+}
+
+// ============================================================
+
+// 126. REGISTER NEW GUNS
+
+// ============================================================
+
+function bloxV31RegisterGuns() {
+
+    let added = 0;
+
+    for (const gun of BLOX_V31_GUNS) {
+
+        if (!WEAPONS.some(
+
+            existing => existing.id === gun.id
+
+        )) {
+
+            WEAPONS.push(gun);
+
+            added++;
+
+        }
+
+        if (
+
+            gun.winter &&
+
+            typeof WINTER_GUNS !== "undefined" &&
+
+            !WINTER_GUNS.some(
+
+                existing => existing.id === gun.id
+
+            )
+
+        ) {
+
+            WINTER_GUNS.push(gun);
+
+        }
+
+    }
+
+    console.log(
+
+        "Version 3.1 guns registered:",
+
+        added
+
+    );
+
+    return added;
+
+}
+
+// ============================================================
+
+// 127. FIND EXPANSION GUN
+
+// ============================================================
+
+function bloxV31FindGun(id) {
+
+    return BLOX_V31_GUNS.find(
+
+        gun => gun.id === id
+
+    ) || null;
+
+}
+
+// ============================================================
+
+// 128. CHECK EXPANSION GUN
+
+// ============================================================
+
+function bloxV31IsExpansionGun(id) {
+
+    return Boolean(
+
+        bloxV31FindGun(id)
+
+    );
+
+}
+
+// ============================================================
+
+// 129. CHECK WINTER FUSION GUN
+
+// ============================================================
+
+function bloxV31IsFusionGun(id) {
+
+    return BLOX_V31_FUSION_GUNS.some(
+
+        gun => gun.id === id
+
+    );
+
+}
+
+// ============================================================
+
+// 130. GET SHOP PRICE
+
+// ============================================================
+
+function bloxV31GunPrice(id) {
+
+    const gun = bloxV31FindGun(id);
+
+    if (!gun || gun.fusion) {
+
+        return null;
+
+    }
+
+    return gun.price;
+
+}
+
+// ============================================================
+
+// 131. CHECK PURCHASE REQUIREMENTS
+
+// ============================================================
+
+function bloxV31CanPurchaseGun(id) {
+
+    if (typeof player === "undefined" || !player) {
+
+        return {
+
+            success: false,
+
+            message: "Sign in first."
+
+        };
+
+    }
+
+    const gun = bloxV31FindGun(id);
+
+    if (!gun) {
+
+        return {
+
+            success: false,
+
+            message: "Item not found."
+
+        };
+
+    }
+
+    if (gun.fusion) {
+
+        return {
+
+            success: false,
+
+            message:
+
+                "Obtain this item from the Winter Fuse Machine."
+
+        };
+
+    }
+
+    if (
+
+        Array.isArray(player.ownedWeapons) &&
+
+        player.ownedWeapons.includes(id)
+
+    ) {
+
+        return {
+
+            success: false,
+
+            message: "You already own this item."
+
+        };
+
+    }
+
+    if (player.level < gun.level) {
+
+        return {
+
+            success: false,
+
+            message:
+
+                "Required level: " + gun.level
+
+        };
+
+    }
+
+    if (
+
+        !Number.isFinite(Number(player.money)) ||
+
+        Number(player.money) < gun.price
+
+    ) {
+
+        return {
+
+            success: false,
+
+            message:
+
+                "Required money: $" +
+
+                gun.price.toLocaleString()
+
+        };
+
+    }
+
+    return {
+
+        success: true,
+
+        message: "Item available for purchase."
+
+    };
+
+}
+
+// ============================================================
+
+// 133. EQUIPMENT INFORMATION
+
+// ============================================================
+
+function bloxV31GunInformation(id) {
+
+    const gun = bloxV31FindGun(id);
+
+    if (!gun) {
+
+        return null;
+
+    }
+
+    return {
+
+        id: gun.id,
+
+        name: gun.name,
+
+        level: gun.level,
+
+        price: gun.fusion ? null : gun.price,
+
+        damage: gun.damage,
+
+        range: gun.range,
+
+        ability: gun.ability,
+
+        rarity: gun.rarity,
+
+        obtainMethod: gun.obtainMethod,
+
+        description: gun.description
+
+    };
+
+}
+
+// ============================================================
+
+// 134. GET GAME DAMAGE STATISTIC
+
+// ============================================================
+
+function bloxV31GunDamage(id) {
+
+    const gun = bloxV31FindGun(id);
+
+    return gun
+
+        ? gun.damage
+
+        : null;
+
+}
+
+// ============================================================
+
+// 135. GET SPECIAL ABILITY
+
+// ============================================================
+
+function bloxV31GunAbility(id) {
+
+    const gun = bloxV31FindGun(id);
+
+    if (!gun) {
+
+        return null;
+
+    }
+
+    return {
+
+        name: gun.ability,
+
+        damage: gun.abilityDamage,
+
+        cooldown: gun.abilityCooldown,
+
+        color: gun.secondaryColor,
+
+        range: gun.range
+
+    };
+
+}
+
+// ============================================================
+
+// 136. GET EQUIPMENT COLORS
+
+// ============================================================
+
+function bloxV31GunColors(id) {
+
+    const gun = bloxV31FindGun(id);
+
+    if (!gun) {
+
+        return null;
+
+    }
+
+    return {
+
+        primary: gun.color,
+
+        secondary: gun.secondaryColor
+
+    };
+
+}
+
+// ============================================================
+
+// 138. GET MODEL CONFIGURATION
+
+// ============================================================
+
+function bloxV31GunModelConfig(id) {
+
+    return BLOX_V31_GUN_MODELS[id] || null;
+
+}
+
+// ============================================================
+
+// 139. GET OWNED EXPANSION GUNS
+
+// ============================================================
+
+function bloxV31OwnedGuns() {
+
+    if (
+
+        typeof player === "undefined" ||
+
+        !player ||
+
+        !Array.isArray(player.ownedWeapons)
+
+    ) {
+
+        return [];
+
+    }
+
+    return BLOX_V31_GUNS.filter(
+
+        gun => player.ownedWeapons.includes(gun.id)
+
+    );
+
+}
+
+// ============================================================
+
+// 140. GET AVAILABLE SHOP GUNS
+
+// ============================================================
+
+function bloxV31AvailableShopGuns() {
+
+    return BLOX_V31_SHOP_GUNS.filter(
+
+        gun =>
+
+            bloxV31CanPurchaseGun(gun.id).success
+
+    );
+
+}
+
+// ============================================================
+
+// 141. EQUIPMENT STATISTICS
+
+// ============================================================
+
+function bloxV31GunStatistics() {
+
+    return {
+
+        newGuns: BLOX_V31_GUNS.length,
+
+        shopGuns: BLOX_V31_SHOP_GUNS.length,
+
+        fusionGuns: BLOX_V31_FUSION_GUNS.length,
+
+        strongestGun: "Infinity Cannon",
+
+        maximumGunDamage: Math.max(
+
+            ...BLOX_V31_GUNS.map(
+
+                gun => gun.damage
+
+            )
+
+        ),
+
+        totalGameGuns: WEAPONS.filter(
+
+            weapon => weapon.category === "gun"
+
+        ).length
+
+    };
+
+}
+
+// ============================================================
+
+// 142. VALIDATE NEW EQUIPMENT
+
+// ============================================================
+
+function bloxV31ValidateGuns() {
+
+    const errors = [];
+
+    const ids = new Set();
+
+    for (const weapon of WEAPONS) {
+
+        if (ids.has(weapon.id)) {
+
+            errors.push(
+
+                "Duplicate equipment: " + weapon.id
+
+            );
+
+        }
+
+        ids.add(weapon.id);
+
+    }
+
+    for (const gun of BLOX_V31_GUNS) {
+
+        if (gun.level > MAX_LEVEL) {
+
+            errors.push(
+
+                "Item exceeds maximum level: " +
+
+                gun.name
+
+            );
+
+        }
+
+        if (gun.damage <= 0) {
+
+            errors.push(
+
+                "Invalid damage: " + gun.name
+
+            );
+
+        }
+
+        if (!gun.fusion && gun.price <= 0) {
+
+            errors.push(
+
+                "Shop item missing price: " +
+
+                gun.name
+
+            );
+
+        }
+
+        if (gun.fusion && !gun.winter) {
+
+            errors.push(
+
+                "Fusion item missing winter status: " +
+
+                gun.name
+
+            );
+
+        }
+
+        if (gun.category !== "gun") {
+
+            errors.push(
+
+                "Invalid equipment category: " +
+
+                gun.name
+
+            );
+
+        }
+
+    }
+
+    if (BLOX_V31_GUNS.length !== 7) {
+
+        errors.push(
+
+            "Expected 7 new guns."
+
+        );
+
+    }
+
+    if (BLOX_V31_SHOP_GUNS.length !== 3) {
+
+        errors.push(
+
+            "Expected 3 new shop guns."
+
+        );
+
+    }
+
+    if (BLOX_V31_FUSION_GUNS.length !== 4) {
+
+        errors.push(
+
+            "Expected 4 new winter fusion guns."
+
+        );
+
+    }
+
+    if (errors.length > 0) {
+
+        console.error(
+
+            "Version 3.1 gun validation failed:",
+
+            errors
+
+        );
+
+        return false;
+
+    }
+
+    console.log(
+
+        "Version 3.1 gun validation passed."
+
+    );
+
+    return true;
+
+}
+
+// ============================================================
+
+// 143. INITIALIZE PART 5
+
+// ============================================================
+
+function bloxV31InitializePart5() {
+
+    bloxV31RegisterGuns();
+
+    bloxV31ValidateGuns();
+
+    console.table(
+
+        bloxV31GunStatistics()
+
+    );
+
+}
+
+// ============================================================
+
+// 144. PART 5 DIAGNOSTICS
+
+// ============================================================
+
+function bloxV31Part5Diagnostics() {
+
+    const checks = {
+
+        correctGunCount:
+
+            BLOX_V31_GUNS.length === 7,
+
+        correctShopGunCount:
+
+            BLOX_V31_SHOP_GUNS.length === 3,
+
+        correctFusionGunCount:
+
+            BLOX_V31_FUSION_GUNS.length === 4,
+
+        allGunsRegistered:
+
+            BLOX_V31_GUNS.every(
+
+                gun => WEAPONS.some(
+
+                    item => item.id === gun.id
+
+                )
+
+            ),
+
+        allShopGunsHavePrices:
+
+            BLOX_V31_SHOP_GUNS.every(
+
+                gun => gun.price > 0
+
+            ),
+
+        allFusionGunsAreWinter:
+
+            BLOX_V31_FUSION_GUNS.every(
+
+                gun => gun.winter && gun.fusion
+
+            )
+
+    };
+
+    console.table(checks);
+
+    return {
+
+        success:
+
+            Object.values(checks).every(Boolean),
+
+        checks: checks
+
+    };
+
+}
+
+// ============================================================
+
+// 146. TOTAL EXPANSION EQUIPMENT PROGRESS
+
+// ============================================================
+
+function bloxV31EquipmentProgress() {
+
+    return {
+
+        cars:
+
+            BLOX_V31_CARS.length,
+
+        swords:
+
+            BLOX_V31_SWORDS.length,
+
+        guns:
+
+            BLOX_V31_GUNS.length,
+
+        shopEquipment:
+
+            BLOX_V31_SHOP_CARS.length +
+
+            BLOX_V31_SHOP_SWORDS.length +
+
+            BLOX_V31_SHOP_GUNS.length,
+
+        fusionEquipment:
+
+            BLOX_V31_FUSION_CARS.length +
+
+            BLOX_V31_FUSION_SWORDS.length +
+
+            BLOX_V31_FUSION_GUNS.length,
+
+        totalNewEquipment:
+
+            BLOX_V31_CARS.length +
+
+            BLOX_V31_SWORDS.length +
+
+            BLOX_V31_GUNS.length
+
+    };
+
+}
+
+// ============================================================
+
+// 157. REGISTER NEW FIGHTING STYLES
+
+// ============================================================
+
+function bloxV31RegisterStyles() {
+
+    let added = 0;
+
+    for (const style of BLOX_V31_STYLES) {
+
+        if (!WEAPONS.some(
+
+            existing => existing.id === style.id
+
+        )) {
+
+            WEAPONS.push(style);
+
+            added++;
+
+        }
+
+        if (
+
+            style.winter &&
+
+            typeof WINTER_STYLES !== "undefined" &&
+
+            !WINTER_STYLES.some(
+
+                existing => existing.id === style.id
+
+            )
+
+        ) {
+
+            WINTER_STYLES.push(style);
+
+        }
+
+    }
+
+    console.log(
+
+        "Version 3.1 fighting styles registered:",
+
+        added
+
+    );
+
+    return added;
+
+}
+
+// ============================================================
+
+// 158. FIND EXPANSION FIGHTING STYLE
+
+// ============================================================
+
+function bloxV31FindStyle(id) {
+
+    return BLOX_V31_STYLES.find(
+
+        style => style.id === id
+
+    ) || null;
+
+}
+
+// ============================================================
+
+// 159. CHECK EXPANSION FIGHTING STYLE
+
+// ============================================================
+
+function bloxV31IsExpansionStyle(id) {
+
+    return Boolean(
+
+        bloxV31FindStyle(id)
+
+    );
+
+}
+
+// ============================================================
+
+// 160. CHECK WINTER FUSION STYLE
+
+// ============================================================
+
+function bloxV31IsFusionStyle(id) {
+
+    return BLOX_V31_FUSION_STYLES.some(
+
+        style => style.id === id
+
+    );
+
+}
+
+// ============================================================
+
+// 161. GET FIGHTING STYLE PRICE
+
+// ============================================================
+
+function bloxV31StylePrice(id) {
+
+    const style = bloxV31FindStyle(id);
+
+    if (!style || style.fusion) {
+
+        return null;
+
+    }
+
+    return style.price;
+
+}
+
+// ============================================================
+
+// 162. CHECK PURCHASE REQUIREMENTS
+
+// ============================================================
+
+function bloxV31CanPurchaseStyle(id) {
+
+    if (typeof player === "undefined" || !player) {
+
+        return {
+
+            success: false,
+
+            message: "Sign in first."
+
+        };
+
+    }
+
+    const style = bloxV31FindStyle(id);
+
+    if (!style) {
+
+        return {
+
+            success: false,
+
+            message: "Fighting style not found."
+
+        };
+
+    }
+
+    if (style.fusion) {
+
+        return {
+
+            success: false,
+
+            message:
+
+                "Obtain this style from the Winter Fuse Machine."
+
+        };
+
+    }
+
+    if (
+
+        Array.isArray(player.ownedWeapons) &&
+
+        player.ownedWeapons.includes(id)
+
+    ) {
+
+        return {
+
+            success: false,
+
+            message:
+
+                "You already own this fighting style."
+
+        };
+
+    }
+
+    if (player.level < style.level) {
+
+        return {
+
+            success: false,
+
+            message:
+
+                "Required level: " + style.level
+
+        };
+
+    }
+
+    if (
+
+        !Number.isFinite(Number(player.money)) ||
+
+        Number(player.money) < style.price
+
+    ) {
+
+        return {
+
+            success: false,
+
+            message:
+
+                "Required money: $" +
+
+                style.price.toLocaleString()
+
+        };
+
+    }
+
+    return {
+
+        success: true,
+
+        message:
+
+            "Fighting style available for purchase."
+
+    };
+
+}
+
+// ============================================================
+
+// 164. GET FIGHTING STYLE INFORMATION
+
+// ============================================================
+
+function bloxV31StyleInformation(id) {
+
+    const style = bloxV31FindStyle(id);
+
+    if (!style) {
+
+        return null;
+
+    }
+
+    return {
+
+        id: style.id,
+
+        name: style.name,
+
+        level: style.level,
+
+        price: style.fusion ? null : style.price,
+
+        damage: style.damage,
+
+        range: style.range,
+
+        ability: style.ability,
+
+        rarity: style.rarity,
+
+        obtainMethod: style.obtainMethod,
+
+        description: style.description
+
+    };
+
+}
+
+// ============================================================
+
+// 165. GET STYLE DAMAGE
+
+// ============================================================
+
+function bloxV31StyleDamage(id) {
+
+    const style = bloxV31FindStyle(id);
+
+    return style
+
+        ? style.damage
+
+        : null;
+
+}
+
+// ============================================================
+
+// 166. GET SPECIAL ABILITY
+
+// ============================================================
+
+function bloxV31StyleAbility(id) {
+
+    const style = bloxV31FindStyle(id);
+
+    if (!style) {
+
+        return null;
+
+    }
+
+    return {
+
+        name: style.ability,
+
+        damage: style.abilityDamage,
+
+        cooldown: style.abilityCooldown,
+
+        color: style.secondaryColor,
+
+        range: style.range
+
+    };
+
+}
+
+// ============================================================
+
+// 167. GET STYLE COLORS
+
+// ============================================================
+
+function bloxV31StyleColors(id) {
+
+    const style = bloxV31FindStyle(id);
+
+    if (!style) {
+
+        return null;
+
+    }
+
+    return {
+
+        primary: style.color,
+
+        secondary: style.secondaryColor
+
+    };
+
+}
+
+// ============================================================
+
+// 169. GET EFFECT CONFIGURATION
+
+// ============================================================
+
+function bloxV31StyleEffectConfig(id) {
+
+    return BLOX_V31_STYLE_EFFECTS[id] || null;
+
+}
+
+// ============================================================
+
+// 170. GET OWNED EXPANSION STYLES
+
+// ============================================================
+
+function bloxV31OwnedStyles() {
+
+    if (
+
+        typeof player === "undefined" ||
+
+        !player ||
+
+        !Array.isArray(player.ownedWeapons)
+
+    ) {
+
+        return [];
+
+    }
+
+    return BLOX_V31_STYLES.filter(
+
+        style => player.ownedWeapons.includes(style.id)
+
+    );
+
+}
+
+// ============================================================
+
+// 171. GET AVAILABLE SHOP STYLES
+
+// ============================================================
+
+function bloxV31AvailableShopStyles() {
+
+    return BLOX_V31_SHOP_STYLES.filter(
+
+        style =>
+
+            bloxV31CanPurchaseStyle(style.id).success
+
+    );
+
+}
+
+// ============================================================
+
+// 172. FIGHTING STYLE STATISTICS
+
+// ============================================================
+
+function bloxV31StyleStatistics() {
+
+    return {
+
+        newStyles: BLOX_V31_STYLES.length,
+
+        shopStyles: BLOX_V31_SHOP_STYLES.length,
+
+        fusionStyles: BLOX_V31_FUSION_STYLES.length,
+
+        strongestStyle: "Infinity Combat",
+
+        maximumStyleDamage: Math.max(
+
+            ...BLOX_V31_STYLES.map(
+
+                style => style.damage
+
+            )
+
+        ),
+
+        totalGameStyles: WEAPONS.filter(
+
+            weapon => weapon.category === "fighting"
+
+        ).length
+
+    };
+
+}
+
+// ============================================================
+
+// 173. VALIDATE FIGHTING STYLES
+
+// ============================================================
+
+function bloxV31ValidateStyles() {
+
+    const errors = [];
+
+    const ids = new Set();
+
+    for (const weapon of WEAPONS) {
+
+        if (ids.has(weapon.id)) {
+
+            errors.push(
+
+                "Duplicate equipment: " + weapon.id
+
+            );
+
+        }
+
+        ids.add(weapon.id);
+
+    }
+
+    for (const style of BLOX_V31_STYLES) {
+
+        if (style.level > MAX_LEVEL) {
+
+            errors.push(
+
+                "Style exceeds maximum level: " +
+
+                style.name
+
+            );
+
+        }
+
+        if (style.damage <= 0) {
+
+            errors.push(
+
+                "Invalid damage: " + style.name
+
+            );
+
+        }
+
+        if (!style.fusion && style.price <= 0) {
+
+            errors.push(
+
+                "Shop style missing price: " +
+
+                style.name
+
+            );
+
+        }
+
+        if (style.fusion && !style.winter) {
+
+            errors.push(
+
+                "Fusion style missing winter status: " +
+
+                style.name
+
+            );
+
+        }
+
+        if (style.category !== "fighting") {
+
+            errors.push(
+
+                "Invalid category: " + style.name
+
+            );
+
+        }
+
+    }
+
+    if (BLOX_V31_STYLES.length !== 6) {
+
+        errors.push(
+
+            "Expected 6 new fighting styles."
+
+        );
+
+    }
+
+    if (BLOX_V31_SHOP_STYLES.length !== 2) {
+
+        errors.push(
+
+            "Expected 2 new shop fighting styles."
+
+        );
+
+    }
+
+    if (BLOX_V31_FUSION_STYLES.length !== 4) {
+
+        errors.push(
+
+            "Expected 4 winter fusion fighting styles."
+
+        );
+
+    }
+
+    if (errors.length > 0) {
+
+        console.error(
+
+            "Version 3.1 style validation failed:",
+
+            errors
+
+        );
+
+        return false;
+
+    }
+
+    console.log(
+
+        "Version 3.1 style validation passed."
+
+    );
+
+    return true;
+
+}
+
+// ============================================================
+
+// 174. REGISTER ALL FIGHTING STYLES
+
+// ============================================================
+
+function bloxV31InitializePart6() {
+
+    bloxV31RegisterStyles();
+
+    bloxV31ValidateStyles();
+
+    console.table(
+
+        bloxV31StyleStatistics()
+
+    );
 
 }
