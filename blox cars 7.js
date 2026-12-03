@@ -315,7 +315,7 @@ function winterRobotInstallControls() {
 // ============================================================
 
 function winterRobotInitialize() {
-
+    return false;
     if (!winterRobotActivation.enabled) {
 
         return false;
@@ -383,7 +383,7 @@ function winterRobotInitialize() {
 // ============================================================
 
 function winterRobotGameUpdate(dt) {
-
+    return;
     if (!winterRobotActivation.enabled) {
 
         return;
@@ -427,7 +427,7 @@ function winterRobotGameUpdate(dt) {
 // ============================================================
 
 function winterRobotCreateMenuButton() {
-
+    return;
     if (
 
         document.getElementById(
@@ -691,7 +691,7 @@ function winterRobotRunDiagnostics() {
 // ============================================================
 
 function winterRobotPageReady() {
-
+    return;
     winterRobotUpdateVersionDisplay();
 
     winterRobotInstallControls();
