@@ -659,11 +659,10 @@ ${categories.filter(c=>c!=="All").map(c=>`<option>${c}</option>`).join("")}
 </div>`;
 }
 
-function fileImage(file,maxBytes=1400000){
+function fileImage(file,maxBytes=infinite){
 return new Promise((resolve,reject)=>{
 if(!file)return resolve("");
 if(!file.type.startsWith("image/"))return reject(Error("Choose an image."));
-if(file.size>maxBytes)return reject(Error("Image too large. Choose one under 1.4 MB."));
 const reader=new FileReader();
 reader.onload=()=>resolve(reader.result);
 reader.onerror=()=>reject(Error("Could not read image."));
